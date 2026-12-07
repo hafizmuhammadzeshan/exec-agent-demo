@@ -235,7 +235,7 @@ test.describe("not connected yet", () => {
     await fake("state", { disconnected: NOT_CONNECTED_ALL });
     await page.goto("/");
     await expect(page.getByText("Google Calendar isn't connected").first()).toBeVisible();
-    await expect(page.getByText("Twenty isn't connected")).toBeVisible();
+    await expect(page.getByText("Task list isn't connected")).toBeVisible();
     await expect(page.getByText("Gmail isn't connected")).toHaveCount(4); // replies, inbox, draft replies, suggested tasks
     // Known up front from integrations/status, and confirmed by each widget's own (single, unretried) call.
     await page.waitForLoadState("networkidle");
@@ -257,8 +257,8 @@ test.describe("not connected yet", () => {
     await page.goto("/agents");
     await expect(page.getByText("OpenAI isn't connected")).toBeVisible();
     await page.goto("/tasks");
-    await expect(page.getByText("Twenty isn't connected").first()).toBeVisible();
-    await expect(page.getByText("Twenty isn't connected")).toHaveCount(3); // list, waiting on, gantt preview
+    await expect(page.getByText("Task list isn't connected").first()).toBeVisible();
+    await expect(page.getByText("Task list isn't connected")).toHaveCount(3); // list, waiting on, gantt preview
   });
 
   test("a NOT_CONNECTED answer (not known in advance) names error.source and is not retried", async ({

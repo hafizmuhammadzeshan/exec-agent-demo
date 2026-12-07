@@ -76,7 +76,7 @@ const SOURCE_NAMES: Record<string, string> = {
   gmail: "Gmail",
   outlook: "Outlook",
   outlook_calendar: "Outlook Calendar",
-  twenty: "Tasks",
+  twenty: "Task list",
   dropbox: "Dropbox",
   openai: "OpenAI",
   n8n: "n8n",
