@@ -40,7 +40,7 @@ You also need:
 
 ```bash
 # on the server
-git clone https://github.com/your-github-user/exec-agent-demo.git ~/ai-build-workshop   # or: git pull
+git clone https://github.com/hafizmuhammadzeshan/exec-agent-demo.git ~/ai-build-workshop   # or: git pull
 cd ~/ai-build-workshop/ops/openclaw-priorities/install
 cp config.example.env config.env && nano config.env         # owner name, slug, domain, time zone, model
 cp secrets.example.env secrets.env && nano secrets.env      # n8n API key, LiteLLM key, GitHub token

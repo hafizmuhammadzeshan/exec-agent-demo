@@ -98,7 +98,7 @@ def config():
     c.setdefault("MODEL_LABEL", c["MODEL"].split(".")[-1] + " via OpenClaw")
     c.setdefault("BLOCK_MARKER", c["SLUG"])
     c.setdefault("BLOCK_PREFIX", f"🧭 {c['OWNER_NAME']} P1 ·")
-    c.setdefault("ENABLE_CODER", "1"); c.setdefault("GITHUB_REPO", "your-github-user/exec-agent-demo")
+    c.setdefault("ENABLE_CODER", "1"); c.setdefault("GITHUB_REPO", "hafizmuhammadzeshan/exec-agent-demo")
     c.setdefault("BASE_BRANCH", "main"); c.setdefault("AUTO_MERGE", "0")
     c.setdefault("PRIO_DIR", os.path.expanduser("~/prio"))
     for k in ("N8N_URL", "TWENTY_URL", "LITELLM_URL"):

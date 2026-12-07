@@ -5,7 +5,7 @@
 # the container already has the coder's GitHub token (credential helper).
 set -u
 C=${OPENCLAW_CONTAINER:-$(sudo docker ps --format '{{.Names}}' | grep -E 'openclaw-1$' | head -1)}
-REPO=${SKILLS_REPO:-your-github-user/exec-agent-demo}
+REPO=${SKILLS_REPO:-hafizmuhammadzeshan/exec-agent-demo}
 BRANCH=${SKILLS_BRANCH:-main}
 DIR=/home/node/.openclaw/skills-src
 LOG=/home/ubuntu/prio/skills.log

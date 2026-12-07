@@ -38,7 +38,7 @@ const env = (file) =>
 const D = env(`${HOME}/prio.env`);
 const G = existsSync(`${HOME}/coder.env`) ? env(`${HOME}/coder.env`) : {};
 const DASH = (D.DASH_BASE || "https://n8n.example.com/webhook/dash").replace(/\/+$/, "");
-const REPO = G.GITHUB_REPO || "your-github-user/exec-agent-demo";
+const REPO = G.GITHUB_REPO || "hafizmuhammadzeshan/exec-agent-demo";
 const EA = `${D.OWNER_NAME || "Alex"}'s EA`; // shown on commits and pull requests
 const BASE = G.BASE_BRANCH || "main";
 const AUTO = G.AUTO_MERGE === "1";

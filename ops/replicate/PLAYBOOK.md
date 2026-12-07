@@ -70,7 +70,7 @@ curl -sSL https://dokploy.com/install.sh | sudo sh
 **STOP — human:**
 
 - open `http://<ip>:3000` and create the Dokploy admin;
-- in Dokploy → Settings → Git, connect GitHub (your GitHub account) so it can deploy `your-github-user/exec-agent-demo`.
+- in Dokploy → Settings → Git, connect GitHub (your GitHub account) so it can deploy `hafizmuhammadzeshan/exec-agent-demo`.
 
 **Check:** the Dokploy UI loads and lists the GitHub provider.
 
@@ -99,7 +99,7 @@ That file holds every new secret, so keep it private. In Dokploy, create a proje
 2. Create the client's branch: on GitHub, a branch `<slug>` from `main` (ask first).
 3. **Dashboard**:
    1. Create Service → Application → GitHub.
-   2. Repo `your-github-user/exec-agent-demo`, branch `<slug>`, build type Dockerfile.
+   2. Repo `hafizmuhammadzeshan/exec-agent-demo`, branch `<slug>`, build type Dockerfile.
    3. Environment from `services.env.txt`, build arg `OWNER_NAME=<Name>`.
    4. Domain `dashboard.<domain>` on port 3000, autodeploy on.
    5. Deploy. This builds on the server: watch the memory.
@@ -129,7 +129,7 @@ That file holds every new secret, so keep it private. In Dokploy, create a proje
 ## Phase 6: the installer (on the server)
 
 ```bash
-git clone https://github.com/your-github-user/exec-agent-demo.git ~/ai-build-workshop
+git clone https://github.com/hafizmuhammadzeshan/exec-agent-demo.git ~/ai-build-workshop
 cd ~/ai-build-workshop/ops/openclaw-priorities/install
 cp config.example.env config.env && cp secrets.example.env secrets.env && chmod 600 secrets.env
 ```

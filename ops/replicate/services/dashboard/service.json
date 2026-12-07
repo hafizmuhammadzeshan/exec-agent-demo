@@ -1,7 +1,7 @@
 {
   "name": "Dashboard",
   "source": "github",
-  "repo": "your-github-user/exec-agent-demo",
+  "repo": "hafizmuhammadzeshan/exec-agent-demo",
   "branch": "{{BASE_BRANCH}}",
   "buildType": "dockerfile",
   "dockerfile": "Dockerfile",
