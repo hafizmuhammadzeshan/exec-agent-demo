@@ -49,7 +49,7 @@ test.describe("Inbox on Today", () => {
     await expect(suggested.getByText("Send Kev the signed Q4 budget")).toBeHidden({
       timeout: 600,
     });
-    await expect(page.getByRole("status").filter({ hasText: "Task added to Twenty" })).toBeVisible({
+    await expect(page.getByRole("status").filter({ hasText: "Task added" })).toBeVisible({
       timeout: 5000,
     });
     expect((await calls("inbox/act")).at(-1)?.body).toMatchObject({

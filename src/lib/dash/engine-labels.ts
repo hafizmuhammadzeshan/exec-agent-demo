@@ -37,7 +37,7 @@ const SOURCE_FALLBACK: Record<string, string> = {
   calendar: "Calendar",
   google_calendar: "Calendar",
   outlook_calendar: "Calendar",
-  twenty: "Twenty task",
+  twenty: "Task",
 };
 
 /**

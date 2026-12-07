@@ -93,39 +93,21 @@
     },
     {
       "parameters": {
-        "url": "={{ $json.twentyUrl }}/rest/tasks",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "limit",
-              "value": "200"
-            },
-            {
-              "name": "depth",
-              "value": "0"
-            },
-            {
-              "name": "filter",
-              "value": "status[neq]:DONE"
-            }
-          ]
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dashTaskStore001"
         },
-        "options": {}
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
       },
       "id": "cb3ab5a5-40d3-4035-bdaf-0682490b3dc4",
       "name": "Fetch Twenty · list",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "position": [880, -80],
-      "credentials": {
-        "httpBearerAuth": {
-          "id": "1gCp5jGVGtCCvHwk",
-          "name": "Dashboard Twenty"
-        }
-      },
       "onError": "continueRegularOutput"
     },
     {
@@ -245,35 +227,21 @@
     },
     {
       "parameters": {
-        "method": "PATCH",
-        "url": "={{ $json.url }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "depth",
-              "value": "1"
-            }
-          ]
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dashTaskStore001"
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.payload) }}",
-        "options": {}
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
       },
       "id": "d8c56fea-a7a6-416c-b673-5ce58d214925",
       "name": "Write Twenty · set",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "position": [880, 220],
-      "credentials": {
-        "httpBearerAuth": {
-          "id": "1gCp5jGVGtCCvHwk",
-          "name": "Dashboard Twenty"
-        }
-      },
       "onError": "continueRegularOutput"
     },
     {
@@ -519,6 +487,8 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "errorWorkflow": "dashErrorAlert01"
+  },
+  "id": "dashPriorities01"
 }

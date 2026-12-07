@@ -145,7 +145,7 @@ function ReplyRow({
             size="sm"
             variant="ghost"
             aria-label={`Reply later to ${item.from}`}
-            title="Adds a task to Twenty"
+            title="Adds it to your tasks"
             onClick={() => onDecide(item, "log")}
           >
             Reply later
@@ -166,7 +166,7 @@ function ReplyRow({
 }
 
 const REPLY_DONE: Record<Exclude<InboxReplyDecision, "draft">, string> = {
-  log: "Task added to Twenty",
+  log: "Task added",
   reject: "Dismissed",
 };
 
@@ -213,7 +213,7 @@ export function InboxSections() {
     act.mutate(
       { id: item.id, decision },
       {
-        onSuccess: () => toast.show(decision === "approve" ? "Task added to Twenty" : "Dismissed"),
+        onSuccess: () => toast.show(decision === "approve" ? "Task added" : "Dismissed"),
         onError: (e) => errorToast(e),
       },
     );

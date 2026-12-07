@@ -74,9 +74,7 @@ test.describe("Draft replies on Today", () => {
     const drafts = section(page, "Draft replies");
     await drafts.getByRole("button", { name: "Reply later to Priya Shah" }).click();
     await expect(drafts.getByText("Offsite dates")).toBeHidden();
-    await expect(
-      page.getByRole("status").filter({ hasText: "Task added to Twenty" }),
-    ).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Task added" })).toBeVisible();
     const sent = await calls("inbox/reply/act");
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body).toMatchObject({ id: "rp1", decision: "log", body: DRAFT });

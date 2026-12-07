@@ -359,7 +359,7 @@ export function TasksView() {
           )}
 
           <div className="pd-footnote">
-            <span>Tasks live in Twenty</span>
+            <span>Tasks live in n8n</span>
             {TWENTY_URL ? (
               <>
                 <span aria-hidden="true">·</span>

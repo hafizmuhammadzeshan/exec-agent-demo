@@ -367,7 +367,7 @@ export function TodayView() {
           <Section
             title="Your tasks"
             count={tasks.isSuccess ? (openCount ?? taskItems.length) : undefined}
-            hint="from Twenty"
+            hint="from n8n"
             actions={<NavLink href="/tasks">View all</NavLink>}
           >
             <WidgetState q={tasks} gate={tasksGate} skeletonRows={3} meta={firstMeta(tasks.data)}>
@@ -376,7 +376,7 @@ export function TodayView() {
                   dashed
                   icon="check"
                   title="No open tasks"
-                  description="Tasks from Twenty appear here."
+                  description="Tasks you or your EA add appear here."
                 />
               ) : (
                 <TaskRows tasks={taskItems} />

@@ -269,7 +269,7 @@ describe("format helpers", () => {
   });
   it("names sources", () => {
     expect(sourceName("google_calendar")).toBe("Google Calendar");
-    expect(sourceName("twenty")).toBe("Twenty");
+    expect(sourceName("twenty")).toBe("Tasks");
     expect(sourceName("some_new_source")).toBe("Some New Source");
     expect(sourceName(undefined)).toBeUndefined();
     expect(sourceName("outlook")).toBe("Outlook");
