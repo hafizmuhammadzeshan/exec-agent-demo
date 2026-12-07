@@ -1,0 +1,11 @@
+{
+  "name": "Openclaw",
+  "envNames": ["OPENCLAW_VERSION", "OPENCLAW_GATEWAY_TOKEN"],
+  "domains": [
+    {
+      "host": "openclaw.{{DOMAIN}}",
+      "port": 18789,
+      "serviceName": "openclaw"
+    }
+  ]
+}

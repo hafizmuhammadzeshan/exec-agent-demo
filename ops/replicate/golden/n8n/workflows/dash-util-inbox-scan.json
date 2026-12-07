@@ -1,0 +1,2431 @@
+{
+  "id": "UFmhtW7khLTWSzbZ",
+  "name": "DASH · util · inbox scan",
+  "nodes": [
+    {
+      "id": "19a7dc05-99bc-4bea-a7a1-0a0655e37ce3",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 128],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f1d04e82-3ef9-411e-9f2a-71af71064f30",
+      "name": "Settings · scan",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 224],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "28faa58f-0f75-44e7-b6ec-f4d48bd63fe6",
+      "name": "When Called",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 320],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "abd3d68c-b3d2-4225-84fc-518ea31a58a0",
+      "name": "Get Digests · scan",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [448, 224],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zB09mmofWiEV497S",
+          "cachedResultName": "dash_inbox_digest"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1015f6e0-f4cc-49f0-a80b-8eecfbc628f8",
+      "name": "Prep · scan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 224],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\nfunction gmailMsg(j){const m=errMsg(j);return (!m||/401|403|credential|invalid_grant|unauthor|token/i.test(m))?'Gmail is not connected':'Gmail request failed: '+m.slice(0,200);}\n\nconst s=readSettings($('Settings · scan').all())||{};\nconst tz=validTz(s.timezone)?s.timezone:'Asia/Karachi';\nconst dig=$input.all().map(i=>i.json).filter(r=>r&&r.range);\nconst today=dig.find(r=>r.range==='today')||null;\nconst prev=today&&today.scanned_at?iso(today.scanned_at,tz):null;\nif(s.locked) return [{json:{go:false,result:{scannedAt:prev,newEmails:0,newSuggestions:0,error:'Dashboard is locked'}}}];\nif(today&&today.in_progress_since){ const ip=toDt(today.in_progress_since); if(ip&&ip.isValid&&ip>DateTime.now().minus({minutes:5})) return [{json:{go:false,result:{scannedAt:prev,newEmails:0,newSuggestions:0,error:null}}}]; }\nreturn [{json:{go:true,tz,now:DateTime.now().setZone(tz).toISO({suppressMilliseconds:true})}}];\n"
+      }
+    },
+    {
+      "id": "37888378-8df8-439c-855b-e85fbee1b9ed",
+      "name": "Run Scan?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [896, 224],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "da12042f-db40-4d64-bce3-6b6c4014ed77",
+      "name": "Mark In Progress",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1120, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zB09mmofWiEV497S",
+          "cachedResultName": "dash_inbox_digest"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "range",
+              "condition": "eq",
+              "keyValue": "today"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "range": "today",
+            "in_progress_since": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "range",
+              "displayName": "range",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "in_progress_since",
+              "displayName": "in_progress_since",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "2a19cbe6-7b9b-4e38-b5e6-4bd939a0fb17",
+      "name": "Gmail Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1344, 144],
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/profile",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1927bf10-d477-4dfa-85e3-45c7d6a7c49f",
+      "name": "List Recent Mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 144],
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "in:inbox -from:me newer_than:3d -category:promotions -category:social"
+            },
+            {
+              "name": "maxResults",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8a3f546a-352e-468e-b52d-60b738dbea2a",
+      "name": "Known Emails",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "iwOJWsVIklpLP3Y4",
+          "cachedResultName": "dash_inbox_emails"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1a912b86-0c54-4252-aac0-c9d21923404c",
+      "name": "EA Rules · scan",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2016, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "M9sdYcGSuUbRFSik",
+          "cachedResultName": "dash_ea_rules"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "5b5c8277-3277-4a3a-b718-f0058c74b9d0",
+      "name": "Pick New",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2240, 144],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\nfunction gmailMsg(j){const m=errMsg(j);return (!m||/401|403|credential|invalid_grant|unauthor|token/i.test(m))?'Gmail is not connected':'Gmail request failed: '+m.slice(0,200);}\n\nconst prof=$('Gmail Profile').first().json||{}; const lst=$('List Recent Mail').first().json||{};\nlet gmailErr=null;\nif(prof.error||!prof.emailAddress) gmailErr=gmailMsg(prof); else if(lst.error) gmailErr=gmailMsg(lst);\nconst ol=$('Outlook · scan').first().json||{}; const olOk=ol.connected===true;\n// Outlook keeps working when Gmail is down (and the other way round); the Gmail error is still reported\nif(gmailErr&&!olOk) return [{json:{skip:true,gmailErr,owner:null}}];\nconst seen={}; $('Known Emails').all().forEach(i=>{const m=i.json&&i.json.message_id; if(m) seen[m]=1;});\nconst gAll=gmailErr?[]:(lst.messages||[]).filter(m=>m&&m.id&&!seen[m.id]).map(m=>({id:m.id,threadId:m.threadId,o:false}));\nconst oAll=olOk?(ol.messages||[]).filter(m=>m&&m.id&&!seen[m.id]).map(m=>({id:m.id,o:true})):[];\nconst pick=gAll.concat(oAll).slice(0,40);\nconst g=pick.filter(m=>!m.o), outlookIds=pick.filter(m=>m.o).map(m=>m.id);\nconst owner=gmailErr?ol.owner:prof.emailAddress;\nconst base={skip:false,owner:owner,outlookOwner:ol.owner||null,gmailErr:gmailErr,outlookIds:outlookIds};\nif(!pick.length) return [{json:{skip:true,gmailErr:gmailErr,owner:owner}}];\n// Outlook mail only: one placeholder item so the Gmail fetch step runs once and is ignored\nif(!g.length) return [{json:Object.assign({},base,{placeholder:true,id:''})}];\nreturn g.map(m=>({json:Object.assign({},base,{id:m.id,threadId:m.threadId})}));\n"
+      }
+    },
+    {
+      "id": "ddf64425-f6f8-4600-ad59-b7215eb74d82",
+      "name": "Any New Mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2464, 144],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "bd09938e-85f4-4255-986f-3c7ccaf9daa0",
+      "name": "Get Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2688, 80],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.placeholder ? 'https://gmail.googleapis.com/gmail/v1/users/me/profile' : 'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "full"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "99792836-a64c-493e-9e7f-67b0f3bd99fd",
+      "name": "Parse & Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 80],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nconst p=$('Prep · scan').first().json; const owner=$('Pick New').first().json.owner;\nconst rl=$('EA Rules · scan').all().map(i=>i.json).filter(r=>r&&r.text).map(r=>'- '+r.text);\nfunction b64(s){ s=String(s||'').replace(/-/g,'+').replace(/_/g,'/'); try{ return Buffer.from(s,'base64').toString('utf8'); }catch(e){ return ''; } }\nfunction findPart(pl,mime){ if(!pl) return null; if(pl.mimeType===mime&&pl.body&&pl.body.data) return pl.body.data; const ps=pl.parts||[]; for(let i=0;i<ps.length;i++){ const r=findPart(ps[i],mime); if(r) return r; } return null; }\nfunction splitFrom(f){ const m=String(f||'').match(/^\\s*\"?([^\"<]*)\"?\\s*<([^>]+)>/); if(m) return {name:m[1].trim()||m[2].trim(),email:m[2].trim().toLowerCase()}; const e=String(f||'').trim(); return {name:e,email:e.toLowerCase()}; }\nfunction firstAddr(v){ if(!v) return ''; const m=String(v).match(/<([^>]+)>/); if(m) return m[1].trim(); return String(v).split(',')[0].trim(); }\nconst emails=[];\nconst pk=$('Pick New').first().json||{}; const olIds={}; (pk.outlookIds||[]).forEach(i=>{olIds[i]=1;});\nconst olMsgs=((($('Outlook · scan').first()||{}).json||{}).messages||[]).filter(m=>olIds[m.id]);\n$input.all().map(i=>i.json).concat(olMsgs).forEach(m0=>{ const m=m0||{}; if(m.error||!m.id||!m.payload) return; const hs={}; ((m.payload||{}).headers||[]).forEach(h=>{hs[String(h.name).toLowerCase()]=h.value;});\n  let body=''; const tp=findPart(m.payload,'text/plain');\n  if(tp) body=b64(tp); else { const hp=findPart(m.payload,'text/html'); body=hp?b64(hp).replace(/<style[\\s\\S]*?<\\/style>/gi,' ').replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,\"'\").replace(/&quot;/g,'\"'):(m.snippet||''); }\n  body=body.replace(/\\s+/g,' ').trim().slice(0,3000);\n  const fr=splitFrom(hs.from);\n  emails.push({id:m.id,threadId:m.threadId,fromName:fr.name,fromEmail:fr.email,replyTo:firstAddr(hs['reply-to'])||fr.email,to:hs.to||'',cc:hs.cc||'',subject:hs.subject||'(no subject)',receivedAt:DateTime.fromMillis(Number(m.internalDate)).setZone(p.tz).toISO({suppressMilliseconds:true}),receivedMs:Number(m.internalDate),newsletter:!!hs['list-unsubscribe'],rfcMessageId:hs['message-id']||'',rfcReferences:hs['references']||'',body,provider:m.provider==='outlook'?'outlook':'gmail',url:m.provider==='outlook'?(m.webLink||'https://outlook.office.com/mail/'):'https://mail.google.com/mail/u/0/#inbox/'+m.threadId}); });\nif(!emails.length) return [{json:{skip:true,emails:[],body:{}}}];\nconst sys='You triage email for a busy person (\"the owner\", address '+owner+(pk.outlookOwner&&pk.outlookOwner!==owner?', and '+pk.outlookOwner+' on Outlook':'')+'). It is '+p.now+' ('+p.tz+'). The owner\\'s standing rules: '+(rl.length?'\\n'+rl.join('\\n'):'none')+'.\\n'+\n'For each email return JSON only, shaped {\"emails\":[{\"id\",\"importance\",\"category\",\"summary\",\"reason\",\"tasks\",\"needs_reply\",\"reply\"}]}:\\n'+\n'- importance: \"high\" if the owner should see it today (a direct request or question to them, a deadline, money or a contract, a meeting change, something from a person they work or live with that needs a reply), \"low\" for newsletters, marketing, automated notifications and receipts, otherwise \"normal\".\\n'+\n'- category: one of action, reply_needed, meeting, finance, fyi, personal, newsletter, notification, other.\\n'+\n'- summary: what the email is about, at most 20 words, plain text.\\n'+\n'- reason: for high only, why it matters, at most 12 words; otherwise null.\\n'+\n'- tasks: 0 to 2 tasks, only when the email asks or assigns the owner to do something concrete, or the owner committed to something in the thread. Never for newsletters, marketing or notifications. Each task: title (imperative, at most 80 characters, e.g. \"Send Kev the signed Q4 budget\"), due (YYYY-MM-DD if the email states or clearly implies a date, else null), focus (personal, family, work or null), notes (at most 300 characters of context the owner needs to do it).\\n'+\n'- needs_reply: true only when a real person wrote to the owner and is waiting for the owner\\'s answer: a direct question, a request for a decision, confirmation, information or a file, or an invitation they must accept or decline by email. false for anything automated or informational: Jira, GitHub, ClickUp or other tool notifications (including \"a task was assigned to you\"), stand-up or meeting notes, calendar invitations, newsletters, receipts, alerts, no-reply senders, mailing lists, and emails where the owner is only in Cc. When unsure, false.\\n'+\n'- reply: when needs_reply is true, an object {\"ask\",\"draft\"}, otherwise null. ask: what the sender wants from the owner, at most 20 words. draft: the reply the owner would send, plain text, written in the first person as the owner, in the language and tone of the email, short (usually 2 to 6 sentences). Start with a greeting using the sender\\'s first name and end with a sign-off line, but no name or signature after it. Answer what was asked. Never invent facts, dates, numbers, commitments or attachments: where the owner must supply something you don\\'t know, write a clear placeholder in square brackets, like [confirm the date]. Follow the owner\\'s standing rules.\\n'+\n'An email can have both tasks and a reply. Do not invent facts that are not in the email.';\nconst out=[];\nfor(let i=0;i<emails.length;i+=10){ const b=emails.slice(i,i+10);\n  const user='Emails:\\n\\n'+b.map((e,k)=>(k+1)+'. id: '+e.id+'\\nfrom: '+e.fromName+' <'+e.fromEmail+'>\\nto: '+e.to+'\\ncc: '+e.cc+'\\nsubject: '+e.subject+'\\nreceived: '+e.receivedAt+'\\nnewsletter: '+(e.newsletter?'yes':'no')+'\\nbody: '+e.body).join('\\n\\n');\n  out.push({json:{skip:false,emails:b,body:{model:'global.anthropic.claude-haiku-5-5',max_tokens:8000,messages:[{role:'system',content:sys},{role:'user',content:user}]}}}); }\nreturn out;"
+      }
+    },
+    {
+      "id": "dc4ce1dd-1960-4667-bc8c-30764d37c329",
+      "name": "Classify Emails",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3136, 80],
+      "parameters": {
+        "method": "POST",
+        "url": "https://litellm.{{DOMAIN}}/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $json.body, { metadata: { tags: ['agent:Inbox triage'] } })) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "icNYrtiFoe7jhiJl",
+          "name": "Dashboard LiteLLM"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "dc609409-bb2d-4d66-8451-e807d0e36ecf",
+      "name": "Collect Classified",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3360, 80],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\nfunction gmailMsg(j){const m=errMsg(j);return (!m||/401|403|credential|invalid_grant|unauthor|token/i.test(m))?'Gmail is not connected':'Gmail request failed: '+m.slice(0,200);}\n\nconst pb=$('Parse & Batch').all().map(i=>i.json);\nif(pb.length===1&&pb[0].skip) return [{json:{batch:[],classErr:null}}];\nconst out=[]; let classErr=null;\n$input.all().forEach((it,idx)=>{ const pi=Array.isArray(it.pairedItem)?it.pairedItem[0]:it.pairedItem; const src=pb[(pi&&pi.item!==undefined)?pi.item:idx]||{}; const j=it.json||{};\n  if(j.error){ classErr='Classifier failed: '+errMsg(j).slice(0,200); return; }\n  let parsed; try{ parsed=parseJ(j.choices[0].message.content); }catch(e){ classErr='Classifier failed: could not read the reply'; return; }\n  const byId={}; (parsed.emails||[]).forEach(x=>{ if(x&&x.id) byId[String(x.id)]=x; });\n  (src.emails||[]).forEach(e=>{ const c=byId[e.id]; if(c) out.push({source:e.provider==='outlook'?'outlook':'gmail',attrs:{email:e.fromEmail},email:e,c:c}); }); });\nreturn [{json:{batch:out,classErr}}];\n"
+      }
+    },
+    {
+      "id": "863c9ae4-aa97-4207-aa0c-ebfd453ac636",
+      "name": "Resolve Focus · scan",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [3584, 80],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dtbdTBPPymiLdJ7Y"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7af58907-315f-45ad-b42b-d5771fd29ea5",
+      "name": "Existing Suggestions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3808, 80],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "e7eWERLULRPfqlrB",
+          "cachedResultName": "dash_inbox_suggestions"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f2c5b630-be9a-4209-a81d-3cda8e2d403b",
+      "name": "Plan Store",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [4032, 80],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nconst col=$('Collect Classified').first().json; const fo=($('Resolve Focus · scan').first()||{}).json||{};\nconst src=Array.isArray(fo.batch)?fo.batch:col.batch;\nconst now=DateTime.now().toISO();\nconst F=['personal','family','work']; const IMP=['high','normal','low']; const CAT=['action','reply_needed','meeting','finance','fyi','personal','newsletter','notification','other'];\nconst seen={}; $input.all().map(i=>i.json).filter(r=>r&&r.thread_id).forEach(r=>{ seen[r.thread_id+'|'+String(r.title||'').toLowerCase().trim()]=1; });\nconst emailRows=[], sugRows=[], replyCands=[];\nsrc.forEach(x=>{ const e=x.email, c=x.c||{}; const tasks=(Array.isArray(c.tasks)?c.tasks:[]).slice(0,2);\n  const t1=tasks.find(t=>t&&F.indexOf(t.focus)!==-1); const focus=x.focus||(t1?t1.focus:'')||'';\n  const imp=IMP.indexOf(c.importance)!==-1?c.importance:'normal'; const cat=CAT.indexOf(c.category)!==-1?c.category:'other';\n  emailRows.push({message_id:e.id,thread_id:e.threadId,from_name:e.fromName,from_email:e.fromEmail,subject:e.subject,received_at:e.receivedAt,importance:imp,category:cat,summary:String(c.summary||'').slice(0,300),reason:imp==='high'&&c.reason?String(c.reason).slice(0,200):'',focus:focus,url:e.url,scanned_at:now});\n  if(cat==='newsletter'||cat==='notification') return;\n  if(c.needs_reply===true&&c.reply&&String(c.reply.draft||'').trim()){\n    replyCands.push({message_id:e.id,thread_id:e.threadId,from_name:e.fromName,from_email:e.fromEmail,reply_to:String(e.replyTo||e.fromEmail).replace(/[\\r\\n]/g,''),subject:e.subject,received_at:e.receivedAt,received_ms:e.receivedMs||(toDt(e.receivedAt)?toDt(e.receivedAt).toMillis():0),ask:String(c.reply.ask||'').slice(0,300),draft:String(c.reply.draft).trim().slice(0,5000),focus:focus,email_url:e.url,rfc_message_id:e.rfcMessageId||'',rfc_references:e.rfcReferences||''});\n  }\n  tasks.forEach(t=>{ if(!t) return; const title=String(t.title||'').trim().slice(0,80); if(!title) return; const k=e.threadId+'|'+title.toLowerCase(); if(seen[k]) return; seen[k]=1;\n    const due=t.due&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(t.due))&&DateTime.fromISO(String(t.due)).isValid?String(t.due):'';\n    sugRows.push({message_id:e.id,thread_id:e.threadId,title:title,due:due,focus:F.indexOf(t.focus)!==-1?t.focus:(x.focus||''),notes:String(t.notes||'').slice(0,300),reason:String(c.reason||c.summary||'').slice(0,200),email_from:e.fromName,email_subject:e.subject,email_received_at:e.receivedAt,email_url:e.url,status:'pending'}); }); });\nreturn [{json:{emailRows,sugRows,replyCands}}];"
+      }
+    },
+    {
+      "id": "65a226a8-ffcc-42a9-a8e8-42e98c4c16ab",
+      "name": "Email Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [4256, 80],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r=$('Plan Store').first().json.emailRows; return r.length?r.map(x=>({json:Object.assign({skip:false},x)})):[{json:{skip:true}}];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "886ea68d-8010-48e7-9571-23de46b0bf7c",
+      "name": "Emails To Store?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [4480, 80],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "07d72845-d1ac-4dbb-a35d-4c859618df07",
+      "name": "Store Emails",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4704, 0],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "iwOJWsVIklpLP3Y4",
+          "cachedResultName": "dash_inbox_emails"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message_id": "={{ $json.message_id }}",
+            "thread_id": "={{ $json.thread_id }}",
+            "from_name": "={{ $json.from_name }}",
+            "from_email": "={{ $json.from_email }}",
+            "subject": "={{ $json.subject }}",
+            "received_at": "={{ $json.received_at }}",
+            "importance": "={{ $json.importance }}",
+            "category": "={{ $json.category }}",
+            "summary": "={{ $json.summary }}",
+            "reason": "={{ $json.reason }}",
+            "focus": "={{ $json.focus }}",
+            "url": "={{ $json.url }}",
+            "scanned_at": "={{ $json.scanned_at }}"
+          },
+          "schema": [
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "from_name",
+              "displayName": "from_name",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "from_email",
+              "displayName": "from_email",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "importance",
+              "displayName": "importance",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scanned_at",
+              "displayName": "scanned_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9ad90d1b-d57b-43da-aa3c-41d19971bf25",
+      "name": "Suggestion Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [4928, 80],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r=$('Plan Store').first().json.sugRows; return r.length?r.map(x=>({json:Object.assign({skip:false},x)})):[{json:{skip:true}}];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "342d0bfb-0d40-4674-896c-329d685026a6",
+      "name": "Pending Suggestions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5600, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "e7eWERLULRPfqlrB",
+          "cachedResultName": "dash_inbox_suggestions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "86102d48-f15d-4478-a719-bdb371331f30",
+      "name": "Scan Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [8736, 368],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nconst p=$('Prep · scan').first().json;\nif(!p.go) return [{json:Object.assign({newReplies:0},p.result)}];\nconst st=$('Status Rows').first().json;\nconst ps=$('Plan Store').isExecuted?$('Plan Store').first().json:{emailRows:[],sugRows:[]};\nlet newReplies=0; try{ if($('Save Replies').isExecuted){ newReplies=$('Plan Replies').all().map(i=>i.json).filter(x=>x&&!x.skip&&!x.rowId).length; } }catch(e){}\nreturn [{json:{scannedAt:st.scanned_at?iso(st.scanned_at,p.tz):null,newEmails:ps.emailRows.length,newSuggestions:ps.sugRows.length,newReplies:newReplies,error:st.meta.error}}];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "29a38291-bafe-4144-8fac-0c29e458b0b6",
+      "name": "Suggestions To Store?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [5152, 80],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "4996fbe8-1638-40af-89b8-9846da9be54d",
+      "name": "Store Suggestions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 0],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "e7eWERLULRPfqlrB",
+          "cachedResultName": "dash_inbox_suggestions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message_id": "={{ $json.message_id }}",
+            "thread_id": "={{ $json.thread_id }}",
+            "title": "={{ $json.title }}",
+            "due": "={{ $json.due }}",
+            "focus": "={{ $json.focus }}",
+            "notes": "={{ $json.notes }}",
+            "reason": "={{ $json.reason }}",
+            "email_from": "={{ $json.email_from }}",
+            "email_subject": "={{ $json.email_subject }}",
+            "email_received_at": "={{ $json.email_received_at }}",
+            "email_url": "={{ $json.email_url }}",
+            "status": "pending"
+          },
+          "schema": [
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due",
+              "displayName": "due",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_from",
+              "displayName": "email_from",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_received_at",
+              "displayName": "email_received_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_url",
+              "displayName": "email_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7f26826c-13c8-471f-b69e-5d12da00a87e",
+      "name": "Expire Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5824, 144],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\nfunction gmailMsg(j){const m=errMsg(j);return (!m||/401|403|credential|invalid_grant|unauthor|token/i.test(m))?'Gmail is not connected':'Gmail request failed: '+m.slice(0,200);}\n\nconst cut=DateTime.now().minus({days:7});\nconst r=$input.all().map(i=>i.json).filter(x=>x&&x.id!==undefined&&x.status==='pending'&&x.email_received_at&&toDt(x.email_received_at)<cut);\nreturn r.length?r.map(x=>({json:{skip:false,id:x.id}})):[{json:{skip:true}}];\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "3efdec0e-b1fc-4a87-ae2d-7ab446dda863",
+      "name": "Anything To Expire?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [6048, 144],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "61f7e64e-1f53-4afa-a50d-131aec414ce1",
+      "name": "Expire Suggestion",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [6272, 80],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "e7eWERLULRPfqlrB",
+          "cachedResultName": "dash_inbox_suggestions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "expired"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "5f6c406b-3e93-4ab2-89cf-3859faaf72b6",
+      "name": "Emails For Digest",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [6496, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "iwOJWsVIklpLP3Y4",
+          "cachedResultName": "dash_inbox_emails"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6c8ac2a3-b29e-4233-a1b7-b449b552a729",
+      "name": "Digest Prep",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [6720, 144],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\nfunction gmailMsg(j){const m=errMsg(j);return (!m||/401|403|credential|invalid_grant|unauthor|token/i.test(m))?'Gmail is not connected':'Gmail request failed: '+m.slice(0,200);}\n\nconst p=$('Prep · scan').first().json;\nconst dig=$('Get Digests · scan').all().map(i=>i.json).filter(r=>r&&r.range);\nconst today=dig.find(r=>r.range==='today');\nconst ps=$('Plan Store').isExecuted?$('Plan Store').first().json:{emailRows:[]};\nconst now=DateTime.now().setZone(p.tz); const tStart=now.startOf('day'); const dStart=tStart.minus({days:2});\nconst ws=today&&today.window_start?toDt(today.window_start):null;\nconst stale=!ws||!ws.isValid||ws.toMillis()!==tStart.toMillis();\nconst rebuild=ps.emailRows.length>0||stale;\nconst rows=$input.all().map(i=>i.json).filter(r=>r&&r.message_id&&r.received_at).map(r=>({r,d:toDt(r.received_at)})).filter(x=>x.d&&x.d.isValid&&x.d>=dStart&&x.d<=now.plus({minutes:1})).sort((a,b)=>b.d.toMillis()-a.d.toMillis());\nconst lines=rows.slice(0,150).map(x=>'['+(x.d>=tStart?'TODAY':'EARLIER')+'] '+x.d.setZone(p.tz).toFormat('ccc d LLL HH:mm')+' | '+x.r.importance+' | '+x.r.category+' | from '+x.r.from_name+' | '+x.r.subject+' | '+x.r.summary);\nconst sys='Write a short briefing of the owner\\'s inbox for two windows. Return JSON only: {\"today\":{\"summary\",\"highlights\"},\"3days\":{\"summary\",\"highlights\"}}. summary: 2 to 4 plain sentences, what the mail was like overall and what needs the owner. highlights: up to 5 short lines (at most 14 words each), most important first. No greetings, no markdown. If a window has no email, use summary null and highlights []. The \"today\" window is only the emails marked TODAY; the \"3days\" window is all of them.';\nreturn [{json:{rebuild,needLLM:rows.length>0,now:now.toISO({suppressMilliseconds:true}),tStart:tStart.toISO({suppressMilliseconds:true}),dStart:dStart.toISO({suppressMilliseconds:true}),body:{model:'global.anthropic.claude-haiku-5-5',max_tokens:4000,messages:[{role:'system',content:sys},{role:'user',content:'Now: '+now.toISO({suppressMilliseconds:true})+'\\n\\n'+lines.join('\\n')}]}}}];\n"
+      }
+    },
+    {
+      "id": "a26ce894-3a01-42b1-ab01-c8c3a745fd28",
+      "name": "Rebuild Digest?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [6944, 144],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.rebuild }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "3d6e3399-4b3c-46a5-a61f-9135c3f3dc6f",
+      "name": "Any Mail In Window?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [7168, 80],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.needLLM }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "74ab45fb-6c13-4dde-aee5-81ecc4688494",
+      "name": "Digest LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [7392, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://litellm.{{DOMAIN}}/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $json.body, { metadata: { tags: ['agent:Inbox triage'] } })) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "icNYrtiFoe7jhiJl",
+          "name": "Dashboard LiteLLM"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "919c35ed-1400-488f-90a3-4ef2c10d9729",
+      "name": "Digest Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [7616, 80],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\nfunction gmailMsg(j){const m=errMsg(j);return (!m||/401|403|credential|invalid_grant|unauthor|token/i.test(m))?'Gmail is not connected':'Gmail request failed: '+m.slice(0,200);}\n\nconst d=$('Digest Prep').first().json; let parsed=null;\nif($('Digest LLM').isExecuted){ const j=$input.first().json||{}; if(j.error) return [{json:{skip:true,digestErr:'Digest failed: '+errMsg(j).slice(0,200)}}]; try{ parsed=parseJ(j.choices[0].message.content); }catch(e){ return [{json:{skip:true,digestErr:'Digest failed: could not read the reply'}}]; } }\nfunction mk(r,start){ const x=(parsed&&parsed[r])||{}; return {skip:false,range:r,summary:x.summary?String(x.summary):'',highlights_json:JSON.stringify(Array.isArray(x.highlights)?x.highlights.slice(0,5).map(String):[]),window_start:start,window_end:d.now,generated_at:d.now}; }\nreturn [{json:mk('today',d.tStart)},{json:mk('3days',d.dStart)}];\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "b5126257-57be-4fb3-a09a-aef930f0fb21",
+      "name": "Status Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [8288, 144],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\nfunction gmailMsg(j){const m=errMsg(j);return (!m||/401|403|credential|invalid_grant|unauthor|token/i.test(m))?'Gmail is not connected':'Gmail request failed: '+m.slice(0,200);}\n\nconst pick=$('Pick New').isExecuted?$('Pick New').first().json:{};\n// Gmail missing is no error when Outlook answered (an Outlook-only owner)\nconst olOn=$('Outlook · scan').isExecuted&&((($('Outlook · scan').first()||{}).json||{}).connected===true);\nconst gmailErr=olOn?null:(pick.gmailErr||null);\nconst classErr=$('Collect Classified').isExecuted?($('Collect Classified').first().json.classErr||null):null;\nconst digestErr=$('Digest Rows').isExecuted?($('Digest Rows').first().json.digestErr||null):null;\nconst error=gmailErr||classErr||digestErr||null; const reached=!gmailErr;\nconst dig=$('Get Digests · scan').all().map(i=>i.json).filter(r=>r&&r.range);\nconst now=DateTime.now().toISO();\nreturn ['today','3days'].map(r=>{ const old=dig.find(x=>x.range===r)||{}; const prev=old.scanned_at?toDt(old.scanned_at):null; return {json:{range:r,scanned_at:reached?now:(prev&&prev.isValid?prev.toISO():null),last_error:error||'',meta:{error,reached}}}; });\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "5d916faf-a372-474a-9e2b-0ba15652e58a",
+      "name": "Digest OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [7840, 80],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "061a5957-c909-435f-9e16-f2e67b855e57",
+      "name": "Save Digests",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [8064, 0],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zB09mmofWiEV497S",
+          "cachedResultName": "dash_inbox_digest"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "range",
+              "condition": "eq",
+              "keyValue": "={{ $json.range }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "range": "={{ $json.range }}",
+            "summary": "={{ $json.summary }}",
+            "highlights_json": "={{ $json.highlights_json }}",
+            "window_start": "={{ $json.window_start }}",
+            "window_end": "={{ $json.window_end }}",
+            "generated_at": "={{ $json.generated_at }}"
+          },
+          "schema": [
+            {
+              "id": "range",
+              "displayName": "range",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "highlights_json",
+              "displayName": "highlights_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "window_start",
+              "displayName": "window_start",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "window_end",
+              "displayName": "window_end",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "generated_at",
+              "displayName": "generated_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "0951c81b-d669-4746-b223-c13432f610dc",
+      "name": "Save Scan Status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [8512, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zB09mmofWiEV497S",
+          "cachedResultName": "dash_inbox_digest"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "range",
+              "condition": "eq",
+              "keyValue": "={{ $json.range }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "range": "={{ $json.range }}",
+            "scanned_at": "={{ $json.scanned_at }}",
+            "last_error": "={{ $json.last_error }}",
+            "in_progress_since": "={{ null }}"
+          },
+          "schema": [
+            {
+              "id": "range",
+              "displayName": "range",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scanned_at",
+              "displayName": "scanned_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_error",
+              "displayName": "last_error",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "in_progress_since",
+              "displayName": "in_progress_since",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "55e25621-1377-436a-8a7d-704143ef95bc",
+      "name": "Existing Replies",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5600, 600],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_replies",
+          "mode": "id",
+          "value": "zIcFqQXl5HgE2SSy"
+        },
+        "operation": "get",
+        "resource": "row",
+        "returnAll": true
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "f4f569c6-a5e7-4497-ab31-6cdb10d38d72",
+      "name": "Reply Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5820, 600],
+      "parameters": {
+        "jsCode": "function toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nif(!$('Plan Store').isExecuted) return [{json:{skip:true}}];\nconst cands=$('Plan Store').first().json.replyCands||[];\nconst ex=$input.all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null);\nconst seenMsg={}; ex.forEach(r=>{ if(r.message_id) seenMsg[r.message_id]=1; });\nconst pendingByThread={}; ex.filter(r=>r.status==='pending').forEach(r=>{ pendingByThread[r.thread_id]=r; });\nconst byThread={};\ncands.forEach(c=>{ if(seenMsg[c.message_id]) return; const cur=byThread[c.thread_id]; if(!cur||c.received_ms>cur.received_ms) byThread[c.thread_id]=c; });\nconst out=[];\nObject.keys(byThread).forEach(t=>{ const c=byThread[t]; const p=pendingByThread[t]; let rowId=0; if(p){ const pm=toDt(p.received_at); if(pm&&pm.isValid&&pm.toMillis()>=c.received_ms) return; rowId=p.id; } out.push({json:Object.assign({skip:false,rowId:rowId},c)}); });\nreturn out.length?out:[{json:{skip:true}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "e8bde5a8-38ff-4fac-bf34-3325564386af",
+      "name": "Replies To Check?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [6040, 600],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "43899cba-e2ac-4edd-b8b9-8dd3a1ede8f8",
+      "name": "Check Thread",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [6260, 500],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "method": "GET",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 15000
+        },
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "minimal"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/threads/{{ $json.thread_id }}"
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "24129897-3ca4-4588-996d-71b416c71df6",
+      "name": "Plan Replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [6480, 500],
+      "parameters": {
+        "jsCode": "const cands=$('Reply Candidates').all().map(i=>i.json);\nconst out=[];\n$input.all().forEach((it,idx)=>{ const pi=Array.isArray(it.pairedItem)?it.pairedItem[0]:it.pairedItem; const c=cands[(pi&&pi.item!==undefined)?pi.item:idx]; if(!c||c.skip) return; const j=it.json||{};\n  if(!j.error){ const later=(j.messages||[]).some(m=>(m.labelIds||[]).indexOf('SENT')!==-1&&Number(m.internalDate)>Number(c.received_ms)); if(later) return; }\n  out.push({json:Object.assign({},c,{skip:false})}); });\nreturn out.length?out:[{json:{skip:true}}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "37501f3b-b73c-4f6a-969f-a1d8979bf1cf",
+      "name": "Replies To Save?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [6700, 500],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9f3d8ea2-b3b8-4745-a5be-293b1339dc66",
+      "name": "Save Replies",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [6920, 400],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "message_id",
+              "id": "message_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "thread_id",
+              "id": "thread_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "from_name",
+              "id": "from_name",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "from_email",
+              "id": "from_email",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "reply_to",
+              "id": "reply_to",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "subject",
+              "id": "subject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "received_at",
+              "id": "received_at",
+              "required": false,
+              "type": "dateTime"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "ask",
+              "id": "ask",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "draft",
+              "id": "draft",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "focus",
+              "id": "focus",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "email_url",
+              "id": "email_url",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "rfc_message_id",
+              "id": "rfc_message_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "rfc_references",
+              "id": "rfc_references",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "ask": "={{ $json.ask }}",
+            "draft": "={{ $json.draft }}",
+            "email_url": "={{ $json.email_url }}",
+            "focus": "={{ $json.focus }}",
+            "from_email": "={{ $json.from_email }}",
+            "from_name": "={{ $json.from_name }}",
+            "message_id": "={{ $json.message_id }}",
+            "received_at": "={{ $json.received_at }}",
+            "reply_to": "={{ $json.reply_to }}",
+            "rfc_message_id": "={{ $json.rfc_message_id }}",
+            "rfc_references": "={{ $json.rfc_references }}",
+            "status": "pending",
+            "subject": "={{ $json.subject }}",
+            "thread_id": "={{ $json.thread_id }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_replies",
+          "mode": "id",
+          "value": "zIcFqQXl5HgE2SSy"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $json.rowId || 0 }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "upsert",
+        "resource": "row"
+      }
+    },
+    {
+      "id": "c225ed0c-3b65-4c57-99f2-595a1da2689c",
+      "name": "Pending Replies",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [7800, 800],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_replies",
+          "mode": "id",
+          "value": "zIcFqQXl5HgE2SSy"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "status",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "get",
+        "resource": "row",
+        "returnAll": true
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "78ad2140-81ae-41cb-a1ea-0256a02bb8c7",
+      "name": "Expire Reply Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [8020, 800],
+      "parameters": {
+        "jsCode": "function toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nconst cut=DateTime.now().minus({days:7});\nconst r=$input.all().map(i=>i.json).filter(x=>x&&x.id!==undefined&&x.status==='pending'&&x.received_at&&toDt(x.received_at)<cut);\nreturn r.length?r.map(x=>({json:{skip:false,id:x.id}})):[{json:{skip:true}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "4152e183-734b-4a93-a8d8-367a866a5988",
+      "name": "Replies To Expire?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [8240, 800],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "50ece8c3-7335-4ea4-8d09-19458fb7ede4",
+      "name": "Expire Reply",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [8460, 700],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "status": "expired"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_replies",
+          "mode": "id",
+          "value": "zIcFqQXl5HgE2SSy"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "update",
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Outlook req · scan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1628, 364],
+      "parameters": {
+        "jsCode": "return [{json:{op:'listInbox',sinceDays:3,max:50}}];"
+      },
+      "id": "59c6f623-f6aa-442d-bb8d-a1bba9b9fd2e"
+    },
+    {
+      "name": "Outlook · scan",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1828, 364],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "86e9e3ed-ef74-4e6e-ab78-853f6c92c5df"
+    }
+  ],
+  "connections": {
+    "Every 30 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Settings · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · scan": {
+      "main": [
+        [
+          {
+            "node": "Get Digests · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Called": {
+      "main": [
+        [
+          {
+            "node": "Settings · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Digests · scan": {
+      "main": [
+        [
+          {
+            "node": "Prep · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · scan": {
+      "main": [
+        [
+          {
+            "node": "Run Scan?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Scan?": {
+      "main": [
+        [
+          {
+            "node": "Mark In Progress",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Scan Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark In Progress": {
+      "main": [
+        [
+          {
+            "node": "Gmail Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Profile": {
+      "main": [
+        [
+          {
+            "node": "List Recent Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Recent Mail": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known Emails": {
+      "main": [
+        [
+          {
+            "node": "EA Rules · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EA Rules · scan": {
+      "main": [
+        [
+          {
+            "node": "Pick New",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick New": {
+      "main": [
+        [
+          {
+            "node": "Any New Mail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New Mail?": {
+      "main": [
+        [
+          {
+            "node": "Get Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pending Suggestions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Message": {
+      "main": [
+        [
+          {
+            "node": "Parse & Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Batch": {
+      "main": [
+        [
+          {
+            "node": "Classify Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Emails": {
+      "main": [
+        [
+          {
+            "node": "Collect Classified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Classified": {
+      "main": [
+        [
+          {
+            "node": "Resolve Focus · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Focus · scan": {
+      "main": [
+        [
+          {
+            "node": "Existing Suggestions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existing Suggestions": {
+      "main": [
+        [
+          {
+            "node": "Plan Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Store": {
+      "main": [
+        [
+          {
+            "node": "Email Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Rows": {
+      "main": [
+        [
+          {
+            "node": "Emails To Store?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emails To Store?": {
+      "main": [
+        [
+          {
+            "node": "Store Emails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suggestion Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Emails": {
+      "main": [
+        [
+          {
+            "node": "Suggestion Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suggestion Rows": {
+      "main": [
+        [
+          {
+            "node": "Suggestions To Store?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pending Suggestions": {
+      "main": [
+        [
+          {
+            "node": "Expire Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suggestions To Store?": {
+      "main": [
+        [
+          {
+            "node": "Store Suggestions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Existing Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expire Rows": {
+      "main": [
+        [
+          {
+            "node": "Anything To Expire?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything To Expire?": {
+      "main": [
+        [
+          {
+            "node": "Expire Suggestion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pending Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emails For Digest": {
+      "main": [
+        [
+          {
+            "node": "Digest Prep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest Prep": {
+      "main": [
+        [
+          {
+            "node": "Rebuild Digest?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rebuild Digest?": {
+      "main": [
+        [
+          {
+            "node": "Any Mail In Window?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Status Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Mail In Window?": {
+      "main": [
+        [
+          {
+            "node": "Digest LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Digest Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest LLM": {
+      "main": [
+        [
+          {
+            "node": "Digest Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest Rows": {
+      "main": [
+        [
+          {
+            "node": "Digest OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Scan Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest OK?": {
+      "main": [
+        [
+          {
+            "node": "Save Digests",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Status Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Digests": {
+      "main": [
+        [
+          {
+            "node": "Status Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Scan Status": {
+      "main": [
+        [
+          {
+            "node": "Scan Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Suggestions": {
+      "main": [
+        [
+          {
+            "node": "Existing Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existing Replies": {
+      "main": [
+        [
+          {
+            "node": "Reply Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Candidates": {
+      "main": [
+        [
+          {
+            "node": "Replies To Check?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replies To Check?": {
+      "main": [
+        [
+          {
+            "node": "Check Thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pending Suggestions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Thread": {
+      "main": [
+        [
+          {
+            "node": "Plan Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Replies": {
+      "main": [
+        [
+          {
+            "node": "Replies To Save?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replies To Save?": {
+      "main": [
+        [
+          {
+            "node": "Save Replies",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pending Suggestions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Replies": {
+      "main": [
+        [
+          {
+            "node": "Pending Suggestions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expire Suggestion": {
+      "main": [
+        [
+          {
+            "node": "Pending Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pending Replies": {
+      "main": [
+        [
+          {
+            "node": "Expire Reply Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expire Reply Rows": {
+      "main": [
+        [
+          {
+            "node": "Replies To Expire?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replies To Expire?": {
+      "main": [
+        [
+          {
+            "node": "Expire Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emails For Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expire Reply": {
+      "main": [
+        [
+          {
+            "node": "Emails For Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · scan": {
+      "main": [
+        [
+          {
+            "node": "Outlook · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook · scan": {
+      "main": [
+        [
+          {
+            "node": "Known Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

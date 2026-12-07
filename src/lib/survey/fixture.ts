@@ -1,0 +1,87 @@
+import { TAGS } from "./survey";
+
+/** A complete, valid response, with column headers as Google Forms writes them. */
+export function exampleResponse(over: Record<string, string> = {}): Record<string, string> {
+  const row: Record<string, string> = {
+    Timestamp: "2026/10/12 9:00:00",
+    "T1. Business name, owner's name and role [Business name]": "Acme Ltd",
+    "T1. Business name, owner's name and role [Owner]": "Jane Doe",
+    "T1. Business name, owner's name and role [Role]": "Founder",
+    "T2. Time zone and currency [Time zone]": "Europe/London",
+    "T2. Time zone and currency [Currency]": "GBP",
+    "T3. Which email system do you use?": "Google Workspace",
+    "T4. Which calendar?": "Google",
+    "T5. Which team chat?": "Slack",
+    "T6. Do you use WhatsApp for work on this phone number?": "Yes",
+    "T7. Which task or project tool do you use today?": "Notion",
+    "T8. Which CRM?": "HubSpot",
+    "T9. Which accounting software?": "Xero",
+    "T10. Where are your files kept?": "Google Drive",
+    "T11. Roughly how many emails needing a reply do you get a day?": "40",
+    "T12. How many people are on your team? [Team size]": "12",
+    "T12. How many people are on your team? [Delegates]": "4",
+    "T13. Do you have a workspace admin, and who?": "Sam Lee sam@acme.com",
+    "T14. Can you create a separate mailbox for the agent?": "Yes",
+    "T16. People the agent may delegate to":
+      "Jo Smith, jo@acme.test, Sales lead, sales, @jo\nKim Wu, kim@acme.test, Sales rep, sales, @kim\nAli Khan, ali@acme.test, Finance lead, accounts, @ali\nDee Roy, dee@acme.test, Bookkeeper, accounts, @dee\nHana Ito, hana@acme.test, HR lead, hr, @hana\nLou Vale, lou@acme.test, HR assistant, hr, @lou\nRay Fox, ray@acme.test, Operations manager, operations, @ray\nEve Lin, eve@acme.test, Office manager, admin, @eve\nZoe Park, zoe@acme.test, Executive assistant, admin, @zoe",
+    "P2. Is anything missing from that list?": "Partnerships",
+    "P3. Your 3 to 5 goals [Goal 1]": "Reach £1m revenue",
+    "P3. Your 3 to 5 goals [Goal 2]": "Hire a COO",
+    "P3. Your 3 to 5 goals [Goal 3]": "Launch the new product",
+    "P4. Your most important clients (Tier A)": "Henderson, @bigco.com",
+    "P5. Other key clients (Tier B)": "Orbit Ltd",
+    "P6. Other people whose messages always matter": "Investor Pat",
+    "P7. Family and school contacts": "School office, Mum",
+    "P8. Above what amount should the agent always ask you?": "£5,000",
+    "P9. How quickly do you expect to reply? [Tier A clients]": "Same hour",
+    "P9. How quickly do you expect to reply? [Other clients]": "Same day",
+    "P9. How quickly do you expect to reply? [Your team]": "Next day",
+    "P9. How quickly do you expect to reply? [Everyone else]": "This week",
+    "D1. For each department [Sales]": "Always delegate",
+    "D1. For each department [Accounts]": "Prompt me",
+    "D1. For each department [HR]": "Prompt me",
+    "D1. For each department [Operations]": "Always delegate",
+    "D1. For each department [Suppliers]": "Prompt me",
+    "D1. For each department [Admin]": "Always delegate",
+    "D2. For each department, who receives delegated work? [Sales]": "Jo Smith, backup Kim Wu",
+    "D2. For each department, who receives delegated work? [Accounts]": "Ali Khan / Dee Roy",
+    "D2. For each department, who receives delegated work? [HR]": "Hana Ito (backup: Lou Vale)",
+    "D2. For each department, who receives delegated work? [Operations]": "Ray Fox, backup Eve Lin",
+    "D2. For each department, who receives delegated work? [Suppliers]": "Ali Khan, backup Dee Roy",
+    "D2. For each department, who receives delegated work? [Admin]": "Zoe Park, backup Eve Lin",
+    "C1. Your working days and hours": "Mon-Fri 09:00-17:30",
+    "C2. Focus time you want protected": "9 to 11 am",
+    "C4. The most priority tasks you want blocked into one day": "3",
+    "C5. Time reserved for important but not urgent work": "60 minutes three days a week",
+    "C6. Rules for your time": "No sales meetings before 10 am",
+    "N1. When should the agent send you a summary?": "08:00, 13:00, 17:00",
+    "N2. Interrupt me straight away only for": "an urgent Tier A client issue, a VIP",
+    "N3. Outside working hours, what may interrupt you?": "a family or school emergency",
+    "A1. Should approved emails go from the agent's own mailbox?": "Agent mailbox (recommended)",
+    "A2. Daily AI budget, surge and monthly [Daily]": "5",
+    "A2. Daily AI budget, surge and monthly [Surge]": "5",
+    "A2. Daily AI budget, surge and monthly [Monthly]": "100",
+    "A3. How far back should the agent read on its first run?": "30 (recommended)",
+    "A4. How overwhelmed are you? [Overwhelmed]": "5",
+    "A4. How overwhelmed are you? [In control]": "3",
+    "A4. How overwhelmed are you? [Effective]": "4",
+  };
+  // Part 3: which would you do first.
+  Object.assign(row, {
+    Q1: "A",
+    Q2: "A",
+    Q3: "B",
+    Q4: "B",
+    Q5: "A",
+    Q6: "A",
+    Q7: "B",
+    Q8: "B",
+    Q9: "B",
+    Q10: "B",
+  });
+  TAGS.forEach((t, i) => {
+    const label = t.replace(/_/g, " ").replace("money revenue", "money and revenue");
+    row[`P1. Rank these from most to least important [${label}]`] = String(i + 1);
+  });
+  return { ...row, ...over };
+}

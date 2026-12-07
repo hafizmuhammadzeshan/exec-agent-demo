@@ -1,0 +1,18 @@
+{
+  "name": "litellm",
+  "envNames": [
+    "LITELLM_VERSION",
+    "LITELLM_UI_USERNAME",
+    "LITELLM_UI_PASSWORD",
+    "LITELLM_MASTER_KEY",
+    "LITELLM_SALT_KEY",
+    "LITELLM_DB_PASSWORD"
+  ],
+  "domains": [
+    {
+      "host": "litellm.{{DOMAIN}}",
+      "port": 4000,
+      "serviceName": "litellm"
+    }
+  ]
+}

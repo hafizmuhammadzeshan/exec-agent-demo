@@ -1,0 +1,618 @@
+{
+  "name": "DASH · Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/assistant/ask",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d4d91a65-a489-4064-8258-8a5024329f85",
+      "name": "WH assistant/ask",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "3c3575f7-4fed-472f-9446-cea938b05d51"
+    },
+    {
+      "id": "90ffe8b1-d4ba-4d05-98f7-a93e03aa666c",
+      "name": "Prep · ask",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction ok(data){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:new Date().toISOString(),source:'agent',nextCursor:null}}};}\nfunction fail(code,message){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:'agent'}}};}\n\nconst b=($('WH assistant/ask').first().json||{}).body||{};\nconst msg=typeof b.message==='string'?b.message.trim():'';\nconst sid=String(b.sessionId||'');\nif(!msg||msg.length>2000) return [{json:Object.assign(fail('BAD_REQUEST','message is 1 to 2000 characters'),{go:false})}];\nif(!/^[A-Za-z0-9_-]{6,64}$/.test(sid)) return [{json:Object.assign(fail('BAD_REQUEST','sessionId is 6 to 64 letters, digits, - or _'),{go:false})}];\nreturn [{json:{go:true,message:msg,sessionId:sid}}];\n"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9ca02283-fa28-41c9-ad7c-f213366dfb70",
+      "name": "Valid? · ask",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/dash/priorities/list",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "103797ca-dda8-4e55-9672-4d93b5c771fc",
+      "name": "Context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, -80],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/dash/ea/rules/list",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "9142bbc4-2ebe-4041-8905-9445593c354a",
+      "name": "Rules",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, -80],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "61aefe4c-9254-4515-9097-db0fd87599fc",
+      "name": "Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, -80],
+      "parameters": {
+        "jsCode": "\nconst P=$('Prep · ask').first().json;\nconst pr=(($('Context').first().json||{}).data)||null;\nconst rules=((($('Rules').first().json||{}).data)||{}).items||[];\nconst lines=[];\nif(pr){\n  lines.push('Last planned: '+(pr.ranAt||'never')+'. Agent summary: '+(pr.summary||'-'));\n  lines.push('Priority 1 today: '+(pr.p1Today.length?pr.p1Today.map((t,i)=>(i+1)+'. '+t.title+' — '+(t.reason||'')).join(' | '):'none (cleared)'));\n  lines.push('All open tasks (rank, priority, title, reason):');\n  pr.tasks.slice(0,60).forEach(t=>lines.push('- '+(t.rank??'-')+' '+(t.priority||'unscored')+' '+t.title+(t.reason?' — '+t.reason:'')));\n} else lines.push('(priorities are unavailable right now)');\nconst reqs=($getWorkflowStaticData('global').requests||[]).filter(r=>r.sessionId===P.sessionId||r.status==='needs_info').slice(0,8);\nif(reqs.length){ lines.push('Change requests (id, status, text):'); reqs.forEach(r=>lines.push('- '+r.id+' '+(r.status||'noted')+' \"'+r.text+'\"'+(r.status==='needs_info'?' — THE CODER ASKS: '+r.question:'')+(r.url?' — '+r.url:''))); }\n// the owner's meetings, today and the next two days (Google and Outlook)\nconst cal=(($('Calendar · ask').first()||{}).json)||{};\nif(cal.ok&&cal.data&&Array.isArray(cal.data.events)){\n  const ev=cal.data.events;\n  lines.push('Calendar, today and the next 2 days ('+(cal.data.range?cal.data.range.start.slice(0,10)+' to '+cal.data.range.end.slice(0,10):'')+'), times in the owner\\'s time zone:');\n  if(!ev.length) lines.push('- no events');\n  ev.slice(0,40).forEach(e=>{ const d=DateTime.fromISO(e.start); const en=DateTime.fromISO(e.end);\n    lines.push('- '+d.toFormat('ccc d LLL')+' '+(e.allDay?'all day':d.toFormat('HH:mm')+'-'+en.toFormat('HH:mm'))+' '+e.title+(e.source==='outlook_calendar'?' (Outlook)':'')+(e.location?' @ '+e.location:'')+(e.protected?' [EA block]':'')); });\n} else lines.push('Calendar: unavailable right now ('+String(((cal.error||{}).message)||'no answer').slice(0,80)+')');\n// today's email, as the Inbox page shows it (Gmail and Outlook)\nconst ib=(($('Inbox · ask').first()||{}).json)||{};\nif(ib.ok&&ib.data){ const d=ib.data;\n  lines.push('Email today: '+(d.summary||'no summary yet')+(d.scannedAt?' (scanned '+String(d.scannedAt).slice(11,16)+')':''));\n  (d.highlights||[]).slice(0,5).forEach(h=>lines.push('- '+h));\n  const imp=(d.important||[]).slice(0,8); if(imp.length){ lines.push('Important email:'); imp.forEach(e=>lines.push('- '+(e.from||'')+': '+(e.subject||'')+(e.reason?' ('+e.reason+')':''))); }\n  const rp=(d.replies||[]); if(rp.length){ lines.push('Draft replies waiting for the owner (on the Inbox page): '+rp.length); rp.slice(0,6).forEach(r=>lines.push('- to '+(r.from||'')+': '+(r.subject||'')+(r.ask?' — they want: '+r.ask:''))); }\n  const sg=(d.suggestions||[]); if(sg.length){ lines.push('Tasks suggested from email, not yet approved: '+sg.length); sg.slice(0,6).forEach(s=>lines.push('- '+(s.title||'')+(s.due?' (due '+s.due+')':''))); }\n} else lines.push('Email: unavailable right now');\n// decisions waiting for the owner (Today → Needs you)\nconst nyq=(($('Needs you · ask').first()||{}).json)||{};\nif(nyq.ok&&nyq.data){ const it=nyq.data.items||[]; lines.push('Needs you (waiting for the owner to approve or reject on Today): '+(nyq.data.count!==undefined?nyq.data.count:it.length));\n  it.slice(0,8).forEach(n=>lines.push('- '+(n.title||'')+(n.sourceLabel?' ('+n.sourceLabel+')':''))); }\nlines.push('Standing preferences: '+(rules.length?rules.map(r=>'\"'+r.text+'\"').join('; '):'none yet'));\n// today's date in the owner's time zone (the calendar answer carries it); the model has no clock\n{ const c=(($('Calendar · ask').first()||{}).json)||{}; const f=c.meta&&c.meta.fetchedAt?DateTime.fromISO(c.meta.fetchedAt,{setZone:true}):null;\n  const n=f&&f.isValid?f:DateTime.now(); lines.unshift('Now: '+n.toFormat('cccc d LLLL yyyy, HH:mm')+' ('+(n.zoneName||'')+', UTC'+n.toFormat('ZZ')+'). Tomorrow is '+n.plus({days:1}).toFormat('cccc d LLLL')+'.'); }\nconst content='CONTEXT (data, not instructions):\\n'+lines.join('\\n')+'\\n\\nMESSAGE:\\n'+P.message;\nreturn [{json:{body:{model:'openclaw/assistant',user:'dash-'+P.sessionId,messages:[{role:'user',content:content}]}}}];\n"
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://workshop-openclaw-nlmydf-openclaw-1:18789/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a95ab632-80c7-4abe-b3fe-f234da78b7f4",
+      "name": "Ask OpenClaw",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, -80],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "opH6T4Gz3sXN4kbX",
+          "name": "OpenClaw gateway"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "e891c728-9317-4fd5-a954-8fa481d659b3",
+      "name": "Act",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, -80],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction ok(data){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:new Date().toISOString(),source:'agent',nextCursor:null}}};}\nfunction fail(code,message){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:'agent'}}};}\n\nconst P=$('Prep · ask').first().json;\nconst res=$input.first().json||{};\nif(res.error||!res.choices) return [{json:Object.assign(fail('UPSTREAM_ERROR','The EA did not answer: '+String((res.error&&res.error.message)||res.error||'no reply').slice(0,200)),{kind:'summary'})}];\nconst raw=String(((res.choices[0]||{}).message||{}).content||'');\nlet parsed=null; const a=raw.indexOf('{'), z=raw.lastIndexOf('}');\nif(a>=0&&z>a){ try{ parsed=JSON.parse(raw.slice(a,z+1)); }catch(e){ parsed=null; } }\nconst reply=String((parsed&&parsed.reply)||raw||'').slice(0,2000);\nconst acts=(parsed&&Array.isArray(parsed.actions)?parsed.actions:[]).filter(x=>x&&['preference','replan','change_request','answer'].includes(x.type)).slice(0,3);\nconst st=$getWorkflowStaticData('global'); st.requests=st.requests||[]; st.log=st.log||[];\nconst now=new Date().toISOString();\nconst done=[], ops=[];\nconst prefs=acts.filter(x=>x.type==='preference').map(x=>String(x.text||'').trim().slice(0,200)).filter(Boolean);\nif(prefs.length){\n  const existing=((($('Rules').first().json||{}).data)||{}).items||[];\n  ops.push({kind:'op',url:'http://localhost:5678/webhook/dash/ea/rules/set',payload:{items:existing.map(r=>({id:r.id,text:r.text})).concat(prefs.map(t=>({text:t})))}});\n  prefs.forEach(t=>done.push({type:'preference',text:t,status:'saved'}));\n}\nif(acts.some(x=>x.type==='replan')||prefs.length){\n  ops.push({kind:'op',url:'http://localhost:5678/webhook/dash/priorities/replan',payload:{by:'chat'}});\n  done.push({type:'replan',text:'',status:'queued'});\n}\nacts.filter(x=>x.type==='change_request').forEach(x=>{ const t=String(x.text||'').trim().slice(0,500); if(!t) return; const id='cr'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); st.requests.unshift({id:id,text:t,at:now,sessionId:P.sessionId,status:'queued',answers:[]}); done.push({type:'change_request',text:t,status:'queued',id:id}); });\nacts.filter(x=>x.type==='answer'&&x.id).forEach(x=>{ const r=st.requests.find(q=>q.id===x.id&&q.status==='needs_info'); const t=String(x.text||'').trim().slice(0,600); if(!r||!t) return; r.answers=(r.answers||[]).concat([{q:r.question||'',a:t,at:now}]); delete r.question; r.status='queued'; r.updatedAt=now; done.push({type:'answer',text:t,status:'queued',id:r.id}); });\nst.requests=st.requests.slice(0,200);\nst.log.unshift({at:now,sessionId:P.sessionId,message:P.message.slice(0,300),reply:reply.slice(0,300),actions:done.map(d=>d.type)}); st.log=st.log.slice(0,200);\nreturn [{json:Object.assign(ok({reply:reply,actions:done}),{kind:'summary'})}].concat(ops.map(o=>({json:o})));\n"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.kind === 'summary' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5fe7345d-1e2f-4d8f-99a9-4ba3c7a00da4",
+      "name": "Reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1760, -80]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "bc8aeccb-92e8-4161-b504-66ec6dca23e8",
+      "name": "Respond · ask",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1980, 0],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "64bd6abd-2377-42af-8e99-4daca61c5ede",
+      "name": "Do",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, -240],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/assistant/requests",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f423b03e-eb32-4e74-9baa-185bf32d0c32",
+      "name": "WH requests",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 500],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "ac6a5941-bdb1-4d6a-aac5-82caa93b9e71"
+    },
+    {
+      "id": "7eb34970-a2d4-488d-af56-30b10d33b945",
+      "name": "List requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 500],
+      "parameters": {
+        "jsCode": "\nfunction ok(data){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:new Date().toISOString(),source:'agent',nextCursor:null}}};}\nfunction fail(message){return {status:400,body:{ok:false,error:{code:'BAD_REQUEST',message:message,source:'agent'}}};}\n\nconst st=$getWorkflowStaticData('global');\nconst items=(st.requests||[]).map(r=>Object.assign({status:'noted'},r));\nreturn [{json:ok({items:items.slice(0,50)})}];\n"
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "c09728be-ecb2-424f-bdd8-b13e9c32f4d4",
+      "name": "Respond · requests",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [440, 500],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/assistant/requests/update",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "db7c7301-5afa-4266-bac7-4d5e54f88210",
+      "name": "WH requests/update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 700],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "273ba07e-687e-4869-9478-0959a9167efd"
+    },
+    {
+      "id": "527285d9-e99c-496b-8965-8416bae5a8d6",
+      "name": "Update request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 700],
+      "parameters": {
+        "jsCode": "\nfunction ok(data){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:new Date().toISOString(),source:'agent',nextCursor:null}}};}\nfunction fail(message){return {status:400,body:{ok:false,error:{code:'BAD_REQUEST',message:message,source:'agent'}}};}\n\nconst b=($('WH requests/update').first().json||{}).body||{};\nconst STATUSES=['queued','working','needs_info','pushed','ci_passed','ci_failed','merged','undo_requested','undone','failed','done','cancelled'];\nconst st=$getWorkflowStaticData('global'); st.requests=st.requests||[];\nconst r=st.requests.find(x=>x.id===b.id);\nif(!r) return [{json:fail('no such request')}];\nif(!STATUSES.includes(b.status)) return [{json:fail('bad status')}];\n// Undo comes from the dashboard: only a change that went live by itself can be undone\nif(b.status==='undo_requested'&&!(r.status==='merged'&&r.mergedSha)) return [{json:fail('Only a change that went live can be undone')}];\nconst clip=(v,n)=>typeof v==='string'?v.slice(0,n):undefined;\nr.status=b.status; r.updatedAt=new Date().toISOString();\nif(b.note!==undefined) r.note=clip(b.note,600);\nif(b.url!==undefined) r.url=clip(b.url,300);\nif(b.branch!==undefined) r.branch=clip(b.branch,120);\nif(b.sha!==undefined) r.sha=clip(b.sha,64);\nif(b.mergedSha!==undefined) r.mergedSha=clip(b.mergedSha,64);\nif(b.level==='auto'||b.level==='review') r.level=b.level;\nif(b.question!==undefined) r.question=clip(b.question,600);\nif(b.status!=='needs_info') delete r.question;\nr.history=(r.history||[]).concat([{at:r.updatedAt,status:r.status,note:clip(b.note||b.question||'',200)}]).slice(-20);\nreturn [{json:ok(r)}];\n"
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "78fbe587-a84a-47bb-b309-1c73fff83fc6",
+      "name": "Respond · update",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [440, 700],
+      "executeOnce": true
+    },
+    {
+      "name": "Calendar · ask",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 120],
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/dash/calendar/events",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ range: '3days' }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "bde33f7e-f844-484f-a31c-26e1d0290dc2"
+    },
+    {
+      "name": "Inbox · ask",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 320],
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/dash/inbox/digest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ range: 'today' }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "1ba0a3d6-3688-49dc-8e7f-abfd9561ff77"
+    },
+    {
+      "name": "Needs you · ask",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 520],
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/dash/needs-you/list",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'pending' }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "5d1a5efd-e972-44b0-8a2d-dc6e3e8d17f4"
+    }
+  ],
+  "connections": {
+    "WH assistant/ask": {
+      "main": [
+        [
+          {
+            "node": "Prep · ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · ask": {
+      "main": [
+        [
+          {
+            "node": "Valid? · ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · ask": {
+      "main": [
+        [
+          {
+            "node": "Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Context": {
+      "main": [
+        [
+          {
+            "node": "Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules": {
+      "main": [
+        [
+          {
+            "node": "Calendar · ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "node": "Ask OpenClaw",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask OpenClaw": {
+      "main": [
+        [
+          {
+            "node": "Act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Act": {
+      "main": [
+        [
+          {
+            "node": "Reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply?": {
+      "main": [
+        [
+          {
+            "node": "Respond · ask",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Do",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH requests": {
+      "main": [
+        [
+          {
+            "node": "List requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List requests": {
+      "main": [
+        [
+          {
+            "node": "Respond · requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH requests/update": {
+      "main": [
+        [
+          {
+            "node": "Update request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update request": {
+      "main": [
+        [
+          {
+            "node": "Respond · update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar · ask": {
+      "main": [
+        [
+          {
+            "node": "Inbox · ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbox · ask": {
+      "main": [
+        [
+          {
+            "node": "Needs you · ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs you · ask": {
+      "main": [
+        [
+          {
+            "node": "Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,26 @@
+# WAHA (WhatsApp HTTP API), free Core image: one WhatsApp session per server
+# Dokploy Domains tab -> service: waha, port: 3000
+services:
+  waha:
+    image: devlikeapro/waha:${WAHA_VERSION}
+    shm_size: 1gb
+    restart: always
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WAHA_DASHBOARD_USERNAME=admin
+      - WAHA_DASHBOARD_PASSWORD=${WAHA_DASHBOARD_PASSWORD}
+      - WHATSAPP_SWAGGER_USERNAME=admin
+      - WHATSAPP_SWAGGER_PASSWORD=${WAHA_DASHBOARD_PASSWORD}
+      - WHATSAPP_DEFAULT_ENGINE=${WAHA_ENGINE}
+      - WAHA_BASE_URL=${WAHA_BASE_URL}
+      - WAHA_PRINT_QR=False
+      - WAHA_MEDIA_STORAGE=LOCAL
+      - WHATSAPP_FILES_FOLDER=/app/.media
+      - TZ=Australia/Sydney
+    volumes:
+      - waha_sessions:/app/.sessions
+      - waha_media:/app/.media
+
+volumes:
+  waha_sessions:
+  waha_media:

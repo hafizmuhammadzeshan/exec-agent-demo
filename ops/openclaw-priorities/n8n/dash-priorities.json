@@ -1,0 +1,524 @@
+{
+  "name": "DASH · Priorities",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/priorities/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "eb3a53a6-a325-482c-b42e-d03ba2dfdead",
+      "name": "WH priorities/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "264106ba-4382-4b6e-a08c-36a7cc00338f"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "8eilnpEfUuvpu1rR",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "ad0d6719-a6d3-4677-9745-0be1d53ecc34",
+      "name": "Settings · list",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 0],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7abe9519-98d1-40e4-a2cf-9081774f038a",
+      "name": "Prep · list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction tzOf(s){const tz=(s&&s.timezone)||'Australia/Brisbane';return DateTime.now().setZone(tz).isValid?tz:'Australia/Brisbane';}\nfunction ok(data,tz){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:DateTime.now().setZone(tz).toISO({suppressMilliseconds:true}),source:'agent',nextCursor:null}}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'agent'}}};}\n\ntry {\nconst s=readSettings($input.all())||{};\nconst it=s.integrations||{};\nif(!it.twentyUrl) return [{json:Object.assign(fail('NOT_CONNECTED','Twenty is not connected (set integrations.twentyUrl in settings)','twenty'),{go:false})}];\nreturn [{json:{go:true,tz:tzOf(s),twentyUrl:String(it.twentyUrl).replace(/[/]+$/,'')}}];\n} catch(e){ return [{json:Object.assign(fail('INTERNAL',String((e&&e.message)||e)),{go:false})}]; }\n"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d7716345-9e18-4389-9754-31a630f46b07",
+      "name": "Valid? · list",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.twentyUrl }}/rest/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "200"
+            },
+            {
+              "name": "depth",
+              "value": "0"
+            },
+            {
+              "name": "filter",
+              "value": "status[neq]:DONE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cb3ab5a5-40d3-4035-bdaf-0682490b3dc4",
+      "name": "Fetch Twenty · list",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, -80],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "1gCp5jGVGtCCvHwk",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8022c1d3-bbde-495a-b04a-215164e63d67",
+      "name": "Build · list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, -80],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction tzOf(s){const tz=(s&&s.timezone)||'Australia/Brisbane';return DateTime.now().setZone(tz).isValid?tz:'Australia/Brisbane';}\nfunction ok(data,tz){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:DateTime.now().setZone(tz).toISO({suppressMilliseconds:true}),source:'agent',nextCursor:null}}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'agent'}}};}\n\ntry {\nconst P=$('Prep · list').first().json; const tz=P.tz;\nconst res=$input.first().json||{};\nif(res.error) return [{json:fail('UPSTREAM_ERROR','Twenty: '+String(res.error.message||res.error).slice(0,200),'twenty')}];\nconst raw=(((res.data)||{}).tasks)||[];\nconst st=$getWorkflowStaticData('global'); const run=st.lastRun||null;\nconst tasks=raw.filter(t=>t&&t.id&&String(t.status||'').toUpperCase()!=='DONE').map(t=>({\n  id:t.id,title:t.title||'Untitled task',status:t.status||'TODO',dueAt:t.dueAt||null,\n  priority:['P1','P2','P3','P4'].includes(t.agentPriority)?t.agentPriority:null,\n  rank:typeof t.agentRank==='number'?t.agentRank:null,\n  reason:t.agentReason||null,nextStep:t.agentNextStep||null,scoredAt:t.agentScoredAt||null,\n  minutes:(st.minutes&&typeof st.minutes[t.id]==='number')?st.minutes[t.id]:null}));\ntasks.sort((a,b)=>((a.rank==null)-(b.rank==null))||((a.rank||0)-(b.rank||0))||String(a.dueAt||'9').localeCompare(String(b.dueAt||'9')));\nconst p1Today=tasks.filter(t=>t.priority==='P1');\nconst counts={P1:0,P2:0,P3:0,P4:0,unscored:0}; tasks.forEach(t=>{counts[t.priority||'unscored']++;});\nreturn [{json:ok({replanAt:st.replanAt||null,ranAt:run?run.ranAt:null,summary:run?run.summary:null,model:run?run.model:null,cleared:!!run&&p1Today.length===0,p1Today:p1Today,tasks:tasks,counts:counts},tz)}];\n} catch(e){ return [{json:fail('INTERNAL',String((e&&e.message)||e))}]; }\n"
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "3ca6794a-ad34-456e-b57c-7e8105f42499",
+      "name": "Respond · list",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1320, 0],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/priorities/set",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "01c29fdb-10f5-4397-8258-4005b21ea88b",
+      "name": "WH priorities/set",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "66e53122-136d-4324-b9cc-4bfbd1bc128e"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "8eilnpEfUuvpu1rR",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "8f437077-4e84-4ca0-bb24-b6c5fc95af26",
+      "name": "Settings · set",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 300],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3bdddd79-5b68-4c27-aed8-58f0071e8742",
+      "name": "Prep · set",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction tzOf(s){const tz=(s&&s.timezone)||'Australia/Brisbane';return DateTime.now().setZone(tz).isValid?tz:'Australia/Brisbane';}\nfunction ok(data,tz){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:DateTime.now().setZone(tz).toISO({suppressMilliseconds:true}),source:'agent',nextCursor:null}}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'agent'}}};}\n\ntry {\nconst s=readSettings($input.all())||{}; const it=s.integrations||{}; const tz=tzOf(s);\nconst stop=r=>[{json:Object.assign(r,{go:false})}];\nif(!it.twentyUrl) return stop(fail('NOT_CONNECTED','Twenty is not connected','twenty'));\nconst tw=String(it.twentyUrl).replace(/[/]+$/,'');\nconst body=($('WH priorities/set').first().json||{}).body||{};\nconst items=Array.isArray(body.items)?body.items:null;\nif(!items||items.length===0) return stop(fail('BAD_REQUEST','items must be a non-empty array'));\nif(items.length>300) return stop(fail('BAD_REQUEST','at most 300 items'));\nconst ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst clip=(v,n)=>typeof v==='string'?v.trim().slice(0,n):null;\nconst now=DateTime.now().toUTC().toISO();\nconst seen=new Set(); const ops=[]; const minutes={};\nfor(const x of items){\n  if(!x||!ID.test(String(x.taskId||''))) return stop(fail('BAD_REQUEST','every item needs a taskId (uuid)'));\n  if(!['P1','P2','P3','P4'].includes(x.priority)) return stop(fail('BAD_REQUEST','priority must be P1, P2, P3 or P4 ('+x.taskId+')'));\n  const rank=Number(x.rank); if(!Number.isInteger(rank)||rank<1||rank>1000) return stop(fail('BAD_REQUEST','rank must be a whole number from 1 ('+x.taskId+')'));\n  if(seen.has(x.taskId)) continue; seen.add(x.taskId);\n  // only the agent's own fields: title, status, due date and owner are never touched here\n  const mins=Number.isFinite(Number(x.minutes))?Math.max(0,Math.min(240,Math.round(Number(x.minutes)))):60;\n  minutes[x.taskId]=mins;\n  ops.push({go:true,taskId:x.taskId,url:tw+'/rest/tasks/'+x.taskId,payload:{agentPriority:x.priority,agentRank:rank,agentReason:clip(x.reason,300),agentNextStep:clip(x.nextStep,300),agentScoredAt:now}});\n}\nconst st=$getWorkflowStaticData('global');\nst.minutes=minutes;\nst.lastRun={ranAt:now,summary:clip(body.summary,600),model:clip(body.model,80),scored:ops.length};\nreturn ops.map(o=>({json:Object.assign(o,{tz})}));\n} catch(e){ return [{json:Object.assign(fail('INTERNAL',String((e&&e.message)||e)),{go:false})}]; }\n"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "194893a2-24e8-4f4f-85ad-63781503b0a3",
+      "name": "Valid? · set",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "depth",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
+      },
+      "id": "d8c56fea-a7a6-416c-b673-5ce58d214925",
+      "name": "Write Twenty · set",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 220],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "1gCp5jGVGtCCvHwk",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9e1c7bf8-d6fc-4b79-b145-51d5acb720d3",
+      "name": "Done · set",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 220],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction tzOf(s){const tz=(s&&s.timezone)||'Australia/Brisbane';return DateTime.now().setZone(tz).isValid?tz:'Australia/Brisbane';}\nfunction ok(data,tz){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:DateTime.now().setZone(tz).toISO({suppressMilliseconds:true}),source:'agent',nextCursor:null}}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'agent'}}};}\n\nconst ops=$('Prep · set').all().map(i=>i.json); const res=$input.all().map(i=>i.json);\nconst failed=[]; res.forEach((r,i)=>{ if(r&&r.error) failed.push({taskId:(ops[i]||{}).taskId,error:String(r.error.message||r.error).slice(0,160)}); });\nconst tz=(ops[0]||{}).tz||'Australia/Brisbane';\nreturn [{json:ok({written:ops.length-failed.length,failed:failed},tz)}];\n"
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "b3b25079-6c81-4ca0-b1b8-2eb6b3130d9e",
+      "name": "Respond · set",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1320, 300],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/priorities/replan",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0889444b-6026-4d67-bca8-4119e05f51e2",
+      "name": "WH priorities/replan",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 600],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "bb97269a-9451-472a-8227-b0ba9b571561"
+    },
+    {
+      "id": "4b85d250-9d84-431c-8876-a741e34709b1",
+      "name": "Replan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 600],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction ok(data){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:new Date().toISOString(),source:'agent',nextCursor:null}}};}\nfunction fail(code,message){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:'agent'}}};}\n\nconst st=$getWorkflowStaticData('global'); st.replanAt=new Date().toISOString();\nreturn [{json:ok({replanAt:st.replanAt})}];\n"
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "8e36d448-5b24-48ed-bc6e-e90bce7a2889",
+      "name": "Respond · replan",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [440, 600],
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "WH priorities/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · list": {
+      "main": [
+        [
+          {
+            "node": "Prep · list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · list": {
+      "main": [
+        [
+          {
+            "node": "Valid? · list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · list": {
+      "main": [
+        [
+          {
+            "node": "Fetch Twenty · list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Twenty · list": {
+      "main": [
+        [
+          {
+            "node": "Build · list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build · list": {
+      "main": [
+        [
+          {
+            "node": "Respond · list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH priorities/set": {
+      "main": [
+        [
+          {
+            "node": "Settings · set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · set": {
+      "main": [
+        [
+          {
+            "node": "Prep · set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · set": {
+      "main": [
+        [
+          {
+            "node": "Valid? · set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · set": {
+      "main": [
+        [
+          {
+            "node": "Write Twenty · set",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Twenty · set": {
+      "main": [
+        [
+          {
+            "node": "Done · set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done · set": {
+      "main": [
+        [
+          {
+            "node": "Respond · set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH priorities/replan": {
+      "main": [
+        [
+          {
+            "node": "Replan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replan": {
+      "main": [
+        [
+          {
+            "node": "Respond · replan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

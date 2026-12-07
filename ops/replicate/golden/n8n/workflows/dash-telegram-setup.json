@@ -1,0 +1,769 @@
+{
+  "id": "jX6Ib6dpVBsjmPZM",
+  "name": "DASH · Telegram setup",
+  "nodes": [
+    {
+      "name": "WH telegram/setup",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 300],
+      "webhookId": "dash-telegram-setup",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/telegram/setup",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      },
+      "id": "c620e98d-101c-4ae6-a701-a23be68c76bb"
+    },
+    {
+      "name": "Settings · tgs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [200, 300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "returnAll": false,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "id": "55222737-c989-4374-a50a-f4885ef07d00"
+    },
+    {
+      "name": "State · tgs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [400, 300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "d7y9Emi2INyDLnon",
+          "cachedResultName": "dash_telegram"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "id": "2a87a928-2250-4d5a-a231-fadd8da3a4c9"
+    },
+    {
+      "name": "Plan · tgs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 300],
+      "parameters": {
+        "jsCode": "function stateOf(n){ const o={}; $(n).all().map(i=>i.json).filter(r=>r&&r.key).forEach(r=>{ try{ o[r.key]=JSON.parse(r.value_json); }catch(e){ o[r.key]=null; } }); return o; }\nfunction settingsOf(n){ const r=$(n).all().map(i=>i.json).find(j=>j&&j.key==='main'); try{ return JSON.parse(r.value_json)||{}; }catch(e){ return {}; } }\nfunction ok(d){return {status:200,body:{ok:true,data:d,meta:{fetchedAt:new Date().toISOString(),source:'telegram',nextCursor:null}}};}\nfunction fail(st,code,msg){return {status:st,body:{ok:false,error:{code:code,message:msg,source:'telegram'}}};}\nconst b=($('WH telegram/setup').first().json||{}).body||{};\nconst s=settingsOf('Settings · tgs'); const st=stateOf('State · tgs');\nif(s.locked) return [{json:Object.assign({route:'respond'},fail(423,'LOCKED','Dashboard is locked'))}];\nconst chat=String(((s.integrations||{}).telegramChatId)||'');\nconst L=st.link&&st.link.code&&Date.parse(st.link.expiresAt)>Date.now()?st.link:null;\nconst status={bot:st.bot?{username:st.bot.username,name:st.bot.name}:null,linked:!!chat,linkedName:chat?((st.linked&&st.linked.name)||null):null,\n  code:L?{code:L.code,expiresAt:L.expiresAt}:null,alerts:((s.notifications||{}).telegram)!==false};\nconst op=String(b.op||'status');\nif(op==='status') return [{json:Object.assign({route:'respond'},ok(status))}];\nif(op==='connect'){ const t=String(b.token||'').trim();\n  if(!/^\\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(t)) return [{json:Object.assign({route:'respond'},fail(400,'BAD_REQUEST','That does not look like a bot token from @BotFather (digits, a colon, then letters).'))}];\n  return [{json:{route:'connect',token:t}}]; }\nif(op==='link'){ if(!st.bot) return [{json:Object.assign({route:'respond'},fail(400,'BAD_REQUEST','Connect a bot first.'))}];\n  const code=String(100000+Math.floor(Math.random()*900000)); const exp=new Date(Date.now()+15*60000).toISOString();\n  return [{json:{route:'write',writes:[{key:'link',value:{code:code,expiresAt:exp,tries:0}}],chat:null,\n    reply:ok(Object.assign({},status,{code:{code:code,expiresAt:exp}}))}}]; }\nif(op==='unlink') return [{json:{route:'write',writes:[{key:'linked',value:null},{key:'link',value:null}],chat:'',\n  reply:ok(Object.assign({},status,{linked:false,linkedName:null,code:null}))}}];\nreturn [{json:Object.assign({route:'respond'},fail(400,'BAD_REQUEST','op must be status, connect, link or unlink'))}];"
+      },
+      "id": "cf69bd6d-f167-4380-bb18-18cfde3bc643"
+    },
+    {
+      "name": "Route · tgs",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [800, 300],
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ ({respond:0, connect:1, write:2})[$json.route] ?? 0 }}"
+      },
+      "id": "74d1bdbf-05ad-484d-889e-886d28b4a83f"
+    },
+    {
+      "name": "Respond · tgs",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2600, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "7880a7fa-9967-49fc-9b52-fef038dfd52e"
+    },
+    {
+      "name": "getMe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 450],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.telegram.org/bot' + $json.token + '/getMe' }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "e0431d22-9968-432d-9605-68058cd18b7d"
+    },
+    {
+      "name": "Check bot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 450],
+      "parameters": {
+        "jsCode": "function ok(d){return {status:200,body:{ok:true,data:d,meta:{fetchedAt:new Date().toISOString(),source:'telegram',nextCursor:null}}};}\nfunction fail(st,code,msg){return {status:st,body:{ok:false,error:{code:code,message:msg,source:'telegram'}}};}\nconst j=$input.first().json||{}; const r=j.result||{};\nif(!j.ok||!r.username) return [{json:Object.assign({good:false},fail(400,'BAD_REQUEST','Telegram did not accept that token. Copy it again from @BotFather.'))}];\nreturn [{json:{good:true,token:$('Plan · tgs').first().json.token,bot:{id:r.id,username:r.username,name:r.first_name||r.username}}}];"
+      },
+      "id": "02069a7e-7e28-4ea2-8ff5-2fb9bcd0446c"
+    },
+    {
+      "name": "Bot OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1400, 450],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.good }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5670164b-f325-4c50-b5ff-55a76b0886e8"
+    },
+    {
+      "name": "Bot off",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1600, 400],
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/api/v1/workflows/vmwco9Cey2iBCk21/deactivate",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "id": "85a4414b-3278-45a8-a490-32d2bb89b238"
+    },
+    {
+      "name": "Find cred",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1700, 250],
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:5678/api/v1/credentials?limit=250",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "id": "24b947d0-5a0a-48fc-a5ba-aa0ac5187d39"
+    },
+    {
+      "name": "Swap token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1800, 400],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'http://localhost:5678/api/v1/credentials/' + (($json.data || []).find(c => c.name === 'Telegram bot' && c.type === 'telegramApi') || {}).id }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: 'Telegram bot', type: 'telegramApi', data: { accessToken: $('Check bot').first().json.token } }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "id": "cecda482-1e6c-4bdd-a913-c6bb7f55969a"
+    },
+    {
+      "name": "Bot on",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2000, 400],
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/api/v1/workflows/vmwco9Cey2iBCk21/activate",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "id": "9a4d62ca-fc94-4562-9f71-fab8eccab264"
+    },
+    {
+      "name": "After connect",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2200, 400],
+      "parameters": {
+        "jsCode": "function ok(d){return {status:200,body:{ok:true,data:d,meta:{fetchedAt:new Date().toISOString(),source:'telegram',nextCursor:null}}};}\nfunction fail(st,code,msg){return {status:st,body:{ok:false,error:{code:code,message:msg,source:'telegram'}}};}\n// a new bot starts unlinked: the old chat belongs to the old bot\nconst c=$('Check bot').first().json; const on=$input.first().json||{};\nconst sw=$('Swap token').first().json||{};\nif(!sw.id) return [{json:Object.assign({route:'respond'},fail(500,'INTERNAL','Could not save the new token in n8n (credential \"Telegram bot\" missing?). The old bot is switched off; try again.'))}];\nif(on.active!==true) return [{json:Object.assign({route:'respond'},fail(500,'INTERNAL','The token is saved but the bot did not start. Open n8n and activate \"DASH · Telegram\".'))}];\nreturn [{json:{route:'write',writes:[{key:'bot',value:c.bot},{key:'linked',value:null},{key:'link',value:null}],chat:'',\n  activated:on.active===true,reply:ok({bot:{username:c.bot.username,name:c.bot.name},linked:false,linkedName:null,code:null,alerts:true})}}];"
+      },
+      "id": "c62d72a7-b7e5-4c52-a493-c2d247db733a"
+    },
+    {
+      "name": "Connected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2400, 400],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "write",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "808ed7ed-8b3a-41f9-b6c6-1db938f00b89"
+    },
+    {
+      "name": "Writes?",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1000, 700],
+      "parameters": {},
+      "id": "bcb59ca1-6864-4006-ac56-c8e0511caea2"
+    },
+    {
+      "name": "Writes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 700],
+      "parameters": {
+        "jsCode": "const w=$input.first().json; return (w.writes||[]).map(x=>({json:{key:x.key,value_json:JSON.stringify(x.value===undefined?null:x.value)}}));"
+      },
+      "id": "576b7156-658b-4fcf-bcad-7d64129bf113"
+    },
+    {
+      "name": "Save state · tgs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1400, 700],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "d7y9Emi2INyDLnon",
+          "cachedResultName": "dash_telegram"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ $json.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "value_json": "={{ $json.value_json }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "id": "966aad32-316b-4c8e-8976-66f03d7598d5"
+    },
+    {
+      "name": "Settings change",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 700],
+      "parameters": {
+        "jsCode": "function stateOf(n){ const o={}; $(n).all().map(i=>i.json).filter(r=>r&&r.key).forEach(r=>{ try{ o[r.key]=JSON.parse(r.value_json); }catch(e){ o[r.key]=null; } }); return o; }\nfunction settingsOf(n){ const r=$(n).all().map(i=>i.json).find(j=>j&&j.key==='main'); try{ return JSON.parse(r.value_json)||{}; }catch(e){ return {}; } }\nconst w=$('Writes?').first().json;\nif(w.chat===null||w.chat===undefined) return [{json:{write:false}}];\nconst s=settingsOf('Settings · tgs'); s.integrations=Object.assign({},s.integrations||{},{telegramChatId:w.chat});\nreturn [{json:{write:true,value_json:JSON.stringify(s)}}];"
+      },
+      "id": "9c7b8e6e-a463-4849-80c3-8078fa83ef7e"
+    },
+    {
+      "name": "Chat change?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1800, 700],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.write }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3cf46b45-09ee-46a7-8d09-33475855ced4"
+    },
+    {
+      "name": "Save chat · tgs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2000, 660],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "value_json": "={{ $json.value_json }}"
+          },
+          "schema": [
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "id": "a6e50bde-07c7-40c7-b59f-e5a5b353d5df"
+    },
+    {
+      "name": "Final · tgs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2200, 700],
+      "parameters": {
+        "jsCode": "const w=$('Writes?').first().json; return [{json:w.reply}];"
+      },
+      "id": "dbbbe893-72d4-4f64-ba3e-3a5bcab4af21"
+    }
+  ],
+  "connections": {
+    "WH telegram/setup": {
+      "main": [
+        [
+          {
+            "node": "Settings · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · tgs": {
+      "main": [
+        [
+          {
+            "node": "State · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State · tgs": {
+      "main": [
+        [
+          {
+            "node": "Plan · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan · tgs": {
+      "main": [
+        [
+          {
+            "node": "Route · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · tgs": {
+      "main": [
+        [
+          {
+            "node": "Respond · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "getMe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Writes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getMe": {
+      "main": [
+        [
+          {
+            "node": "Check bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check bot": {
+      "main": [
+        [
+          {
+            "node": "Bot OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot OK?": {
+      "main": [
+        [
+          {
+            "node": "Bot off",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot off": {
+      "main": [
+        [
+          {
+            "node": "Find cred",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find cred": {
+      "main": [
+        [
+          {
+            "node": "Swap token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Swap token": {
+      "main": [
+        [
+          {
+            "node": "Bot on",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot on": {
+      "main": [
+        [
+          {
+            "node": "After connect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "After connect": {
+      "main": [
+        [
+          {
+            "node": "Connected?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Connected?": {
+      "main": [
+        [
+          {
+            "node": "Writes?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writes?": {
+      "main": [
+        [
+          {
+            "node": "Writes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writes": {
+      "main": [
+        [
+          {
+            "node": "Save state · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save state · tgs": {
+      "main": [
+        [
+          {
+            "node": "Settings change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings change": {
+      "main": [
+        [
+          {
+            "node": "Chat change?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat change?": {
+      "main": [
+        [
+          {
+            "node": "Save chat · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save chat · tgs": {
+      "main": [
+        [
+          {
+            "node": "Final · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · tgs": {
+      "main": [
+        [
+          {
+            "node": "Respond · tgs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

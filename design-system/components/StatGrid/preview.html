@@ -1,0 +1,10 @@
+<!-- @dsCard group="Data" height=170 -->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body>
+<div id="root" class="pd-root"></div>
+<script>
+var D = window.Dash, h = React.createElement;
+ReactDOM.createRoot(document.getElementById("root")).render(h(D.BrandProvider, { ownerName: "Alex Morgan" }, h(D.Card,null, h(D.StatGrid,{items:[{label:"Habits",value:"4/6",note:"2 left today"},{label:"People",value:3,note:"to follow up"},{label:"Money",value:null},{label:"Goals",value:2}]}))));
+</script>
+</body></html>

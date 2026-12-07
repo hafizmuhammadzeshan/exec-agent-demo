@@ -1,0 +1,190 @@
+{
+  "id": "w3pGjWUSVCOOOdID",
+  "name": "DASH · Telegram alerts",
+  "nodes": [
+    {
+      "name": "Every 15 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "0dbd85af-cb31-4a4b-aebc-4aa3fbdaf165"
+    },
+    {
+      "name": "Settings · alerts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [200, 300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "returnAll": false,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "id": "a2006d20-4d0a-4e59-9c77-59eed9dca097"
+    },
+    {
+      "name": "Signals · alerts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [400, 300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QFYQY31CrGI9dfER",
+          "cachedResultName": "dash_signals"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "id": "986d8790-647d-4a13-b4da-7b218b45db8a"
+    },
+    {
+      "name": "Digests · alerts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [600, 300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LENRJL7zW6B5Zwpk",
+          "cachedResultName": "dash_digests"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "id": "dd7910f0-550b-48a6-9ea8-9ab983b45939"
+    },
+    {
+      "name": "Plan alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [800, 300],
+      "parameters": {
+        "jsCode": "const row=$('Settings · alerts').all().map(i=>i.json).find(j=>j&&j.key==='main');\nlet s={}; try{ s=JSON.parse(row.value_json)||{}; }catch(e){ s={}; }\nconst chat=String(((s.integrations||{}).telegramChatId)||'').trim();\nif(!chat||s.locked||((s.notifications||{}).telegram===false)) return [];\nconst tz=DateTime.now().setZone(s.timezone||'UTC').isValid?s.timezone:'UTC'; const now=DateTime.now().setZone(tz);\nconst st=$getWorkflowStaticData('global');\n// first run: start from now, never replay the history\nif(!st.since){ st.since=now.toISO(); st.sent=[]; return []; }\nconst q=s.quietHours||{}; const hm=t=>{ const m=/^(\\d\\d):(\\d\\d)$/.exec(String(t||'')); return m?Number(m[1])*60+Number(m[2]):null; };\nconst a=hm(q.start), b=hm(q.end), n=now.hour*60+now.minute;\nconst quiet=a!==null&&b!==null&&a!==b&&(a<b?(n>=a&&n<b):(n>=a||n<b));\nif(quiet) return [];\nconst since=DateTime.fromISO(st.since); const t=v=>{ const d=v instanceof Date?DateTime.fromJSDate(v):DateTime.fromISO(String(v||'')); return d.isValid?d:null; };\nconst tb=v=>v===true||v==='true'; const sent=new Set(st.sent||[]);\nconst p1=$('Signals · alerts').all().map(i=>i.json).filter(r=>r&&r.signal_id&&!sent.has(r.signal_id)&&!tb(r.done)\n  &&(r.priority==='P1'||tb(r.interrupt)||tb(r.notify_now))&&t(r.processed_at)&&t(r.processed_at)>since);\nconst dig=$('Digests · alerts').all().map(i=>i.json).filter(r=>r&&r.summary&&t(r.at)&&t(r.at)>since);\nconst out=[];\np1.slice(0,5).forEach(r=>{ sent.add(r.signal_id);\n  out.push('🔴 Priority 1 · '+(r.subject||'(no subject)')+'\\nFrom '+(r.from_name||r.from_email||'?')+(r.reason?'\\n'+r.reason:'')+(r.url?'\\n'+r.url:'')); });\nif(p1.length>5) out.push('…and '+(p1.length-5)+' more Priority 1 emails on the dashboard.');\ndig.forEach(r=>out.push('🗞 '+(r.kind?String(r.kind).charAt(0).toUpperCase()+String(r.kind).slice(1)+' ':'')+'summary\\n'+r.summary));\nst.since=now.toISO(); st.sent=[...sent].slice(-300);\nreturn out.map(x=>({json:{chatId:chat,text:x.slice(0,4000)}}));"
+      },
+      "id": "146d92d9-30cd-4f39-8e5b-5c663453c79f"
+    },
+    {
+      "name": "Send alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1000, 300],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "ojR01YzYMDI1jujp",
+          "name": "Telegram bot"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "1e53f374-4f9c-4d5c-81e4-e34797f903b8",
+      "webhookId": "776760d1-adc7-4886-819a-182ab9ae17f1"
+    }
+  ],
+  "connections": {
+    "Every 15 min": {
+      "main": [
+        [
+          {
+            "node": "Settings · alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · alerts": {
+      "main": [
+        [
+          {
+            "node": "Signals · alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signals · alerts": {
+      "main": [
+        [
+          {
+            "node": "Digests · alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digests · alerts": {
+      "main": [
+        [
+          {
+            "node": "Plan alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan alerts": {
+      "main": [
+        [
+          {
+            "node": "Send alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

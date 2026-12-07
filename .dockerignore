@@ -1,0 +1,28 @@
+# Never send secrets or local state into the build context
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+
+# Installed and built inside the image
+node_modules
+.next
+out
+coverage
+
+# Tooling and tests the image doesn't need
+.github
+.husky
+.vscode
+e2e
+test-results
+playwright-report
+*.log
+
+# Not needed at build time
+Dockerfile
+.dockerignore
+README.md
+CLAUDE.md
+AGENTS.md

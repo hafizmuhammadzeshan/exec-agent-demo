@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      OWNER_NAME: CI Owner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm check:brand
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+
+  # Builds the production image exactly as Dokploy will, then starts it and checks it answers.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --build-arg OWNER_NAME="CI Owner" -t personal-dashboard:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name dash -p 3000:3000 \
+            -e N8N_BASE_URL=http://127.0.0.1:9/webhook \
+            -e DASHBOARD_API_KEY=ci-not-a-secret \
+            personal-dashboard:ci
+          for i in $(seq 1 40); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' dash)" = healthy ] && break
+            sleep 2
+          done
+          docker inspect -f 'health: {{.State.Health.Status}}' dash
+          curl -sf http://127.0.0.1:3000/ -o /tmp/home.html
+          grep -q "CI Owner" /tmp/home.html   # the build arg reached the page
+          # n8n is unreachable here, so the proxy must answer with a typed error, not crash
+          curl -s -X POST http://127.0.0.1:3000/api/dash/settings/get \
+            -H 'content-type: application/json' -d '{}' | grep -q UPSTREAM_ERROR
+      - name: Container logs
+        if: failure()
+        run: docker logs dash

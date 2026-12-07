@@ -1,0 +1,670 @@
+{
+  "id": "vmwco9Cey2iBCk21",
+  "name": "DASH · Telegram",
+  "nodes": [
+    {
+      "name": "TG in",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300],
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "ojR01YzYMDI1jujp",
+          "name": "Telegram bot"
+        }
+      },
+      "webhookId": "dash-telegram-demo",
+      "id": "f7ba8cf8-7c3e-4ede-bd86-ad6a80d7491a"
+    },
+    {
+      "name": "Settings · tg",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [200, 300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "returnAll": false,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "id": "615e0a23-7a10-4801-ae32-1af7af596c50"
+    },
+    {
+      "name": "State · tg",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [400, 300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "d7y9Emi2INyDLnon",
+          "cachedResultName": "dash_telegram"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "id": "40bee13e-5ab7-4a35-982c-e8c4df4ec6a1"
+    },
+    {
+      "name": "Gate · tg",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 300],
+      "parameters": {
+        "jsCode": "function stateOf(n){ const o={}; $(n).all().map(i=>i.json).filter(r=>r&&r.key).forEach(r=>{ try{ o[r.key]=JSON.parse(r.value_json); }catch(e){ o[r.key]=null; } }); return o; }\nfunction settingsOf(n){ const r=$(n).all().map(i=>i.json).find(j=>j&&j.key==='main'); try{ return JSON.parse(r.value_json)||{}; }catch(e){ return {}; } }\nconst u=$('TG in').first().json||{}; const m=u.message||{}; const chat=String((m.chat||{}).id||'');\nconst s=settingsOf('Settings · tg'); const st=stateOf('State · tg');\nconst allowed=String(((s.integrations||{}).telegramChatId)||'').trim();\nconst text=String(m.text||m.caption||'').trim(); const voice=m.voice||m.audio||null;\nconst say=t=>[{json:{route:'reply',chatId:chat,text:t}}];\nif(!chat||(m.chat&&m.chat.type!=='private')) return [{json:{route:'ignore'}}];\nif(chat!==allowed){\n  // a 6-digit code from the dashboard (Settings → Telegram → Link) links this chat\n  const L=st.link;\n  if(L&&L.code&&/^\\d{6}$/.test(text)){\n    if(Date.parse(L.expiresAt)>Date.now()&&text===L.code){ const f=m.from||{};\n      return [{json:{route:'link',chatId:chat,name:([f.first_name,f.last_name].filter(Boolean).join(' ')||f.username||'Telegram user').slice(0,60)}}]; }\n    const tries=(Number(L.tries)||0)+1;\n    return [{json:{route:'badcode',chatId:chat,link:tries>=5?null:Object.assign({},L,{tries:tries}),text:tries>=5?'That code is not right, and it is now cancelled. Make a new one on the dashboard.':'That code is not right. Check the dashboard and try again.'}}];\n  }\n  if(!allowed) return say('This EA is not linked yet. On the dashboard open Settings → Telegram → Link, then send the 6-digit code here.');\n  return [{json:{route:'ignore'}}];\n}\nif(s.locked) return say('The dashboard is locked, so your EA is paused. Unlock it on the dashboard first.');\nif(/^\\/start\\b/.test(text)) return say('Hi, I am your EA. Ask me what to do first, what is coming up, or tell me how you like to work. Text or voice notes both work.');\nif(voice){ if(Number(voice.duration)>300) return say('That voice note is over 5 minutes. Please keep it shorter.'); return [{json:{route:'voice',chatId:chat,fileId:voice.file_id}}]; }\nif(!text) return say('I can read text and voice notes.');\nreturn [{json:{route:'ask',chatId:chat,text:text.slice(0,2000),heard:null}}];"
+      },
+      "id": "36faf07a-d56c-4d8f-8e96-9550022ef1ec"
+    },
+    {
+      "name": "Route · tg",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [800, 300],
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 5,
+        "output": "={{ ({reply:0, voice:1, ask:2, link:3, badcode:3})[$json.route] ?? 4 }}"
+      },
+      "id": "176c0430-b13d-4acd-8588-0d1fd1944326"
+    },
+    {
+      "name": "Get voice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1020, 300],
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.fileId }}",
+        "download": true,
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "ojR01YzYMDI1jujp",
+          "name": "Telegram bot"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "5a424e22-7c9c-46b0-bcb7-11342f4ded46",
+      "webhookId": "b89c51f4-4141-4f2a-9e98-b0b438cccd20"
+    },
+    {
+      "name": "Transcribe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://whisper:8000/v1/audio/transcriptions",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model",
+              "value": "Systran/faster-whisper-small"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "84214970-8c48-43a3-823a-d82b59aacc17"
+    },
+    {
+      "name": "Heard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 300],
+      "parameters": {
+        "jsCode": "const g=$('Gate · tg').first().json; const j=$input.first().json||{};\nconst t=String(j.text||'').trim();\nif(j.error||!t) return [{json:{route:'reply',chatId:g.chatId,text:j.error?'I could not transcribe that voice note. Please try again or type it.':'I could not hear anything in that voice note.'}}];\nreturn [{json:{route:'ask',chatId:g.chatId,text:t.slice(0,2000),heard:t}}];"
+      },
+      "id": "1fc2beb5-68bf-49dc-a6b0-5dae6495b5f6"
+    },
+    {
+      "name": "Ask?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1620, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "ask",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1ff45ac6-fe67-4fea-bb06-09e6fcd8d7dd"
+    },
+    {
+      "name": "Typing",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1820, 200],
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $json.chatId }}",
+        "action": "typing"
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "ojR01YzYMDI1jujp",
+          "name": "Telegram bot"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "63eec043-40ff-4bb3-b78e-c12e8bb22f89",
+      "webhookId": "cf8e350a-4630-4b87-8597-f49be4520ee3"
+    },
+    {
+      "name": "Ask EA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2020, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/dash/assistant/ask",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: $('Ask?').first().json.text, sessionId: 'tg' + $('Ask?').first().json.chatId }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      },
+      "id": "593bc1af-7499-44dd-b927-ee38d29eff97"
+    },
+    {
+      "name": "Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2220, 200],
+      "parameters": {
+        "jsCode": "const q=$('Ask?').first().json; const j=$input.first().json||{};\nconst d=(j.ok&&j.data)||null;\nif(!d){ const m=String((j.error&&(j.error.message||j.error))||'no reply'); return [{json:{chatId:q.chatId,text:'Your EA did not answer just now ('+m.slice(0,120)+'). Please try again in a minute.'}}]; }\nconst did={preference:'Saved as a preference',replan:'Re-planning your priorities',change_request:'Dashboard change queued',answer:'Answer passed to the coder'};\nconst lines=(d.actions||[]).map(a=>'• '+(did[a.type]||a.type)+(a.text?': '+a.text:''));\nconst text=(q.heard?'🎙 \"'+q.heard.slice(0,300)+'\"\\n\\n':'')+String(d.reply||'(no answer)')+(lines.length?'\\n\\n'+lines.join('\\n'):'');\nreturn [{json:{chatId:q.chatId,text:text.slice(0,4000)}}];"
+      },
+      "id": "9a7024ba-b25c-45db-9c0d-f3014539445c"
+    },
+    {
+      "name": "TG writes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1020, 600],
+      "parameters": {
+        "jsCode": "// link: remember who, drop the code, put the chat in settings. badcode: count the try (or cancel the code)\nconst g=$('Gate · tg').first().json;\nif(g.route==='link') return [{json:{key:'linked',value_json:JSON.stringify({name:g.name,at:new Date().toISOString()})}},{json:{key:'link',value_json:'null'}}];\nreturn [{json:{key:'link',value_json:JSON.stringify(g.link)}}];"
+      },
+      "id": "3914a342-396f-40db-913b-4c437f0b4ee9"
+    },
+    {
+      "name": "Save state · tg",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1220, 600],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "d7y9Emi2INyDLnon",
+          "cachedResultName": "dash_telegram"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ $json.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "value_json": "={{ $json.value_json }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "id": "2de299fa-7e46-4807-8b92-397bb8e81a98"
+    },
+    {
+      "name": "TG settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 600],
+      "parameters": {
+        "jsCode": "function stateOf(n){ const o={}; $(n).all().map(i=>i.json).filter(r=>r&&r.key).forEach(r=>{ try{ o[r.key]=JSON.parse(r.value_json); }catch(e){ o[r.key]=null; } }); return o; }\nfunction settingsOf(n){ const r=$(n).all().map(i=>i.json).find(j=>j&&j.key==='main'); try{ return JSON.parse(r.value_json)||{}; }catch(e){ return {}; } }\nconst g=$('Gate · tg').first().json;\nif(g.route!=='link') return [{json:{write:false,chatId:g.chatId,text:g.text}}];\nconst s=settingsOf('Settings · tg'); s.integrations=Object.assign({},s.integrations||{},{telegramChatId:g.chatId});\nreturn [{json:{write:true,value_json:JSON.stringify(s),chatId:g.chatId,text:'Linked ✓ Hi '+g.name.split(' ')[0]+', this chat is now connected to your dashboard. Ask me anything by text or voice note.'}}];"
+      },
+      "id": "bb6eab58-6bd8-491c-8761-bc763796b6ef"
+    },
+    {
+      "name": "Link?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1620, 600],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.write }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "974dfda5-80a4-416f-be93-1959d801ca56"
+    },
+    {
+      "name": "Save chat · tg",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1820, 560],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "value_json": "={{ $json.value_json }}"
+          },
+          "schema": [
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "id": "c7119c2f-e953-40d7-9b2d-fc9e9591a6ab"
+    },
+    {
+      "name": "Link reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2020, 600],
+      "parameters": {
+        "jsCode": "const t=$('TG settings').first().json; return [{json:{chatId:t.chatId,text:t.text}}];"
+      },
+      "id": "615e4808-7428-4f4f-b359-00f3df37bd49"
+    },
+    {
+      "name": "Send",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [2420, 300],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "ojR01YzYMDI1jujp",
+          "name": "Telegram bot"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "68bfafce-03e6-4bc9-a1a3-c8ce70edf951",
+      "webhookId": "345aad08-6c15-434c-b958-9f5c94987f3f"
+    }
+  ],
+  "connections": {
+    "TG in": {
+      "main": [
+        [
+          {
+            "node": "Settings · tg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · tg": {
+      "main": [
+        [
+          {
+            "node": "State · tg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State · tg": {
+      "main": [
+        [
+          {
+            "node": "Gate · tg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate · tg": {
+      "main": [
+        [
+          {
+            "node": "Route · tg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · tg": {
+      "main": [
+        [
+          {
+            "node": "Send",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "TG writes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get voice": {
+      "main": [
+        [
+          {
+            "node": "Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe": {
+      "main": [
+        [
+          {
+            "node": "Heard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Heard": {
+      "main": [
+        [
+          {
+            "node": "Ask?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask?": {
+      "main": [
+        [
+          {
+            "node": "Typing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typing": {
+      "main": [
+        [
+          {
+            "node": "Ask EA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask EA": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply": {
+      "main": [
+        [
+          {
+            "node": "Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TG writes": {
+      "main": [
+        [
+          {
+            "node": "Save state · tg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save state · tg": {
+      "main": [
+        [
+          {
+            "node": "TG settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TG settings": {
+      "main": [
+        [
+          {
+            "node": "Link?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link?": {
+      "main": [
+        [
+          {
+            "node": "Save chat · tg",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Link reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save chat · tg": {
+      "main": [
+        [
+          {
+            "node": "Link reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link reply": {
+      "main": [
+        [
+          {
+            "node": "Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

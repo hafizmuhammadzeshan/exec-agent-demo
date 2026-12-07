@@ -1,0 +1,57 @@
+{
+  "id": "X0f4ZyRDpnwn2NNC",
+  "name": "DASH · Life",
+  "nodes": [
+    {
+      "id": "69394913-7d6b-4a70-aa57-931727b08c8c",
+      "name": "WH life/overview",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/life/overview",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "27fccc23-7373-455f-9cb8-92e09dd7b12a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "d6426ef6-d1d7-47da-a163-3533cdac9647",
+      "name": "Respond · life",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [224, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: { code: \"NOT_CONNECTED\", message: \"Life page not configured\", source: \"app\" } }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WH life/overview": {
+      "main": [
+        [
+          {
+            "node": "Respond · life",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,85 @@
+/* Generated from tokens.json — dark is default; set <html data-theme="light"> for light. */
+:root,
+[data-theme="dark"] {
+  --bg: #060f18;
+  --panel: #0c1e2e;
+  --panel-2: #11273a;
+  --panel-3: #1a3650;
+  --line: #17293a;
+  --line-strong: #2c445b;
+  --ink: #eae4dd;
+  --ink-2: #b4bfcc;
+  --ink-3: #8a9ab0;
+  --accent: #f25c12;
+  --accent-soft: #2c2629;
+  --on-accent: #ffffff;
+  --personal: #7db5dc;
+  --personal-soft: #1e364a;
+  --family: #e59fb6;
+  --family-soft: #2f3344;
+  --work: #a3a9f2;
+  --work-soft: #24344d;
+  --success: #6fd3b0;
+  --success-soft: #1c3b43;
+  --danger: #ff7b84;
+  --danger-soft: #332d3c;
+  --scrim: rgba(3, 8, 13, 0.72);
+  --focus-ring: var(--accent);
+  --glow: rgba(4, 80, 137, 0.34);
+  --glow-accent: rgba(238, 76, 1, 0.1);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] {
+  --bg: #f3f5f8;
+  --panel: #ffffff;
+  --panel-2: #ebeff4;
+  --panel-3: #dde4ec;
+  --line: #e1e7ee;
+  --line-strong: #bcc8d5;
+  --ink: #0c1e2e;
+  --ink-2: #3f5165;
+  --ink-3: #5b6d81;
+  --accent: #c03c00;
+  --accent-soft: #fde9de;
+  --on-accent: #ffffff;
+  --personal: #045089;
+  --personal-soft: #e6eef3;
+  --family: #a3365e;
+  --family-soft: #f6ebef;
+  --work: #4a4cb8;
+  --work-soft: #ededf8;
+  --success: #1b7757;
+  --success-soft: #e8f1ee;
+  --danger: #bd1f3a;
+  --danger-soft: #f8e9eb;
+  --scrim: rgba(12, 30, 46, 0.36);
+  --focus-ring: var(--accent);
+  --glow: rgba(4, 80, 137, 0.09);
+  --glow-accent: rgba(238, 76, 1, 0.05);
+  --shadow-card: 0 1px 2px rgba(12, 30, 46, 0.05);
+  --shadow-pop: 0 12px 32px rgba(12, 30, 46, 0.14);
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --sidebar-width: 232px;
+  --content-max: 1480px;
+  --control-height: 36px;
+  --row-height: 52px;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}

@@ -1,0 +1,829 @@
+{
+  "id": "BZ6F26m8AGZ6iaKz",
+  "name": "DASH · util · outlook",
+  "nodes": [
+    {
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 600],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "53d9821a-46d2-4c6d-9db5-aee156ae4e20"
+    },
+    {
+      "name": "Prep",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 600],
+      "parameters": {
+        "jsCode": "const j=$input.first().json||{}; const ops=[\"profile\", \"events\", \"createEvent\", \"deleteEvent\", \"listInbox\", \"draft\", \"search\", \"replies\"];\nconst tz=typeof j.tz==='string'&&DateTime.now().setZone(j.tz).isValid?j.tz:'UTC';\nconst days=n=>DateTime.now().minus({days:Math.max(1,Math.min(90,Number(n)||1))}).toUTC().toISO({suppressMilliseconds:true});\n// OData string literal: single quotes doubled\nconst lit=s=>String(s||'').replace(/'/g,\"''\");\nreturn [{json:Object.assign({},j,{tz:tz,opIndex:ops.indexOf(j.op),since:days(j.sinceDays),top:Math.max(1,Math.min(100,Number(j.max)||50)),\n  sent30:days(30),inbox14:days(14),qLit:lit(j.eventQ||j.q),qSearch:'\"'+String(j.q||'').replace(/[\"\\\\]/g,' ').trim()+'\"'})}];"
+      },
+      "id": "2fafe763-3bef-4166-910d-39141cc420bb"
+    },
+    {
+      "name": "Route",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [440, 600],
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 9,
+        "output": "={{ $json.opIndex < 0 ? 8 : $json.opIndex }}"
+      },
+      "id": "c1cfaff6-109f-4e67-bcb3-0c9ca6140eee"
+    },
+    {
+      "name": "Graph · profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 0],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$select",
+              "value": "mail,userPrincipalName,displayName"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "f9673a53-04cd-4225-96cd-7381f7ded375"
+    },
+    {
+      "name": "Shape · profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 0],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\nconst j=$input.first().json||{}; const m=err(j);\nif(m||!(j.mail||j.userPrincipalName)) return [{json:{connected:false,error:{message:m||'Outlook is not connected'}}}];\nreturn [{json:{connected:true,emailAddress:String(j.mail||j.userPrincipalName).toLowerCase(),displayName:j.displayName||null}}];"
+      },
+      "id": "b173bf59-11c8-4a37-844b-5778e3b10b0a"
+    },
+    {
+      "name": "Graph · events",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 150],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me/calendarView",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDateTime",
+              "value": "={{ $json.timeMin }}"
+            },
+            {
+              "name": "endDateTime",
+              "value": "={{ $json.timeMax }}"
+            },
+            {
+              "name": "$top",
+              "value": "500"
+            },
+            {
+              "name": "$orderby",
+              "value": "start/dateTime"
+            },
+            {
+              "name": "$select",
+              "value": "id,subject,start,end,isAllDay,isCancelled,showAs,location,onlineMeeting,onlineMeetingUrl,attendees,organizer,webLink,categories,isOrganizer"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "=outlook.timezone=\"{{ $json.tz }}\""
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "f55d64d0-8593-420f-af0c-18f869982d74"
+    },
+    {
+      "name": "Shape · events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 150],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\n// Graph calendarView → Google events.list ({items:[...]}); times come back in the asked timezone\nconst p=$('Prep').first().json; const j=$input.first().json||{}; const m=err(j);\nif(m||!Array.isArray(j.value)) return [{json:{connected:false,items:[],error:{message:m||'Outlook Calendar did not answer'}}}];\nconst zoneOf=z=>(z&&DateTime.now().setZone(z).isValid)?z:p.tz;\nconst t=(x,allDay)=>{ if(!x||!x.dateTime) return null; if(allDay) return {date:x.dateTime.slice(0,10)};\n  return {dateTime:DateTime.fromISO(x.dateTime,{zone:zoneOf(x.timeZone)}).toISO({suppressMilliseconds:true}),timeZone:p.tz}; };\nconst items=j.value.map(e=>({\n  id:e.id, provider:'outlook', status:e.isCancelled?'cancelled':'confirmed', summary:e.subject||'',\n  start:t(e.start,e.isAllDay), end:t(e.end,e.isAllDay),\n  location:(e.location&&e.location.displayName)||null,\n  hangoutLink:(e.onlineMeeting&&e.onlineMeeting.joinUrl)||e.onlineMeetingUrl||null,\n  attendees:(e.attendees||[]).map(a=>({email:(a.emailAddress||{}).address,displayName:(a.emailAddress||{}).name,responseStatus:(a.status||{}).response})),\n  organizer:{email:((e.organizer||{}).emailAddress||{}).address,self:!!e.isOrganizer},\n  transparency:(e.showAs==='free'||e.showAs==='workingElsewhere')?'transparent':'opaque',\n  categories:e.categories||[], htmlLink:e.webLink||null }));\nreturn [{json:{connected:true,items:items,more:!!j['@odata.nextLink']}}];"
+      },
+      "id": "b034bfb8-e5f8-4bdc-b88d-5b5cc3ddffd3"
+    },
+    {
+      "name": "Graph · create event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.microsoft.com/v1.0/me/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.event) }}"
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "2166a5a6-400a-490c-b810-24d6b45a5a6e"
+    },
+    {
+      "name": "Shape · create",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 300],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\nconst j=$input.first().json||{}; const m=err(j);\nif(m||!j.id) return [{json:{connected:true,ok:false,error:{message:m||'Outlook did not create the event'}}}];\nreturn [{json:{connected:true,ok:true,id:j.id,htmlLink:j.webLink||null}}];"
+      },
+      "id": "429f6867-421d-465a-ae5a-4b78a7834ed0"
+    },
+    {
+      "name": "Graph · delete event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 450],
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://graph.microsoft.com/v1.0/me/events/{{ encodeURIComponent($json.eventId) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "56a9ad7c-32db-4f59-87c8-818a301b9df2"
+    },
+    {
+      "name": "Shape · delete",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 450],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\nconst j=$input.first().json||{}; const m=err(j);\nreturn [{json:{connected:true,ok:!m,error:m?{message:m}:null}}];"
+      },
+      "id": "0e5c438c-afb3-4be9-8f29-9b390077b0eb"
+    },
+    {
+      "name": "Graph · me",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 600],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$select",
+              "value": "mail,userPrincipalName"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "771461e2-ce98-466e-a0c2-406a87868295"
+    },
+    {
+      "name": "Graph · inbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 600],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$filter",
+              "value": "={{ 'receivedDateTime ge ' + $('Prep').first().json.since }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "receivedDateTime desc"
+            },
+            {
+              "name": "$top",
+              "value": "={{ $('Prep').first().json.top }}"
+            },
+            {
+              "name": "$select",
+              "value": "id,conversationId,subject,from,sender,toRecipients,ccRecipients,replyTo,receivedDateTime,internetMessageId,body,bodyPreview,webLink,inferenceClassification,internetMessageHeaders"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "outlook.body-content-type=\"text\""
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "cc2e1ed5-e676-4269-9930-f1fb5d7825ee"
+    },
+    {
+      "name": "Shape · inbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 600],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\nfunction addr(a){const e=(a&&a.emailAddress)||{};if(!e.address)return '';return e.name&&e.name!==e.address?'\"'+String(e.name).replace(/\"/g,'')+'\" <'+e.address+'>':e.address;}\nfunction addrs(l){return (l||[]).map(addr).filter(Boolean).join(', ');}\nfunction hdrOf(m,n){const h=(m.internetMessageHeaders||[]).find(x=>String(x.name).toLowerCase()===n);return h?h.value:'';}\nfunction b64u(s){return Buffer.from(String(s||''),'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');}\nfunction toGmail(m){\n  const headers=[['From',addr(m.from||m.sender)],['To',addrs(m.toRecipients)],['Cc',addrs(m.ccRecipients)],['Subject',m.subject||''],\n    ['Reply-To',addrs(m.replyTo)],['Message-ID',m.internetMessageId||''],['References',hdrOf(m,'references')],['List-Unsubscribe',hdrOf(m,'list-unsubscribe')]]\n    .filter(h=>h[1]).map(h=>({name:h[0],value:h[1]}));\n  const text=(m.body&&m.body.content)||m.bodyPreview||'';\n  return {id:m.id,threadId:m.conversationId,provider:'outlook',webLink:m.webLink||null,snippet:m.bodyPreview||'',\n    internalDate:String(Date.parse(m.receivedDateTime||m.sentDateTime||0)||0),labelIds:['INBOX'],inference:m.inferenceClassification||null,\n    payload:{mimeType:'text/plain',headers:headers,body:{data:b64u(text)}}};\n}\n// inbox mail since sinceDays, newest first, in Gmail's format=full shape. Like Gmail's\n// \"-from:me -category:promotions\", the owner's own mail and Outlook's \"Other\" tab are left out.\nconst p=$('Prep').first().json; const me=$('Graph · me').first().json||{}; const j=$input.first().json||{};\nconst m=err(me)||err(j);\nif(m||!Array.isArray(j.value)) return [{json:{connected:false,owner:null,messages:[],error:{message:m||'Outlook mail did not answer'}}}];\nconst owner=String(me.mail||me.userPrincipalName||'').toLowerCase();\nconst msgs=j.value.filter(x=>String(((x.from||x.sender||{}).emailAddress||{}).address||'').toLowerCase()!==owner)\n  .filter(x=>p.includeOther||x.inferenceClassification!=='other').map(toGmail);\nreturn [{json:{connected:true,owner:owner,messages:msgs}}];"
+      },
+      "id": "fdca8c69-a3d6-4ff4-80ac-44bafac30099"
+    },
+    {
+      "name": "Graph · draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 750],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.replyToId ? 'https://graph.microsoft.com/v1.0/me/messages/' + encodeURIComponent($json.replyToId) + '/createReply' : 'https://graph.microsoft.com/v1.0/me/messages' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => { const to = String($json.to || '').split(',').map(s => s.trim()).filter(Boolean).map(a => ({ emailAddress: { address: a } })); const msg = Object.assign({ body: { contentType: 'Text', content: String($json.body || '') } }, to.length ? { toRecipients: to } : {}); return $json.replyToId ? { message: msg } : Object.assign({ subject: String($json.subject || '') }, msg); })()) }}"
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "3a6f20d3-0dbf-4a06-9c07-82645413a6d8"
+    },
+    {
+      "name": "Shape · draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 750],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\nconst j=$input.first().json||{}; const m=err(j);\nif(m||!j.id) return [{json:{connected:!(m&&/401|InvalidAuthenticationToken|token/i.test(m)),ok:false,error:{message:m||'Outlook did not save the draft'}}}];\nreturn [{json:{connected:true,ok:true,id:j.id,webLink:j.webLink||null}}];"
+      },
+      "id": "2422a634-bcbe-42c4-b33e-d966108d11c3"
+    },
+    {
+      "name": "Graph · search mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 900],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$search",
+              "value": "={{ $json.qSearch }}"
+            },
+            {
+              "name": "$top",
+              "value": "={{ $json.top }}"
+            },
+            {
+              "name": "$select",
+              "value": "id,conversationId,subject,from,sender,toRecipients,ccRecipients,replyTo,receivedDateTime,internetMessageId,body,bodyPreview,webLink,inferenceClassification,internetMessageHeaders,isDraft"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "outlook.body-content-type=\"text\""
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "b8a17d32-a763-4e04-b5d3-97fb373e4900"
+    },
+    {
+      "name": "Graph · search events",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 900],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$filter",
+              "value": "={{ \"contains(subject,'\" + $('Prep').first().json.qLit + \"')\" + ($('Prep').first().json.timeMin ? \" and start/dateTime ge '\" + $('Prep').first().json.timeMin.slice(0,19) + \"'\" : '') }}"
+            },
+            {
+              "name": "$top",
+              "value": "={{ $('Prep').first().json.top }}"
+            },
+            {
+              "name": "$select",
+              "value": "id,subject,start,end,isAllDay,location,webLink"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "80e4e5d7-2862-4825-a7b4-abc5957ee4ca"
+    },
+    {
+      "name": "Shape · search",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 900],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\nfunction addr(a){const e=(a&&a.emailAddress)||{};if(!e.address)return '';return e.name&&e.name!==e.address?'\"'+String(e.name).replace(/\"/g,'')+'\" <'+e.address+'>':e.address;}\nfunction addrs(l){return (l||[]).map(addr).filter(Boolean).join(', ');}\nfunction hdrOf(m,n){const h=(m.internetMessageHeaders||[]).find(x=>String(x.name).toLowerCase()===n);return h?h.value:'';}\nfunction b64u(s){return Buffer.from(String(s||''),'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');}\nfunction toGmail(m){\n  const headers=[['From',addr(m.from||m.sender)],['To',addrs(m.toRecipients)],['Cc',addrs(m.ccRecipients)],['Subject',m.subject||''],\n    ['Reply-To',addrs(m.replyTo)],['Message-ID',m.internetMessageId||''],['References',hdrOf(m,'references')],['List-Unsubscribe',hdrOf(m,'list-unsubscribe')]]\n    .filter(h=>h[1]).map(h=>({name:h[0],value:h[1]}));\n  const text=(m.body&&m.body.content)||m.bodyPreview||'';\n  return {id:m.id,threadId:m.conversationId,provider:'outlook',webLink:m.webLink||null,snippet:m.bodyPreview||'',\n    internalDate:String(Date.parse(m.receivedDateTime||m.sentDateTime||0)||0),labelIds:['INBOX'],inference:m.inferenceClassification||null,\n    payload:{mimeType:'text/plain',headers:headers,body:{data:b64u(text)}}};\n}\n// mail as Gmail-like threads ({id, snippet, message}) and events as Google events\nconst mail=$('Graph · search mail').first().json||{}; const ev=$input.first().json||{};\nconst me=err(mail), ee=err(ev);\nconst threads=(mail.value||[]).filter(x=>x.isDraft!==true).map(x=>({id:x.conversationId,snippet:x.bodyPreview||'',message:toGmail(x)}));\nconst items=(ev.value||[]).map(e=>({id:e.id,provider:'outlook',summary:e.subject||'',start:e.isAllDay?{date:String((e.start||{}).dateTime||'').slice(0,10)}:{dateTime:(e.start||{}).dateTime?DateTime.fromISO(e.start.dateTime,{zone:'UTC'}).toISO():null},\n  end:e.isAllDay?{date:String((e.end||{}).dateTime||'').slice(0,10)}:{dateTime:(e.end||{}).dateTime?DateTime.fromISO(e.end.dateTime,{zone:'UTC'}).toISO():null},location:(e.location||{}).displayName||null,htmlLink:e.webLink||null}));\nreturn [{json:{connected:!(me&&ee),mail:{threads:threads,error:me?{message:me}:null},events:{items:items,error:ee?{message:ee}:null}}}];"
+      },
+      "id": "66070c23-ad5a-46fe-b1e1-2182dd132468"
+    },
+    {
+      "name": "Graph · me · replies",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 1050],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$select",
+              "value": "mail,userPrincipalName"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "e4a2d394-7100-4c30-a47c-42529d258e30"
+    },
+    {
+      "name": "Graph · sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 1050],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me/mailFolders/sentitems/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$filter",
+              "value": "={{ 'sentDateTime ge ' + $('Prep').first().json.sent30 }}"
+            },
+            {
+              "name": "$top",
+              "value": "300"
+            },
+            {
+              "name": "$select",
+              "value": "conversationId"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "5f0dbe9b-fb47-47df-bc27-354996826a19"
+    },
+    {
+      "name": "Graph · inbox 14d",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1010, 1200],
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "options": {
+          "timeout": 20000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$filter",
+              "value": "={{ 'receivedDateTime ge ' + $('Prep').first().json.inbox14 }}"
+            },
+            {
+              "name": "$orderby",
+              "value": "receivedDateTime desc"
+            },
+            {
+              "name": "$top",
+              "value": "200"
+            },
+            {
+              "name": "$select",
+              "value": "id,conversationId,subject,from,receivedDateTime,bodyPreview,webLink"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "outlook.body-content-type=\"text\""
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "oXBappzKusmgCwxa",
+          "name": "Microsoft Outlook account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "id": "bd6262c2-5e3a-48e5-9665-9c23c69d609a"
+    },
+    {
+      "name": "Shape · replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 1050],
+      "parameters": {
+        "jsCode": "function err(j){const e=j&&j.error;if(!e)return null;return String(e.message||e.description||e).slice(0,300);}\nfunction addr(a){const e=(a&&a.emailAddress)||{};if(!e.address)return '';return e.name&&e.name!==e.address?'\"'+String(e.name).replace(/\"/g,'')+'\" <'+e.address+'>':e.address;}\nfunction addrs(l){return (l||[]).map(addr).filter(Boolean).join(', ');}\nfunction hdrOf(m,n){const h=(m.internetMessageHeaders||[]).find(x=>String(x.name).toLowerCase()===n);return h?h.value:'';}\nfunction b64u(s){return Buffer.from(String(s||''),'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');}\nfunction toGmail(m){\n  const headers=[['From',addr(m.from||m.sender)],['To',addrs(m.toRecipients)],['Cc',addrs(m.ccRecipients)],['Subject',m.subject||''],\n    ['Reply-To',addrs(m.replyTo)],['Message-ID',m.internetMessageId||''],['References',hdrOf(m,'references')],['List-Unsubscribe',hdrOf(m,'list-unsubscribe')]]\n    .filter(h=>h[1]).map(h=>({name:h[0],value:h[1]}));\n  const text=(m.body&&m.body.content)||m.bodyPreview||'';\n  return {id:m.id,threadId:m.conversationId,provider:'outlook',webLink:m.webLink||null,snippet:m.bodyPreview||'',\n    internalDate:String(Date.parse(m.receivedDateTime||m.sentDateTime||0)||0),labelIds:['INBOX'],inference:m.inferenceClassification||null,\n    payload:{mimeType:'text/plain',headers:headers,body:{data:b64u(text)}}};\n}\n// inbox mail (14 days) in conversations the owner wrote in during the last 30 days, Gmail metadata shape\nconst me=$('Graph · me · replies').first().json||{}; const sent=$('Graph · sent').first().json||{}; const inb=$input.first().json||{};\nconst m=err(me)||err(sent)||err(inb);\nif(m) return [{json:{connected:false,messages:[],error:{message:m}}}];\nconst owner=String(me.mail||me.userPrincipalName||'').toLowerCase();\nconst conv={}; (sent.value||[]).forEach(x=>{ if(x.conversationId) conv[x.conversationId]=1; });\nconst msgs=(inb.value||[]).filter(x=>conv[x.conversationId]&&String(((x.from||{}).emailAddress||{}).address||'').toLowerCase()!==owner).map(toGmail);\nreturn [{json:{connected:true,owner:owner,messages:msgs}}];"
+      },
+      "id": "393f08a1-decf-40ea-b84a-be5b7bebf368"
+    },
+    {
+      "name": "Unknown op",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 1350],
+      "parameters": {
+        "jsCode": "const op=$('Prep').first().json.op;\nreturn [{json:{connected:false,ok:false,skipped:op==='skip',error:op==='skip'?null:{message:'unknown outlook op: '+String(op)}}}];"
+      },
+      "id": "cbb71ff9-f02c-4c24-b28f-71a5c4b29d7e"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Prep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Graph · profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graph · events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graph · create event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graph · delete event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graph · me",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graph · draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graph · search mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graph · me · replies",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unknown op",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · profile": {
+      "main": [
+        [
+          {
+            "node": "Shape · profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · events": {
+      "main": [
+        [
+          {
+            "node": "Shape · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · create event": {
+      "main": [
+        [
+          {
+            "node": "Shape · create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · delete event": {
+      "main": [
+        [
+          {
+            "node": "Shape · delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · me": {
+      "main": [
+        [
+          {
+            "node": "Graph · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · inbox": {
+      "main": [
+        [
+          {
+            "node": "Shape · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · draft": {
+      "main": [
+        [
+          {
+            "node": "Shape · draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · search mail": {
+      "main": [
+        [
+          {
+            "node": "Graph · search events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · search events": {
+      "main": [
+        [
+          {
+            "node": "Shape · search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · me · replies": {
+      "main": [
+        [
+          {
+            "node": "Graph · sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · sent": {
+      "main": [
+        [
+          {
+            "node": "Graph · inbox 14d",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graph · inbox 14d": {
+      "main": [
+        [
+          {
+            "node": "Shape · replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

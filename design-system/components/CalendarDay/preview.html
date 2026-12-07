@@ -1,0 +1,10 @@
+<!-- @dsCard group="Data" height=520 -->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body>
+<div id="root" class="pd-root"></div>
+<script>
+var D = window.Dash, h = React.createElement;
+ReactDOM.createRoot(document.getElementById("root")).render(h(D.BrandProvider, { ownerName: "Alex Morgan" }, h(D.Card,{padded:true}, h(D.CalendarDay,{startHour:7,endHour:17,now:"10:20",events:[{title:"Deep work",start:"08:00",end:"10:00",focus:"work",protected:true},{title:"Jo & Sam chat",start:"11:00",end:"11:30",focus:"work"},{title:"School pickup",start:"15:00",end:"15:45",focus:"family"},{title:"Gym",start:"12:30",end:"13:30",focus:"personal"}]}))));
+</script>
+</body></html>

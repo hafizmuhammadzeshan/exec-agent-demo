@@ -1,0 +1,70 @@
+{
+  "models": {
+    "providers": {
+      "litellm": {
+        "baseUrl": "https://litellm.example.com",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "global.anthropic.claude-haiku-5-5",
+            "name": "Claude Haiku 5.5",
+            "reasoning": false,
+            "input": ["text"],
+            "contextWindow": 200000,
+            "maxTokens": 32000
+          }
+        ],
+        "apiKey": "<LiteLLM key scoped to the Haiku model>"
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "litellm/global.anthropic.claude-haiku-5-5",
+        "fallbacks": []
+      },
+      "models": {
+        "litellm/global.anthropic.claude-haiku-5-5": {
+          "alias": "Haiku"
+        }
+      },
+      "heartbeat": {
+        "every": "0m"
+      }
+    },
+    "entries": {
+      "main": {
+        "modelPolicy": {
+          "allow": ["litellm/global.anthropic.claude-haiku-5-5"]
+        },
+        "workspace": "/home/node/.openclaw/workspace"
+      },
+      "assistant": {
+        "name": "Alex's EA (dashboard chat)",
+        "workspace": "/home/node/.openclaw/workspace-assistant",
+        "model": {
+          "primary": "litellm/global.anthropic.claude-haiku-5-5",
+          "fallbacks": []
+        },
+        "modelPolicy": {
+          "allow": ["litellm/global.anthropic.claude-haiku-5-5"]
+        },
+        "skills": [],
+        "tools": {
+          "deny": ["*"]
+        }
+      }
+    }
+  },
+  "gateway": {
+    "http": {
+      "endpoints": {
+        "chatCompletions": {
+          "enabled": true
+        }
+      }
+    },
+    "trustedProxies": ["<Traefik IP on dokploy-network>"]
+  }
+}

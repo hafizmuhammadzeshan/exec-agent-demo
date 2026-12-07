@@ -1,0 +1,703 @@
+{
+  "id": "NDFCD9FNOiz2gH5o",
+  "name": "DASH · Calendar",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/calendar/events",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a2510873-ea05-4e7c-b9ad-e9ffa220a125",
+      "name": "WH calendar/events",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 224],
+      "webhookId": "ae99ce82-cba0-474d-abac-a994e8a5ea22",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "a97182fa-08d9-4890-bcb6-f99296ba79c1",
+      "name": "Settings · events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 224],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\ntry {\n\nconst body=$('WH calendar/events').first().json.body||{};\nconst s=readSettings($input.all());\nconst g=gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone; const focus=body.focus||'everything';\nconst range=body.range||'today';\nif(['today','3days','week','month'].indexOf(range)===-1) return stop(fail('BAD_REQUEST','range must be today, 3days, week or month'));\nlet anchor=body.anchor?DateTime.fromISO(String(body.anchor),{zone:tz}):DateTime.now().setZone(tz);\nif(!anchor.isValid) return stop(fail('BAD_REQUEST','anchor must be a date YYYY-MM-DD'));\nanchor=anchor.startOf('day');\nif(body.calendarIds!==undefined&&body.calendarIds!==null&&!Array.isArray(body.calendarIds)) return stop(fail('BAD_REQUEST','calendarIds must be a list or null'));\nlet start,end;\nif(range==='today'){start=anchor;end=anchor.endOf('day');}\nelse if(range==='3days'){start=anchor;end=anchor.plus({days:2}).endOf('day');}\nelse if(range==='week'){start=anchor.startOf('week');end=anchor.endOf('week');}\nelse {start=anchor.startOf('month');end=anchor.endOf('month');}\nconst calendarIds=body.calendarIds&&body.calendarIds.length?body.calendarIds:null;\nconst key='calendar/events:'+JSON.stringify({tz,focus,range,anchor:anchor.toISODate(),calendarIds});\nreturn [{json:{go:true,tz,focus,eaCalendarId:s.eaCalendarId||null,calendarIds,start:start.toISO({suppressMilliseconds:true}),end:end.set({millisecond:0}).toISO({suppressMilliseconds:true}),cacheKey:key}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "0455a769-1dfd-4d72-acdd-44b2ea80c5c8",
+      "name": "Prep · events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 224]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f5dcdbe0-bdf8-4fc0-8491-d5198f80d184",
+      "name": "Valid? · events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [672, 224]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "keyValue": "={{ $json.cacheKey }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "744c00dc-4bdd-4307-baa8-57e6435277b3",
+      "name": "Get Cache · events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [896, 144],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\ntry {\n\nconst p=$('Prep · events').first().json; const r=rows($input.all())[0];\nif(r&&r.expires_at){const ex=toDt(r.expires_at); if(ex&&ex.isValid&&ex>DateTime.now()){try{return [{json:{hit:true,status:200,body:JSON.parse(r.value_json)}}];}catch(e){}}}\nreturn [{json:Object.assign({hit:false},p)}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "ee2b3339-1b8e-4cb9-b201-c2b0a89adcde",
+      "name": "Cache Check · events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 144]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.hit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f56493b9-b8d2-4c04-b086-d24df8ef2b10",
+      "name": "Cache Hit? · events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1344, 144]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "97b1ca2e-738e-4c2b-b32f-b11b6aab3d4b",
+      "name": "Respond · events",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [3136, 224],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.cache }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "63583cd0-bb82-4899-b7c5-8da336b06065",
+      "name": "Cache It? · events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [3360, 224]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "keyValue": "={{ $json.cacheKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cache_key": "={{ $json.cacheKey }}",
+            "value_json": "={{ $json.value_json }}",
+            "expires_at": "={{ $json.expires_at }}"
+          },
+          "schema": [
+            {
+              "id": "cache_key",
+              "displayName": "cache_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a3d7544-1468-4c8d-aff2-2505cfd34946",
+      "name": "Save Cache · events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3584, 224],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/calendar/v3/users/me/calendarList",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "maxResults",
+              "value": "250"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fcc8959d-80e9-43b6-b350-8883c975f443",
+      "name": "List Calendars",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 80],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "XA4OwvfqkrQ9jVuU",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\ntry {\n\nconst p=$('Cache Check · events').first().json; const j=$input.first().json||{};\n// Google failing does not stop the view: one skipped item carries the error on, Outlook may still answer\nif(j.error||!Array.isArray(j.items)) return [{json:{go:true,skip:true,googleErr:errMsg(j)||'Google Calendar is not connected',calendarId:'primary',calendarName:'',timeMin:p.start,timeMax:p.end,tz:p.tz}}];\nlet cals=j.items.filter(c=>!c.hidden&&!c.deleted);\n// only the owner's own calendars (primary + ones they own), unless a list is asked for: calendars of other\n// people that the account merely subscribes to or favourites must not show up as the owner's day\nif(p.calendarIds) cals=cals.filter(c=>p.calendarIds.indexOf(c.id)!==-1);\nelse cals=cals.filter(c=>c.primary||c.accessRole==='owner');\nif(!cals.length) return [{json:{go:true,skip:true,calendarId:'primary',calendarName:'',timeMin:p.start,timeMax:p.end,tz:p.tz}}];\nreturn cals.map(c=>({json:{go:true,skip:false,calendarId:c.id,calendarName:c.summaryOverride||c.summary||c.id,timeMin:p.start,timeMax:p.end,tz:p.tz}}));\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "383a560a-e431-4fbe-aab7-25731c5f9e7d",
+      "name": "Expand Calendars",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1792, 80]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "93e6886c-fd3a-4162-9148-ede0e7b6c9a3",
+      "name": "Connected? · events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2016, 80]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\ntry {\nconst p=$('Cache Check · events').first().json; const cals=$('Expand Calendars').all();\nconst batch=[]; let errors=0, good=0, lastErr='';\n$input.all().forEach((it,idx)=>{\n  const j=it.json||{}; const pi=Array.isArray(it.pairedItem)?it.pairedItem[0]:it.pairedItem; const cal=((cals[(pi&&pi.item!==undefined)?pi.item:idx]||{}).json)||{};\n  if(cal.skip) return;\n  if(j.error||!Array.isArray(j.items)){errors++; lastErr=errMsg(j); return;}\n  good++;\n  for(const e of j.items){\n    if(!e.id||e.status==='cancelled') continue;\n    const allDay=!!(e.start&&e.start.date);\n    const st=allDay?DateTime.fromISO(e.start.date,{zone:p.tz}):DateTime.fromISO(e.start.dateTime).setZone(p.tz);\n    const en=allDay?DateTime.fromISO((e.end&&e.end.date)||e.start.date,{zone:p.tz}):DateTime.fromISO((e.end&&e.end.dateTime)||e.start.dateTime).setZone(p.tz);\n    const vid=((e.conferenceData||{}).entryPoints||[]).find(x=>x.entryPointType==='video');\n    const meetingUrl=e.hangoutLink||(vid&&vid.uri)||null;\n    const location=e.location||(meetingUrl?(/meet[.]google/.test(meetingUrl)?'Google Meet':/zoom/.test(meetingUrl)?'Zoom':/teams/.test(meetingUrl)?'Microsoft Teams':'Online'):null);\n    const title=e.summary||'(No title)';\n    batch.push({source:'google_calendar',attrs:{calendarId:cal.calendarId},event:{id:e.id,source:'google_calendar',calendarId:cal.calendarId,calendarName:cal.calendarName,title:title,start:st.toISO({suppressMilliseconds:true}),end:en.toISO({suppressMilliseconds:true}),allDay:allDay,protected:/^[[]EA[\\]]/i.test(title)||(!!p.eaCalendarId&&cal.calendarId===p.eaCalendarId),location:location,meetingUrl:meetingUrl,attendees:(e.attendees||[]).length,durationMin:Math.max(0,Math.round(en.diff(st,'minutes').minutes)),url:e.htmlLink||null}});\n  }\n});\nconst gErr=((cals[0]||{}).json||{}).googleErr||null;\nreturn [{json:{batch:batch,errorAll:(errors>0&&good===0)||!!gErr,errMsg:gErr||lastErr}}];\n} catch (e) { return [{ json: { batch: [], errorAll: true, errMsg: String((e && e.message) || e) } }]; }"
+      },
+      "id": "4a73fbca-01fa-44f6-9ee8-eb2b7af44c47",
+      "name": "Build Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2464, 0]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dtbdTBPPymiLdJ7Y"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "0edac220-5782-4749-b50e-88a7d7d5850b",
+      "name": "Resolve Focus · events",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [2688, 0],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\ntry {\n\nconst p=$('Cache Check · events').first().json; const b=$('Add Outlook · events').first().json;\nif(b.errorAll) return stop(connErr(b.errMsg,'Google Calendar','google_calendar'));\nconst o=$input.first().json||{}; const src=Array.isArray(o.batch)?o.batch:b.batch;\nconst ev=src.map(x=>Object.assign({},x.event,{focus:x.focus||null})).filter(e=>keepFocus(e.focus,p.focus));\nev.sort((a,c)=>{const da=a.start.slice(0,10),dc=c.start.slice(0,10); if(da!==dc) return da<dc?-1:1; if(a.allDay!==c.allDay) return a.allDay?-1:1; return DateTime.fromISO(a.start).toMillis()-DateTime.fromISO(c.start).toMillis();});\nconst res=ok({range:{start:p.start,end:p.end},events:ev},p.tz,'google_calendar');\nreturn [{json:Object.assign(res,{go:true,cache:true,cacheKey:p.cacheKey,value_json:JSON.stringify(res.body),expires_at:DateTime.now().plus({seconds:60}).toISO()})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "cc57b32f-9b33-41db-8d8f-ab57a2679665",
+      "name": "Finalize · events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 0]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/calendar/v3/calendars/{{ encodeURIComponent($json.calendarId) }}/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeMin",
+              "value": "={{ $json.timeMin }}"
+            },
+            {
+              "name": "timeMax",
+              "value": "={{ $json.timeMax }}"
+            },
+            {
+              "name": "singleEvents",
+              "value": "true"
+            },
+            {
+              "name": "orderBy",
+              "value": "startTime"
+            },
+            {
+              "name": "maxResults",
+              "value": "2500"
+            },
+            {
+              "name": "timeZone",
+              "value": "={{ $json.tz }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1a259897-4425-460e-b77e-7b3d7c300af7",
+      "name": "Get Events",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2240, 0],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "XA4OwvfqkrQ9jVuU",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Outlook req · events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2584, 220],
+      "parameters": {
+        "jsCode": "const p=$('Cache Check · events').first().json;\n// the owner can narrow the view to some calendars; Outlook shows unless that list leaves it out\nconst want=!p.calendarIds||p.calendarIds.indexOf('outlook')!==-1;\nreturn [{json:{op:want?'events':'skip',tz:p.tz,timeMin:p.start,timeMax:p.end}}];"
+      },
+      "id": "3e55ecc8-b06d-415d-9d9f-6281b07cf9db"
+    },
+    {
+      "name": "Outlook · events",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [2804, 220],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "0ae11714-2b80-44ce-a5ca-d6fedeb334cb"
+    },
+    {
+      "name": "Add Outlook · events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3024, 220],
+      "parameters": {
+        "jsCode": "function outlookEvent(e,tz,eaCalendarId){\n  const allDay=!!(e.start&&e.start.date);\n  const st=allDay?DateTime.fromISO(e.start.date,{zone:tz}):DateTime.fromISO(e.start.dateTime).setZone(tz);\n  const en=allDay?DateTime.fromISO((e.end&&e.end.date)||e.start.date,{zone:tz}):DateTime.fromISO((e.end&&e.end.dateTime)||e.start.dateTime).setZone(tz);\n  const meetingUrl=e.hangoutLink||null;\n  const location=e.location||(meetingUrl?(/teams[.]microsoft/.test(meetingUrl)?'Microsoft Teams':/zoom/.test(meetingUrl)?'Zoom':/meet[.]google/.test(meetingUrl)?'Google Meet':'Online'):null);\n  const title=e.summary||'(No title)';\n  return {id:e.id,source:'outlook_calendar',calendarId:'outlook',calendarName:'Outlook',title:title,start:st.toISO({suppressMilliseconds:true}),end:en.toISO({suppressMilliseconds:true}),allDay:allDay,protected:/^[[]EA[\\]]/i.test(title)||eaCalendarId==='outlook',location:location,meetingUrl:meetingUrl,attendees:(e.attendees||[]).length,durationMin:Math.max(0,Math.round(en.diff(st,'minutes').minutes)),url:e.htmlLink||null};\n}\nconst p=$('Cache Check · events').first().json; const b=$('Build Events').first().json;\nconst o=$input.first().json||{};\nconst batch=(b.batch||[]).slice();\nlet outlookOk=false;\nif(o.connected&&Array.isArray(o.items)){\n  outlookOk=true;\n  for(const e of o.items){\n    if(!e.id||e.status==='cancelled'||!e.start) continue;\n    batch.push({source:'outlook_calendar',attrs:{calendarId:'outlook'},event:outlookEvent(e,p.tz,p.eaCalendarId)});\n  }\n}\n// Google failing alone is no longer \"calendar down\" when Outlook answered\nreturn [{json:{batch:batch,errorAll:!!b.errorAll&&!outlookOk,errMsg:b.errMsg,outlook:outlookOk}}];"
+      },
+      "id": "2d0786fc-0dbb-4634-86dc-8cb2d8d594f3"
+    }
+  ],
+  "connections": {
+    "WH calendar/events": {
+      "main": [
+        [
+          {
+            "node": "Settings · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · events": {
+      "main": [
+        [
+          {
+            "node": "Prep · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · events": {
+      "main": [
+        [
+          {
+            "node": "Valid? · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · events": {
+      "main": [
+        [
+          {
+            "node": "Get Cache · events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Cache · events": {
+      "main": [
+        [
+          {
+            "node": "Cache Check · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Check · events": {
+      "main": [
+        [
+          {
+            "node": "Cache Hit? · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Hit? · events": {
+      "main": [
+        [
+          {
+            "node": "Respond · events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List Calendars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond · events": {
+      "main": [
+        [
+          {
+            "node": "Cache It? · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache It? · events": {
+      "main": [
+        [
+          {
+            "node": "Save Cache · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Calendars": {
+      "main": [
+        [
+          {
+            "node": "Expand Calendars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Calendars": {
+      "main": [
+        [
+          {
+            "node": "Connected? · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Connected? · events": {
+      "main": [
+        [
+          {
+            "node": "Get Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Events": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Focus · events": {
+      "main": [
+        [
+          {
+            "node": "Finalize · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize · events": {
+      "main": [
+        [
+          {
+            "node": "Respond · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Events": {
+      "main": [
+        [
+          {
+            "node": "Build Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · events": {
+      "main": [
+        [
+          {
+            "node": "Outlook · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook · events": {
+      "main": [
+        [
+          {
+            "node": "Add Outlook · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Outlook · events": {
+      "main": [
+        [
+          {
+            "node": "Resolve Focus · events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

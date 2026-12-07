@@ -1,0 +1,670 @@
+{
+  "id": "zWWiuBWypVqriC6R",
+  "name": "DASH · Tasks",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/tasks/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "348767b1-6519-4f83-a416-ef56d775861e",
+      "name": "WH tasks/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "webhookId": "00a03a33-562e-42ac-9e77-140360b9b2f3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "af4bea7b-1ec6-4ebb-a7fb-df1880503f28",
+      "name": "Settings · read",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 192],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/tasks/gantt",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e1b11071-6a9b-4669-a5b9-4d72a68a9853",
+      "name": "WH tasks/gantt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 192],
+      "webhookId": "1871cc46-9485-49bc-a46d-657c60937a55",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/tasks/waiting-on",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "71b7f36c-3979-4010-88e7-fba630b19446",
+      "name": "WH tasks/waiting-on",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 384],
+      "webhookId": "87fbcc65-8636-4f1a-a75a-c5e0752c2454",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': record not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nconst ST_IN={TODO:'todo',IN_PROGRESS:'in_progress',DONE:'done',WAITING:'waiting',BLOCKED:'waiting'};\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\nfunction mapTask(t,ctx){const tz=ctx.tz;const st=ST_IN[String(t.status||'TODO').toUpperCase()]||'todo';const dueDt=t.dueAt?DateTime.fromISO(t.dueAt).setZone(tz):null;const due=dueDt?dueDt.toISODate():null;const today=DateTime.now().setZone(tz).toISODate();const overdue=!!due&&due<today&&st!=='done';const a=t.assignee||null;const name=a&&a.name?((a.name.firstName||'')+' '+(a.name.lastName||'')).trim():null;const cb=t.createdBy||{};const byAgent=['API','WORKFLOW','AGENT','WEBHOOK'].indexOf(String(cb.source||'').toUpperCase())!==-1||/(^|\\s)(EA|agent)(\\s|$)/i.test(name||'')||/(^|\\s)(EA|agent)(\\s|$)/i.test(cb.name||'');const fv=['personal','family','work'].indexOf(String(t.focus||'').toLowerCase())!==-1?String(t.focus).toLowerCase():null;return {id:t.id,source:'twenty',title:t.title||'(Untitled)',due:due,dueLabel:dueLabel(due,tz,overdue),overdue:overdue,status:st,focus:fv,assignee:name,assigneeId:t.assigneeId||null,delegated:!!(ctx.owner&&t.assigneeId&&t.assigneeId!==ctx.owner),byAgent:byAgent,recurring:!!(t.recurrence||t.recurring||t.rrule),url:ctx.base+'/object/task/'+t.id,_start:t.startDate||t.startAt||t.createdAt||null,_created:t.createdAt||null,_updated:t.updatedAt||null,_dependsOn:Array.isArray(t.dependsOn)?t.dependsOn:(Array.isArray(t.dependsOnIds)?t.dependsOnIds:[]),_label:t.focus||t.label||null};}\nfunction strip(t){const o={};Object.keys(t).forEach(k=>{if(k[0]!=='_'&&k!=='assigneeId')o[k]=t[k];});return o;}\ntry {\n\nconst ep=$('WH tasks/list').isExecuted?'list':($('WH tasks/gantt').isExecuted?'gantt':'waiting');\nconst wh=ep==='list'?'WH tasks/list':(ep==='gantt'?'WH tasks/gantt':'WH tasks/waiting-on');\nconst body=$(wh).first().json.body||{};\nconst s=readSettings($input.all());\nconst g=gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone; const focus=body.focus||'everything';\nconst view=body.view||'list'; const preset=body.preset||'next_days';\nif(ep==='list'){\n  if(['list','board','done'].indexOf(view)===-1) return stop(fail('BAD_REQUEST','view must be list, board or done'));\n  if(['next_days','this_week','waiting','delegated','agent','recurring','all'].indexOf(preset)===-1) return stop(fail('BAD_REQUEST','preset must be next_days, this_week, waiting, delegated, agent, recurring or all'));\n  if(body.days!==undefined&&body.days!==null&&!(Number.isInteger(body.days)&&body.days>=1&&body.days<=365)) return stop(fail('BAD_REQUEST','days must be a whole number 1-365'));\n  if(body.limit!==undefined&&body.limit!==null&&!(Number.isInteger(body.limit)&&body.limit>=1&&body.limit<=100)) return stop(fail('BAD_REQUEST','limit must be a whole number 1-100'));\n}\nif(ep==='gantt'){\n  if(!body.start||!DateTime.fromISO(String(body.start)).isValid) return stop(fail('BAD_REQUEST','start is required (YYYY-MM-DD)'));\n  if(!body.end||!DateTime.fromISO(String(body.end)).isValid) return stop(fail('BAD_REQUEST','end is required (YYYY-MM-DD)'));\n}\nconst it=s.integrations||{};\nif(!it.twentyUrl) return stop(fail('NOT_CONNECTED','Twenty is not connected (set integrations.twentyUrl in settings)','twenty'));\nreturn [{json:{go:true,ep,tz,focus,view,preset,days:body.days||s.taskWindowDays||90,limit:body.limit||20,cursor:body.cursor||null,start:body.start||null,end:body.end||null,twentyUrl:String(it.twentyUrl).replace(/[/]+$/,''),owner:it.twentyOwnerMemberId||null}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "e08be6a2-012f-4225-aab1-64c177a0f5bb",
+      "name": "Prep · read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 192]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "19a6c3d1-9de0-472b-bb81-26913dd1d7a7",
+      "name": "Valid? · read",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [672, 192]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.twentyUrl }}/rest/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "60"
+            },
+            {
+              "name": "depth",
+              "value": "1"
+            },
+            {
+              "name": "order_by",
+              "value": "dueAt[AscNullsLast]"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "starting_after",
+                    "value": "={{ $response.body.pageInfo.endCursor }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !($response.body.pageInfo && $response.body.pageInfo.hasNextPage) }}",
+              "limitPagesFetched": true,
+              "maxRequests": 10
+            }
+          }
+        }
+      },
+      "id": "42be865d-2d3c-4337-bd76-b38a80dcf898",
+      "name": "Fetch Twenty Tasks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [896, 128],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': record not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nconst ST_IN={TODO:'todo',IN_PROGRESS:'in_progress',DONE:'done',WAITING:'waiting',BLOCKED:'waiting'};\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\nfunction mapTask(t,ctx){const tz=ctx.tz;const st=ST_IN[String(t.status||'TODO').toUpperCase()]||'todo';const dueDt=t.dueAt?DateTime.fromISO(t.dueAt).setZone(tz):null;const due=dueDt?dueDt.toISODate():null;const today=DateTime.now().setZone(tz).toISODate();const overdue=!!due&&due<today&&st!=='done';const a=t.assignee||null;const name=a&&a.name?((a.name.firstName||'')+' '+(a.name.lastName||'')).trim():null;const cb=t.createdBy||{};const byAgent=['API','WORKFLOW','AGENT','WEBHOOK'].indexOf(String(cb.source||'').toUpperCase())!==-1||/(^|\\s)(EA|agent)(\\s|$)/i.test(name||'')||/(^|\\s)(EA|agent)(\\s|$)/i.test(cb.name||'');const fv=['personal','family','work'].indexOf(String(t.focus||'').toLowerCase())!==-1?String(t.focus).toLowerCase():null;return {id:t.id,source:'twenty',title:t.title||'(Untitled)',due:due,dueLabel:dueLabel(due,tz,overdue),overdue:overdue,status:st,focus:fv,assignee:name,assigneeId:t.assigneeId||null,delegated:!!(ctx.owner&&t.assigneeId&&t.assigneeId!==ctx.owner),byAgent:byAgent,recurring:!!(t.recurrence||t.recurring||t.rrule),url:ctx.base+'/object/task/'+t.id,_start:t.startDate||t.startAt||t.createdAt||null,_created:t.createdAt||null,_updated:t.updatedAt||null,_dependsOn:Array.isArray(t.dependsOn)?t.dependsOn:(Array.isArray(t.dependsOnIds)?t.dependsOnIds:[]),_label:t.focus||t.label||null};}\nfunction strip(t){const o={};Object.keys(t).forEach(k=>{if(k[0]!=='_'&&k!=='assigneeId')o[k]=t[k];});return o;}\ntry {\n\nconst p=$('Prep · read').first().json; const ctx={tz:p.tz,owner:p.owner,base:p.twentyUrl};\nconst all=[]; let err='';\nfor(const it of $input.all()){const j=it.json||{}; if(j.error){err=errMsg(j);continue;} const list=(j.data&&(j.data.tasks||j.data.Tasks))||[]; (Array.isArray(list)?list:[]).forEach(t=>all.push(t));}\nif(err&&!all.length) return [{json:{failed:true,errMsg:err,batch:[]}}];\nconst seen={}; const batch=[];\nall.forEach(t=>{ if(!t||!t.id||seen[t.id]) return; seen[t.id]=1; const m=mapTask(t,ctx); batch.push({source:'twenty',attrs:{label:m._label},focus:m.focus,task:m}); });\nreturn [{json:{failed:false,batch}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "0b5b8c81-2caa-4587-ba8b-88b32ada979b",
+      "name": "Map Tasks · read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 128]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dtbdTBPPymiLdJ7Y"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "ec1a209c-ca8e-4a26-bcaa-67ee1f95422d",
+      "name": "Resolve Focus · read",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [1344, 128],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': record not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nconst ST_IN={TODO:'todo',IN_PROGRESS:'in_progress',DONE:'done',WAITING:'waiting',BLOCKED:'waiting'};\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\nfunction mapTask(t,ctx){const tz=ctx.tz;const st=ST_IN[String(t.status||'TODO').toUpperCase()]||'todo';const dueDt=t.dueAt?DateTime.fromISO(t.dueAt).setZone(tz):null;const due=dueDt?dueDt.toISODate():null;const today=DateTime.now().setZone(tz).toISODate();const overdue=!!due&&due<today&&st!=='done';const a=t.assignee||null;const name=a&&a.name?((a.name.firstName||'')+' '+(a.name.lastName||'')).trim():null;const cb=t.createdBy||{};const byAgent=['API','WORKFLOW','AGENT','WEBHOOK'].indexOf(String(cb.source||'').toUpperCase())!==-1||/(^|\\s)(EA|agent)(\\s|$)/i.test(name||'')||/(^|\\s)(EA|agent)(\\s|$)/i.test(cb.name||'');const fv=['personal','family','work'].indexOf(String(t.focus||'').toLowerCase())!==-1?String(t.focus).toLowerCase():null;return {id:t.id,source:'twenty',title:t.title||'(Untitled)',due:due,dueLabel:dueLabel(due,tz,overdue),overdue:overdue,status:st,focus:fv,assignee:name,assigneeId:t.assigneeId||null,delegated:!!(ctx.owner&&t.assigneeId&&t.assigneeId!==ctx.owner),byAgent:byAgent,recurring:!!(t.recurrence||t.recurring||t.rrule),url:ctx.base+'/object/task/'+t.id,_start:t.startDate||t.startAt||t.createdAt||null,_created:t.createdAt||null,_updated:t.updatedAt||null,_dependsOn:Array.isArray(t.dependsOn)?t.dependsOn:(Array.isArray(t.dependsOnIds)?t.dependsOnIds:[]),_label:t.focus||t.label||null};}\nfunction strip(t){const o={};Object.keys(t).forEach(k=>{if(k[0]!=='_'&&k!=='assigneeId')o[k]=t[k];});return o;}\ntry {\n\nconst p=$('Prep · read').first().json; const b=$('Map Tasks · read').first().json;\nif(b.failed) return stop(connErr(b.errMsg,'Twenty','twenty'));\nconst o=$input.first().json||{}; const src=Array.isArray(o.batch)?o.batch:b.batch;\nlet tasks=src.map(x=>Object.assign({},x.task,{focus:x.focus||null})).filter(t=>keepFocus(t.focus,p.focus));\nconst today=DateTime.now().setZone(p.tz).startOf('day');\nconst open=tasks.filter(t=>t.status!=='done');\nconst byDue=(a,c)=>{if(a.due===c.due)return a.title<c.title?-1:1; if(!a.due)return 1; if(!c.due)return -1; return a.due<c.due?-1:1;};\nif(p.ep==='waiting'){\n  const items=open.filter(t=>t.status==='waiting').map(t=>({id:t.id,title:t.title,who:t.assignee,since:t._updated?DateTime.fromISO(t._updated).setZone(p.tz).toISO({suppressMilliseconds:true}):null,focus:t.focus,url:t.url}));\n  return [{json:Object.assign(ok({items},p.tz,'twenty'),{go:true})}];\n}\nif(p.ep==='gantt'){\n  const s0=DateTime.fromISO(p.start,{zone:p.tz}).startOf('day'); const e0=DateTime.fromISO(p.end,{zone:p.tz}).endOf('day');\n  const items=tasks.map(t=>{const st=t._start?DateTime.fromISO(t._start).setZone(p.tz):null; const en=t.due?DateTime.fromISO(t.due,{zone:p.tz}):st; return {id:t.id,title:t.title,start:st?st.toISODate():null,end:en?en.toISODate():null,focus:t.focus,status:t.status,dependsOn:t._dependsOn};})\n    .filter(x=>x.start&&x.end&&DateTime.fromISO(x.start,{zone:p.tz})<=e0&&DateTime.fromISO(x.end,{zone:p.tz}).endOf('day')>=s0)\n    .sort((a,c)=>a.start<c.start?-1:(a.start>c.start?1:0));\n  return [{json:Object.assign(ok({items},p.tz,'twenty'),{go:true})}];\n}\nconst counts={open:open.length,waiting:open.filter(t=>t.status==='waiting').length,overdue:open.filter(t=>t.overdue).length};\nlet list;\nif(p.view==='done'){\n  const since=today.minus({days:30});\n  list=tasks.filter(t=>t.status==='done'&&t._updated&&DateTime.fromISO(t._updated)>=since).sort((a,c)=>(a._updated<c._updated?1:-1));\n} else {\n  const horizon=today.plus({days:p.days}).toISODate(); const wkS=today.startOf('week').toISODate(); const wkE=today.endOf('week').toISODate();\n  const f={next_days:t=>t.overdue||(!!t.due&&t.due<=horizon),this_week:t=>t.overdue||(!!t.due&&t.due>=wkS&&t.due<=wkE),waiting:t=>t.status==='waiting',delegated:t=>t.delegated,agent:t=>t.byAgent,recurring:t=>t.recurring,all:t=>true}[p.preset];\n  list=open.filter(f).sort(byDue);\n}\nconst pg=page(list,p.limit,p.cursor);\nlet board=null;\nif(p.view==='board'){\n  const cols=[['todo','To do'],['in_progress','In progress'],['waiting','Waiting'],['done','Done']];\n  board={columns:cols.map(c=>({status:c[0],label:c[1],taskIds:pg.items.filter(t=>t.status===c[0]).map(t=>t.id)}))};\n}\nreturn [{json:Object.assign(ok({counts,tasks:pg.items.map(strip),board},p.tz,'twenty',{nextCursor:pg.nextCursor}),{go:true})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "eca1f681-547b-4337-ab00-16d67ab9c280",
+      "name": "Finalize · read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, 128]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "9488cb91-8099-4427-b86a-17de69cf0044",
+      "name": "Respond · read",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1792, 192],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/tasks/update",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9cfc8a6b-51d1-4eaa-a924-cb23a6022f40",
+      "name": "WH tasks/update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 608],
+      "webhookId": "f0271f85-8c01-4671-bd35-1915b89f118f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "1018b64f-01c9-4a7a-b6a0-9f183e268578",
+      "name": "Settings · write",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 704],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/tasks/create",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5431a8aa-c7ce-4516-9e4d-c62623ea8cd4",
+      "name": "WH tasks/create",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 800],
+      "webhookId": "3d5df0e2-d651-4d0e-9572-0a0da64db554",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': record not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nconst ST_IN={TODO:'todo',IN_PROGRESS:'in_progress',DONE:'done',WAITING:'waiting',BLOCKED:'waiting'};\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\nfunction mapTask(t,ctx){const tz=ctx.tz;const st=ST_IN[String(t.status||'TODO').toUpperCase()]||'todo';const dueDt=t.dueAt?DateTime.fromISO(t.dueAt).setZone(tz):null;const due=dueDt?dueDt.toISODate():null;const today=DateTime.now().setZone(tz).toISODate();const overdue=!!due&&due<today&&st!=='done';const a=t.assignee||null;const name=a&&a.name?((a.name.firstName||'')+' '+(a.name.lastName||'')).trim():null;const cb=t.createdBy||{};const byAgent=['API','WORKFLOW','AGENT','WEBHOOK'].indexOf(String(cb.source||'').toUpperCase())!==-1||/(^|\\s)(EA|agent)(\\s|$)/i.test(name||'')||/(^|\\s)(EA|agent)(\\s|$)/i.test(cb.name||'');const fv=['personal','family','work'].indexOf(String(t.focus||'').toLowerCase())!==-1?String(t.focus).toLowerCase():null;return {id:t.id,source:'twenty',title:t.title||'(Untitled)',due:due,dueLabel:dueLabel(due,tz,overdue),overdue:overdue,status:st,focus:fv,assignee:name,assigneeId:t.assigneeId||null,delegated:!!(ctx.owner&&t.assigneeId&&t.assigneeId!==ctx.owner),byAgent:byAgent,recurring:!!(t.recurrence||t.recurring||t.rrule),url:ctx.base+'/object/task/'+t.id,_start:t.startDate||t.startAt||t.createdAt||null,_created:t.createdAt||null,_updated:t.updatedAt||null,_dependsOn:Array.isArray(t.dependsOn)?t.dependsOn:(Array.isArray(t.dependsOnIds)?t.dependsOnIds:[]),_label:t.focus||t.label||null};}\nfunction strip(t){const o={};Object.keys(t).forEach(k=>{if(k[0]!=='_'&&k!=='assigneeId')o[k]=t[k];});return o;}\ntry {\n\nconst ep=$('WH tasks/update').isExecuted?'update':'create';\nconst body=$(ep==='update'?'WH tasks/update':'WH tasks/create').first().json.body||{};\nconst s=readSettings($input.all());\nconst g=gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone;\nconst it=s.integrations||{};\nconst ST_OUT={todo:'TODO',in_progress:'IN_PROGRESS',done:'DONE',waiting:'WAITING'};\nconst out={};\nfunction dueIso(v){const d=DateTime.fromISO(String(v),{zone:tz}); return d.isValid?d.startOf('day').set({hour:9}).toUTC().toISO():null;}\nlet src;\nif(ep==='update'){\n  if(!body.id||typeof body.id!=='string') return stop(fail('BAD_REQUEST','id is required'));\n  if(!body.patch||typeof body.patch!=='object'||Array.isArray(body.patch)) return stop(fail('BAD_REQUEST','patch is required and must be an object'));\n  const bad=Object.keys(body.patch).filter(k=>['status','title','due','focus','assignee'].indexOf(k)===-1);\n  if(bad.length) return stop(fail('BAD_REQUEST','patch field(s) not allowed: '+bad.join(', ')));\n  src=body.patch;\n} else {\n  if(!body.title||typeof body.title!=='string'||!body.title.trim()) return stop(fail('BAD_REQUEST','title is required'));\n  src={title:body.title,due:body.due,focus:body.focus};\n  out.status='TODO';\n  if(body.notes) out.bodyV2={markdown:String(body.notes)};\n}\nif(src.status!==undefined){ if(!ST_OUT[src.status]) return stop(fail('BAD_REQUEST','status must be todo, in_progress, waiting or done')); out.status=ST_OUT[src.status]; }\nif(src.title!==undefined){ if(typeof src.title!=='string'||!src.title.trim()) return stop(fail('BAD_REQUEST','title must be a non-empty string')); out.title=src.title.trim(); }\nif(src.due!==undefined&&src.due!==null&&src.due!==''){ const d=dueIso(src.due); if(!d) return stop(fail('BAD_REQUEST','due must be a date YYYY-MM-DD')); out.dueAt=d; } else if(src.due===null&&ep==='update'){ out.dueAt=null; }\nif(src.focus!==undefined&&src.focus!==null){ if(['personal','family','work'].indexOf(src.focus)===-1) return stop(fail('BAD_REQUEST','focus must be personal, family or work')); out.focus=src.focus; }\nif(src.assignee!==undefined) out.assigneeId=src.assignee||null;\nif(ep==='update'&&!Object.keys(out).length) return stop(fail('BAD_REQUEST','patch is empty'));\nif(!it.twentyUrl) return stop(fail('NOT_CONNECTED','Twenty is not connected (set integrations.twentyUrl in settings)','twenty'));\nconst base=String(it.twentyUrl).replace(/[/]+$/,'');\nreturn [{json:{go:true,ep,tz,owner:it.twentyOwnerMemberId||null,twentyUrl:base,method:ep==='update'?'PATCH':'POST',url:base+'/rest/tasks'+(ep==='update'?'/'+encodeURIComponent(body.id):''),payload:out}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "e117ced3-df8f-4eb6-9a5b-9ab31cdd3808",
+      "name": "Prep · write",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 704]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d0764d8d-5f87-482d-ba63-081ee8c2ee90",
+      "name": "Valid? · write",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [672, 704]
+    },
+    {
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "depth",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
+      },
+      "id": "e02c29f1-6e0a-4065-9afd-5f7627422f62",
+      "name": "Write Twenty Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [896, 640],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': record not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nconst ST_IN={TODO:'todo',IN_PROGRESS:'in_progress',DONE:'done',WAITING:'waiting',BLOCKED:'waiting'};\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\nfunction mapTask(t,ctx){const tz=ctx.tz;const st=ST_IN[String(t.status||'TODO').toUpperCase()]||'todo';const dueDt=t.dueAt?DateTime.fromISO(t.dueAt).setZone(tz):null;const due=dueDt?dueDt.toISODate():null;const today=DateTime.now().setZone(tz).toISODate();const overdue=!!due&&due<today&&st!=='done';const a=t.assignee||null;const name=a&&a.name?((a.name.firstName||'')+' '+(a.name.lastName||'')).trim():null;const cb=t.createdBy||{};const byAgent=['API','WORKFLOW','AGENT','WEBHOOK'].indexOf(String(cb.source||'').toUpperCase())!==-1||/(^|\\s)(EA|agent)(\\s|$)/i.test(name||'')||/(^|\\s)(EA|agent)(\\s|$)/i.test(cb.name||'');const fv=['personal','family','work'].indexOf(String(t.focus||'').toLowerCase())!==-1?String(t.focus).toLowerCase():null;return {id:t.id,source:'twenty',title:t.title||'(Untitled)',due:due,dueLabel:dueLabel(due,tz,overdue),overdue:overdue,status:st,focus:fv,assignee:name,assigneeId:t.assigneeId||null,delegated:!!(ctx.owner&&t.assigneeId&&t.assigneeId!==ctx.owner),byAgent:byAgent,recurring:!!(t.recurrence||t.recurring||t.rrule),url:ctx.base+'/object/task/'+t.id,_start:t.startDate||t.startAt||t.createdAt||null,_created:t.createdAt||null,_updated:t.updatedAt||null,_dependsOn:Array.isArray(t.dependsOn)?t.dependsOn:(Array.isArray(t.dependsOnIds)?t.dependsOnIds:[]),_label:t.focus||t.label||null};}\nfunction strip(t){const o={};Object.keys(t).forEach(k=>{if(k[0]!=='_'&&k!=='assigneeId')o[k]=t[k];});return o;}\ntry {\n\nconst p=$('Prep · write').first().json; const j=$input.first().json||{};\nif(j.error) return [{json:{failed:true,errMsg:errMsg(j),batch:[]}}];\nconst d=j.data||{}; const t=d.updateTask||d.createTask||d.task||d.Task||j;\nif(!t||!t.id) return [{json:{failed:true,errMsg:'Unexpected Twenty response',batch:[]}}];\nconst m=mapTask(t,{tz:p.tz,owner:p.owner,base:p.twentyUrl});\nreturn [{json:{failed:false,batch:[{source:'twenty',attrs:{label:m._label},focus:m.focus,task:m}]}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "9afdce44-b1a4-48d8-9346-6fa3cdd18518",
+      "name": "Map Task · write",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 640]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dtbdTBPPymiLdJ7Y"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "d773d74e-1f81-450c-9d9d-6ea41fea7a0f",
+      "name": "Resolve Focus · write",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [1344, 640],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': record not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nconst ST_IN={TODO:'todo',IN_PROGRESS:'in_progress',DONE:'done',WAITING:'waiting',BLOCKED:'waiting'};\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\nfunction mapTask(t,ctx){const tz=ctx.tz;const st=ST_IN[String(t.status||'TODO').toUpperCase()]||'todo';const dueDt=t.dueAt?DateTime.fromISO(t.dueAt).setZone(tz):null;const due=dueDt?dueDt.toISODate():null;const today=DateTime.now().setZone(tz).toISODate();const overdue=!!due&&due<today&&st!=='done';const a=t.assignee||null;const name=a&&a.name?((a.name.firstName||'')+' '+(a.name.lastName||'')).trim():null;const cb=t.createdBy||{};const byAgent=['API','WORKFLOW','AGENT','WEBHOOK'].indexOf(String(cb.source||'').toUpperCase())!==-1||/(^|\\s)(EA|agent)(\\s|$)/i.test(name||'')||/(^|\\s)(EA|agent)(\\s|$)/i.test(cb.name||'');const fv=['personal','family','work'].indexOf(String(t.focus||'').toLowerCase())!==-1?String(t.focus).toLowerCase():null;return {id:t.id,source:'twenty',title:t.title||'(Untitled)',due:due,dueLabel:dueLabel(due,tz,overdue),overdue:overdue,status:st,focus:fv,assignee:name,assigneeId:t.assigneeId||null,delegated:!!(ctx.owner&&t.assigneeId&&t.assigneeId!==ctx.owner),byAgent:byAgent,recurring:!!(t.recurrence||t.recurring||t.rrule),url:ctx.base+'/object/task/'+t.id,_start:t.startDate||t.startAt||t.createdAt||null,_created:t.createdAt||null,_updated:t.updatedAt||null,_dependsOn:Array.isArray(t.dependsOn)?t.dependsOn:(Array.isArray(t.dependsOnIds)?t.dependsOnIds:[]),_label:t.focus||t.label||null};}\nfunction strip(t){const o={};Object.keys(t).forEach(k=>{if(k[0]!=='_'&&k!=='assigneeId')o[k]=t[k];});return o;}\ntry {\n\nconst p=$('Prep · write').first().json; const b=$('Map Task · write').first().json;\nif(b.failed) return stop(connErr(b.errMsg,'Twenty','twenty'));\nconst o=$input.first().json||{}; const x=(Array.isArray(o.batch)?o.batch:b.batch)[0];\nreturn [{json:Object.assign(ok(strip(Object.assign({},x.task,{focus:x.focus||null})),p.tz,'twenty'),{go:true})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "b51d45cf-6e1b-4dfe-9899-02ea4e279626",
+      "name": "Finalize · write",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, 640]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "d2322551-49e3-476d-b51f-cfcdd2212518",
+      "name": "Respond · write",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1792, 704],
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "WH tasks/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · read": {
+      "main": [
+        [
+          {
+            "node": "Prep · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH tasks/gantt": {
+      "main": [
+        [
+          {
+            "node": "Settings · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH tasks/waiting-on": {
+      "main": [
+        [
+          {
+            "node": "Settings · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · read": {
+      "main": [
+        [
+          {
+            "node": "Valid? · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · read": {
+      "main": [
+        [
+          {
+            "node": "Fetch Twenty Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Twenty Tasks": {
+      "main": [
+        [
+          {
+            "node": "Map Tasks · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Tasks · read": {
+      "main": [
+        [
+          {
+            "node": "Resolve Focus · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Focus · read": {
+      "main": [
+        [
+          {
+            "node": "Finalize · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize · read": {
+      "main": [
+        [
+          {
+            "node": "Respond · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH tasks/update": {
+      "main": [
+        [
+          {
+            "node": "Settings · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · write": {
+      "main": [
+        [
+          {
+            "node": "Prep · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH tasks/create": {
+      "main": [
+        [
+          {
+            "node": "Settings · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · write": {
+      "main": [
+        [
+          {
+            "node": "Valid? · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · write": {
+      "main": [
+        [
+          {
+            "node": "Write Twenty Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Twenty Task": {
+      "main": [
+        [
+          {
+            "node": "Map Task · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Task · write": {
+      "main": [
+        [
+          {
+            "node": "Resolve Focus · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Focus · write": {
+      "main": [
+        [
+          {
+            "node": "Finalize · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize · write": {
+      "main": [
+        [
+          {
+            "node": "Respond · write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "exportedAt": "2026-10-18T08:47:10Z",
+  "sourceDomain": "{{DOMAIN}}",
+  "n8nVersion": "2.34.6",
+  "workflows": [
+    "DASH \u00b7 Agent",
+    "DASH \u00b7 util \u00b7 capture",
+    "DASH \u00b7 Inbox",
+    "DASH \u00b7 Find",
+    "DASH \u00b7 util \u00b7 outlook",
+    "DASH \u00b7 Today",
+    "DASH \u00b7 Integrations",
+    "DASH \u00b7 util \u00b7 engine hourly",
+    "DASH \u00b7 Settings",
+    "DASH \u00b7 Calendar",
+    "DASH \u00b7 util \u00b7 inbox scan",
+    "DASH \u00b7 Life",
+    "DASH \u00b7 util \u00b7 engine core",
+    "DASH \u00b7 util \u00b7 resolve focus",
+    "DASH \u00b7 Engine API",
+    "DASH \u00b7 Telegram setup",
+    "DASH \u00b7 Security unlock",
+    "DASH \u00b7 Agents",
+    "DASH \u00b7 Brain",
+    "DASH \u00b7 Telegram",
+    "DASH \u00b7 Telegram alerts",
+    "DASH \u00b7 util \u00b7 engine run",
+    "DASH \u00b7 Engine",
+    "DASH \u00b7 Tasks"
+  ],
+  "tables": 31
+}

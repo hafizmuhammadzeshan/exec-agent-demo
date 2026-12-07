@@ -1,0 +1,10 @@
+<!-- @dsCard group="Status" height=56 -->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body>
+<div id="root" class="pd-root"></div>
+<script>
+var D = window.Dash, h = React.createElement;
+ReactDOM.createRoot(document.getElementById("root")).render(h(D.BrandProvider, { ownerName: "Alex Morgan" }, h("div",{className:"pd-row"}, h(D.Tag,{tone:"personal",dot:true},"Personal"), h(D.Tag,{tone:"family",dot:true},"Family"), h(D.Tag,{tone:"work",dot:true},"Work"), h(D.Tag,{tone:"outline"},"Unlabelled"), h(D.Tag,{tone:"success"},"Connected"), h(D.Tag,{tone:"danger"},"Failed"))));
+</script>
+</body></html>

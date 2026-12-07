@@ -1,0 +1,1839 @@
+{
+  "id": "EHWLKZ2JUBxi2nqH",
+  "name": "DASH · Today",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/needs-you/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6ae62b4a-fb42-4f88-ad8b-10d958e5e8b1",
+      "name": "WH needs-you/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 944],
+      "webhookId": "bf02481a-403a-48cb-af97-e0c0d91e1cb3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "50249e5f-d070-46af-a083-60ed5fec5cbf",
+      "name": "Settings · today",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 1376],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/needs-you/act",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7f829152-d6c7-4bd6-9ae3-9eaa3f9b11c0",
+      "name": "WH needs-you/act",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1136],
+      "webhookId": "8a589644-d956-4025-a5a5-629d8e884c86",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/glance/stats",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "22a6d3c6-80f2-477e-aec5-1e2a577bfc4f",
+      "name": "WH glance/stats",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1328],
+      "webhookId": "142e6b20-2423-483d-9ef4-3719a19d7732",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/journal/close-day",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "48fe325a-16f4-4097-b2e0-cfe7bd9a3091",
+      "name": "WH journal/close-day",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1520],
+      "webhookId": "392ec2ed-4c25-4c05-9a6a-daff009901df",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/replies/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a399b3e1-8e94-4ad3-91ab-db9d2fad2a25",
+      "name": "WH replies/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1712],
+      "webhookId": "5fb26de2-e43a-4009-bd7e-11f5571aa475",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst EPS=[['WH needs-you/list','list'],['WH needs-you/act','act'],['WH glance/stats','glance'],['WH journal/close-day','journal'],['WH replies/list','replies']];\nlet ep=null, body={};\nfor(const x of EPS){ if($(x[0]).isExecuted){ ep=x[1]; body=$(x[0]).first().json.body||{}; break; } }\nconst s=readSettings($input.all()); const g=gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone; const focus=body.focus||'everything';\nif(body.limit!==undefined&&body.limit!==null&&!(Number.isInteger(body.limit)&&body.limit>=1&&body.limit<=100)) return stop(fail('BAD_REQUEST','limit must be a whole number 1-100'));\nconst c={go:true,ep,tz,focus,limit:body.limit||20,cursor:body.cursor||null};\nif(ep==='list'){ const st=body.status||'pending'; if(['pending','history'].indexOf(st)===-1) return stop(fail('BAD_REQUEST','status must be pending or history')); return [{json:Object.assign(c,{status:st})}]; }\nif(ep==='act'){\n  if(body.id===undefined||body.id===null||body.id==='') return stop(fail('BAD_REQUEST','id is required'));\n  if(['approve','reject','edit'].indexOf(body.decision)===-1) return stop(fail('BAD_REQUEST','decision must be approve, reject or edit'));\n  if(body.decision==='edit'&&(!body.edit||typeof body.edit!=='object'||Array.isArray(body.edit))) return stop(fail('BAD_REQUEST','edit must be an object with the changed payload when decision is edit'));\n  return [{json:Object.assign(c,{id:String(body.id),decision:body.decision,edit:body.edit||null,integrations:s.integrations||{}})}];\n}\nif(ep==='glance'){ const hide=typeof body.hideSensitive==='boolean'?body.hideSensitive:!!s.hideSensitive; return [{json:Object.assign(c,{hideSensitive:hide})}]; }\nif(ep==='journal'){\n  if(!body.text||typeof body.text!=='string'||!body.text.trim()) return stop(fail('BAD_REQUEST','text is required'));\n  const d=body.date?DateTime.fromISO(String(body.date),{zone:tz}):DateTime.now().setZone(tz);\n  if(!d.isValid) return stop(fail('BAD_REQUEST','date must be YYYY-MM-DD'));\n  const att=(Array.isArray(body.attachments)?body.attachments:[]).map(a=>({name:(a&&a.name)||'file',mime:(a&&a.mime)||'application/octet-stream'}));\n  return [{json:Object.assign(c,{text:body.text.trim(),entryDate:d.toISODate(),attachments_json:JSON.stringify(att)})}];\n}\nif(ep==='replies') return [{json:c}];\nreturn stop(fail('BAD_REQUEST','Unknown endpoint'));\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "3e8c92d1-8a5a-4b43-8476-9110fd1eeff3",
+      "name": "Prep · today",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 1376]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "list"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "act"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "glance"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "journal"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "replies"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ebcf97a4-ff2c-462e-bc24-9de5bc4226de",
+      "name": "Route · today",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [672, 1312]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "efb0d664-3fd7-4f7b-b91b-1542ac738de8",
+      "name": "Respond · today",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [3136, 1072],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WZhBVMIIk06cZpst",
+          "cachedResultName": "dash_needs_you"
+        },
+        "returnAll": true,
+        "orderBy": true
+      },
+      "id": "320aae41-6acb-43bc-80e1-ca126ea6fed2",
+      "name": "Get Needs You",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2688, 0],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · today').first().json;\nlet items=rows($input.all()).filter(r=>p.status==='pending'?(r.status||'pending')==='pending':(r.status&&r.status!=='pending')).map(r=>{let pl={};try{pl=JSON.parse(r.payload_json||'{}');}catch(e){}return {id:String(r.id),kind:r.kind,title:r.title,source:r.source||'app',sourceLabel:r.source_label||null,focus:r.focus||null,createdAt:iso(r.createdAt,p.tz),preview:r.preview||null,payload:pl,status:r.status||'pending',decidedAt:iso(r.decided_at,p.tz)};}).filter(x=>keepFocus(x.focus,p.focus));\nitems.sort((a,b)=>((p.status==='history'?(a.decidedAt||''):a.createdAt)<(p.status==='history'?(b.decidedAt||''):b.createdAt)?1:-1));\nconst pg=page(items,p.limit,p.cursor);\nreturn [{json:ok({count:items.length,items:pg.items},p.tz,'app',{nextCursor:pg.nextCursor})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "d7221daa-a388-4f20-aeb5-e618ecb4ea84",
+      "name": "Final · needs list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WZhBVMIIk06cZpst",
+          "cachedResultName": "dash_needs_you"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "eea95909-79d8-48f8-9f2a-a7f8c3fa84bb",
+      "name": "Get Needs Item",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [896, 688],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\ntry {\n\nconst p=$('Prep · today').first().json; const row=rows($input.all())[0];\nif(!row) return stop(fail('NOT_FOUND','Needs-you item '+p.id+' not found'));\nif((row.status||'pending')!=='pending') return stop(fail('BAD_REQUEST','This item was already decided ('+row.status+')'));\nlet pl={}; try{pl=JSON.parse(row.payload_json||'{}');}catch(e){}\nif(p.decision==='edit') pl=Object.assign({},pl,p.edit);\nconst base={go:true,id:String(row.id),title:row.title||'',kind:row.kind,decision:p.decision,newStatus:p.decision==='approve'?'approved':(p.decision==='reject'?'rejected':'edited'),payload_json:JSON.stringify(pl),tz:p.tz};\nif(p.decision==='reject') return [{json:Object.assign(base,{action:'none'})}];\nif(pl.captureId){ const route=Object.assign({},pl.route||{},pl.destination?{destination:pl.destination}:{}); return [{json:Object.assign(base,{action:'capture',captureId:String(pl.captureId),text:pl.text||row.preview||'',via:'typed',route,forceAuto:true})}]; }\nconst it=p.integrations||{};\nif(row.kind==='email_draft'){ if(!pl.draftId) return stop(fail('BAD_REQUEST','payload.draftId is missing for this email draft')); return [{json:Object.assign(base,{action:'none',note:'The reply stays a Gmail draft. It was not sent. Open Gmail to send it.'})}]; }\nif(row.kind==='calendar_proposal'){ if(!pl.event||typeof pl.event!=='object') return stop(fail('BAD_REQUEST','payload.event is missing for this calendar proposal')); const cal=encodeURIComponent(pl.calendarId||'primary'); return [{json:Object.assign(base,{action:'calendar',method:pl.eventId?'PATCH':'POST',url:'https://www.googleapis.com/calendar/v3/calendars/'+cal+'/events'+(pl.eventId?'/'+encodeURIComponent(pl.eventId):''),body:pl.event})}]; }\nif(row.kind==='task_change'){ if(!it.twentyUrl) return stop(fail('NOT_CONNECTED','Twenty is not connected (set integrations.twentyUrl in settings)','twenty')); const b=String(it.twentyUrl).replace(/[/]+$/,''); return [{json:Object.assign(base,{action:'twenty',method:pl.taskId?'PATCH':'POST',url:b+'/rest/tasks'+(pl.taskId?'/'+encodeURIComponent(pl.taskId):''),body:pl.patch||pl.task||{}})}]; }\nif(row.kind==='memory_write'){ if(!pl.text) return stop(fail('BAD_REQUEST','payload.text is missing for this memory write')); return [{json:Object.assign(base,{action:'memory',memoryText:String(pl.text),focus:row.focus||''})}]; }\nreturn [{json:Object.assign(base,{action:'none'})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "0161613b-beb4-4f11-8eca-7476b19d52ef",
+      "name": "Plan Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 688]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "capture"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "gmail"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "calendar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "twenty"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "memory"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "none"
+        }
+      },
+      "id": "b38986e3-7243-4cd1-9759-a495034faa69",
+      "name": "Run Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1344, 608]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Gan2eWBwBua9cTc"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "8d4c04af-1d97-424f-84af-b26c2f5d8c6c",
+      "name": "Act · file capture",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [1792, 176],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst pl=$('Plan Action').first().json; let err=null; let label='App', src='app';\nfunction chk(n,l,s){ try{ if($(n).isExecuted){ const x=($(n).first()||{}).json||{}; if(x.error){ err=errMsg(x); label=l; src=s; } if(x.ok===false){ err=(x.error&&x.error.message)||'failed'; label=l; src=s; } } }catch(e){} }\nchk('Act · file capture','Capture filing','app'); chk('Act · send Gmail draft','Gmail','gmail'); chk('Event result · act','Calendar','google_calendar'); chk('Act · Twenty task','Twenty','twenty'); chk('Act · write memory','Memory','app');\ntry{ if($('Act · file capture').isExecuted){ const x=$('Act · file capture').first().json; if(x&&x.capture&&x.capture.tags&&x.capture.tags.indexOf('filing_failed')!==-1){ err=x.warning||'Filing failed'; label='Capture filing'; } } }catch(e){}\nif(err) return stop(connErr(err,label,src));\nreturn [{json:Object.assign({},pl,{go:true,decidedAt:DateTime.now().toISO()})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "172f0abe-51de-44c0-8218-1b4a30c9ee5c",
+      "name": "Check Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 448],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "9efd1272-220d-4fba-8721-bfdea900976e",
+      "name": "Act · calendar event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 560],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "XA4OwvfqkrQ9jVuU",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "condition": "like",
+              "keyValue": "calendar/events%"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3c6e5480-aff7-496e-89fb-1883d95533dc",
+      "name": "Clear Calendar Cache · act",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 560],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "6ed5f67e-7f77-40d1-94de-9f1f028c2631",
+      "name": "Act · Twenty task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1792, 960],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZwkUQ0VhT59ssMTl",
+          "cachedResultName": "dash_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "={{ $json.memoryText }}",
+            "focus": "={{ $json.focus }}",
+            "source_capture_id": ""
+          },
+          "schema": [
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_capture_id",
+              "displayName": "source_capture_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "84e9d846-6cf6-49b9-a86a-ea0b76f19d89",
+      "name": "Act · write memory",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 1152],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$input.first().json;\nconst items=[{key:'habits',label:'Habits',value:null,note:null},{key:'people',label:'People',value:null,note:null},{key:'money',label:'Money',value:p.hideSensitive?'••••':null,note:null},{key:'goals',label:'Goals',value:null,note:null}];\nreturn [{json:ok({items},p.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "bcadc269-d4f1-4704-b9d0-78ad52aaa839",
+      "name": "Final · glance",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 1440]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VhVV2m7poq2WNNUO",
+          "cachedResultName": "dash_journal"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "entry_date",
+              "keyValue": "={{ $json.entryDate }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "e3ffc23e-7ab4-42ae-9548-0ba2a6f171a8",
+      "name": "Get Journal Day",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 1632],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · today').first().json; const row=rows($input.all())[0];\nlet att=[]; try{att=JSON.parse((row&&row.attachments_json)||'[]');}catch(e){} let add=[]; try{add=JSON.parse(p.attachments_json||'[]');}catch(e){}\nreturn [{json:{entryDate:p.entryDate,text:row&&row.text?row.text+'\\n\\n'+p.text:p.text,attachments_json:JSON.stringify(att.concat(add))}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "3d566b36-fd2c-485d-94cb-039c615aef86",
+      "name": "Merge Journal Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 1632]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VhVV2m7poq2WNNUO",
+          "cachedResultName": "dash_journal"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "entry_date",
+              "keyValue": "={{ $json.entryDate }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "entry_date": "={{ $json.entryDate }}",
+            "text": "={{ $json.text }}",
+            "attachments_json": "={{ $json.attachments_json }}"
+          },
+          "schema": [
+            {
+              "id": "entry_date",
+              "displayName": "entry_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attachments_json",
+              "displayName": "attachments_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2a78737-aee0-4468-80b4-08fa03b3a891",
+      "name": "Save Journal Day",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 1632],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$('Prep · today').first().json; return [{ json: { text: p.text, via: 'close_the_day', tz: p.tz } }];"
+      },
+      "id": "cf8b799c-3db4-4228-a96b-df3f680bce77",
+      "name": "Capture Input · journal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2464, 1632]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Gan2eWBwBua9cTc"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "54ac925a-e082-4df1-9631-705bd74a20a4",
+      "name": "Run Capture · journal",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [2688, 1632],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · today').first().json; const saved=(($('Save Journal Day').first()||{}).json)||{};\nif(saved.error) return stop(fail('INTERNAL','Could not save the journal entry: '+errMsg(saved)));\nconst cap=$input.first().json||{};\nreturn [{json:ok({id:saved.id!==undefined?String(saved.id):null,date:p.entryDate,savedAt:nowIso(p.tz),captureId:cap.capture?cap.capture.id:null},p.tz,'app',cap.warning?{warning:cap.warning}:undefined)}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "68584cbb-30ce-4604-8ed6-1c0133903665",
+      "name": "Final · journal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 1632]
+    },
+    {
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "in:sent newer_than:30d"
+            },
+            {
+              "name": "maxResults",
+              "value": "300"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd4ff26c-874a-4c42-b471-4b86dc07683c",
+      "name": "Gmail Sent Threads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1344, 1904],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "in:inbox -from:me newer_than:14d"
+            },
+            {
+              "name": "maxResults",
+              "value": "200"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b2ab0d5-e1e1-4ca3-a6f1-14357241e65c",
+      "name": "Gmail Inbox Replies",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 1904],
+      "executeOnce": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst s=$('Gmail Sent Threads').first().json||{}; const i=$input.first().json||{};\nif(s.error) return [{json:{skip:true,failed:true,errMsg:errMsg(s)}}];\nif(i.error) return [{json:{skip:true,failed:true,errMsg:errMsg(i)}}];\nconst sent={}; (s.messages||[]).forEach(m=>{sent[m.threadId]=1;});\nconst seen={}; const out=[];\n(i.messages||[]).forEach(m=>{ if(sent[m.threadId]&&!seen[m.id]){ seen[m.id]=1; out.push({json:{skip:false,id:m.id,threadId:m.threadId}}); } });\nreturn out.length?out.slice(0,100):[{json:{skip:true,failed:false}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "45deb1e0-9505-420e-b2a9-0dca427dd7c2",
+      "name": "Pick Replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1792, 1904]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eae3fe5d-ff6b-4003-b185-42ed9304c4c4",
+      "name": "Any Replies?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2016, 1904]
+    },
+    {
+      "parameters": {
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "metadata"
+            },
+            {
+              "name": "metadataHeaders",
+              "value": "From"
+            },
+            {
+              "name": "metadataHeaders",
+              "value": "Subject"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "23e39dba-ccc9-44f6-a68f-ce7f7c1c4096",
+      "name": "Get Reply Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2240, 1824],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · today').first().json; const first=$('Pick Replies').first().json||{};\nconst ol=(($('Outlook · replies').first()||{}).json)||{}; const olMsgs=ol.connected?(ol.messages||[]):[];\n// Gmail failing only fails the widget when Outlook has nothing either\nif(first.failed&&!ol.connected) return [{json:{failed:true,errMsg:first.errMsg,batch:[]}}];\nconst gm=(!first.failed&&$('Get Reply Message').isExecuted)?$input.all().map(i=>i.json):[];\nconst batch=[];\ngm.concat(olMsgs).forEach(m0=>{ const m=m0||{}; if(m.error||!m.id) return; const outlook=m.provider==='outlook'; const hs={}; ((m.payload||{}).headers||[]).forEach(h=>{hs[String(h.name).toLowerCase()]=h.value;}); const from=hs.from||'';\n  batch.push({source:outlook?'outlook':'gmail',attrs:{email:from},reply:{id:m.id,threadId:m.threadId,from:from,subject:hs.subject||'(no subject)',snippet:m.snippet||'',receivedAt:m.internalDate?DateTime.fromMillis(Number(m.internalDate)).setZone(p.tz).toISO({suppressMilliseconds:true}):null,url:outlook?(m.webLink||'https://outlook.office.com/mail/'):'https://mail.google.com/mail/u/0/#inbox/'+m.threadId}}); });\nreturn [{json:{failed:false,batch}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "078eb38a-0f02-4237-8d40-a3ef16f02714",
+      "name": "Build Replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2464, 1904]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ec9a3071-6bba-4db8-9774-70d9f0b668a8",
+      "name": "Action OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2240, 448]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WZhBVMIIk06cZpst",
+          "cachedResultName": "dash_needs_you"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.newStatus }}",
+            "decided_at": "={{ $json.decidedAt }}",
+            "decided_by": "app",
+            "payload_json": "={{ $json.payload_json }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_by",
+              "displayName": "decided_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload_json",
+              "displayName": "payload_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "62a4acc8-0e84-4124-886a-d0e3d18da25b",
+      "name": "Mark Decided",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 192],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "oEIK1FHtPvF8DW9L",
+          "cachedResultName": "dash_decisions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "needs_you_id": "={{ $('Check Action').first().json.id }}",
+            "title": "={{ $('Check Action').first().json.title }}",
+            "decision": "={{ $('Check Action').first().json.decision }}",
+            "via": "app",
+            "decided_at": "={{ $('Check Action').first().json.decidedAt }}"
+          },
+          "schema": [
+            {
+              "id": "needs_you_id",
+              "displayName": "needs_you_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "via",
+              "displayName": "via",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a03a8b94-b737-46be-a0c6-89bacdf2fd6b",
+      "name": "Log Decision",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2688, 192],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst c=$('Check Action').first().json;\nreturn [{json:ok({id:c.id,status:c.newStatus,decision:c.decision},c.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "fb34655e-3ca6-4c7c-add4-5d60284fcd81",
+      "name": "Final · act",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 192]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dtbdTBPPymiLdJ7Y"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "986b342c-a7f8-435b-9946-4cd3743e8027",
+      "name": "Resolve Focus · replies",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [2688, 1904],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · today').first().json; const b=$('Build Replies').first().json;\nif(b.failed) return stop(connErr(b.errMsg,'Gmail','gmail'));\nconst o=$input.first().json||{}; const src=Array.isArray(o.batch)?o.batch:b.batch;\nconst items=src.map(x=>Object.assign({},x.reply,{focus:x.focus||null})).filter(r=>keepFocus(r.focus,p.focus)).sort((a,c)=>((a.receivedAt||'')<(c.receivedAt||'')?1:-1));\nconst pg=page(items,p.limit,p.cursor);\nreturn [{json:ok({count:items.length,items:pg.items},p.tz,'gmail',{nextCursor:pg.nextCursor})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "471fa91c-1dc1-424c-851e-deb9c8de1f3f",
+      "name": "Final · replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 1904]
+    },
+    {
+      "name": "Outlook req · replies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1284, 2124],
+      "parameters": {
+        "jsCode": "return [{json:{op:'replies'}}];"
+      },
+      "id": "f5a7c3cc-5f04-4162-8633-ce93e1e1d709"
+    },
+    {
+      "name": "Outlook · replies",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1484, 2124],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "314f26e3-a351-4bdc-a0ac-683ab8f71bc1"
+    },
+    {
+      "name": "Outlook req · act",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1628, 780],
+      "parameters": {
+        "jsCode": "// a Google Calendar event body → a Microsoft Graph event\nfunction toGraph(g,tz){ g=g||{}; const s=g.start||{}, e=g.end||{};\n  const allDay=!!s.date;\n  const t=(x,date)=>date?{dateTime:date+'T00:00:00',timeZone:tz||'UTC'}:{dateTime:DateTime.fromISO(String(x.dateTime),{zone:x.timeZone||tz||'UTC'}).toUTC().toISO({suppressMilliseconds:true}).replace('Z',''),timeZone:'UTC'};\n  const out={subject:g.summary||'(No title)',body:{contentType:'Text',content:String(g.description||'')},start:t(s,s.date),end:t(e,e.date||s.date),isAllDay:allDay,showAs:g.transparency==='transparent'?'free':'busy'};\n  if(g.location) out.location={displayName:String(g.location)};\n  if(Array.isArray(g.attendees)&&g.attendees.length) out.attendees=g.attendees.filter(a=>a&&a.email).map(a=>({emailAddress:{address:a.email},type:'required'}));\n  return out; }\nconst g=$input.first().json||{}; const pl=$('Plan Action').first().json;\nif(!g.error||pl.method!=='POST') return [{json:{op:'skip'}}];\nreturn [{json:{op:'createEvent',tz:pl.tz,event:toGraph(pl.body,pl.tz)}}];"
+      },
+      "id": "17aa66ea-7803-4e92-9e63-1afc3d294c34"
+    },
+    {
+      "name": "Outlook event · act",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1828, 780],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "502ccfae-095f-442d-a25b-e9c45a90db58"
+    },
+    {
+      "name": "Event result · act",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2028, 780],
+      "parameters": {
+        "jsCode": "const g=$('Act · calendar event').first().json||{}; const o=$input.first().json||{};\nif(!g.error) return [{json:g}];\nif(o.ok) return [{json:{id:o.id,htmlLink:o.htmlLink||null,provider:'outlook'}}];\nreturn [{json:g}]; // Google's error stands: Outlook is off or failed as well"
+      },
+      "id": "3dad2374-5cc1-48d9-b4e1-9e6efac094b9"
+    }
+  ],
+  "connections": {
+    "WH needs-you/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · today": {
+      "main": [
+        [
+          {
+            "node": "Prep · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH needs-you/act": {
+      "main": [
+        [
+          {
+            "node": "Settings · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH glance/stats": {
+      "main": [
+        [
+          {
+            "node": "Settings · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH journal/close-day": {
+      "main": [
+        [
+          {
+            "node": "Settings · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH replies/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · today": {
+      "main": [
+        [
+          {
+            "node": "Route · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · today": {
+      "main": [
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Needs You",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Needs Item",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final · glance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Journal Day",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Outlook req · replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Needs You": {
+      "main": [
+        [
+          {
+            "node": "Final · needs list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · needs list": {
+      "main": [
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Needs Item": {
+      "main": [
+        [
+          {
+            "node": "Plan Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Action": {
+      "main": [
+        [
+          {
+            "node": "Run Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Action": {
+      "main": [
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Act · file capture",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Act · calendar event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Act · Twenty task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Act · write memory",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Act · file capture": {
+      "main": [
+        [
+          {
+            "node": "Check Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Action": {
+      "main": [
+        [
+          {
+            "node": "Action OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Act · calendar event": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Calendar Cache · act": {
+      "main": [
+        [
+          {
+            "node": "Check Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Act · Twenty task": {
+      "main": [
+        [
+          {
+            "node": "Check Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Act · write memory": {
+      "main": [
+        [
+          {
+            "node": "Check Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · glance": {
+      "main": [
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Journal Day": {
+      "main": [
+        [
+          {
+            "node": "Merge Journal Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Journal Text": {
+      "main": [
+        [
+          {
+            "node": "Save Journal Day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Journal Day": {
+      "main": [
+        [
+          {
+            "node": "Capture Input · journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capture Input · journal": {
+      "main": [
+        [
+          {
+            "node": "Run Capture · journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Capture · journal": {
+      "main": [
+        [
+          {
+            "node": "Final · journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · journal": {
+      "main": [
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Sent Threads": {
+      "main": [
+        [
+          {
+            "node": "Gmail Inbox Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Inbox Replies": {
+      "main": [
+        [
+          {
+            "node": "Pick Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Replies": {
+      "main": [
+        [
+          {
+            "node": "Any Replies?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Replies?": {
+      "main": [
+        [
+          {
+            "node": "Get Reply Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Reply Message": {
+      "main": [
+        [
+          {
+            "node": "Build Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Replies": {
+      "main": [
+        [
+          {
+            "node": "Resolve Focus · replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action OK?": {
+      "main": [
+        [
+          {
+            "node": "Mark Decided",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Decided": {
+      "main": [
+        [
+          {
+            "node": "Log Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Decision": {
+      "main": [
+        [
+          {
+            "node": "Final · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · act": {
+      "main": [
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Focus · replies": {
+      "main": [
+        [
+          {
+            "node": "Final · replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · replies": {
+      "main": [
+        [
+          {
+            "node": "Respond · today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · replies": {
+      "main": [
+        [
+          {
+            "node": "Outlook · replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook · replies": {
+      "main": [
+        [
+          {
+            "node": "Gmail Sent Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · act": {
+      "main": [
+        [
+          {
+            "node": "Outlook event · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook event · act": {
+      "main": [
+        [
+          {
+            "node": "Event result · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event result · act": {
+      "main": [
+        [
+          {
+            "node": "Clear Calendar Cache · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

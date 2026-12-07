@@ -1,0 +1,1331 @@
+{
+  "id": "uVAXqxbGxqomv9Ri",
+  "name": "DASH · Brain",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/brain/capture",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "afa0890c-5b2a-4697-8fe9-c44739d6927a",
+      "name": "WH brain/capture",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 240],
+      "webhookId": "4e3e040f-7cf7-48c4-801c-aaa474b6fff0",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "d136e330-488b-4aaf-aeaf-a60a6b31ddb8",
+      "name": "Settings · brain",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 768],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/brain/latest",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9bd40320-53b7-4439-83dd-8c6f4a7b2636",
+      "name": "WH brain/latest",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 432],
+      "webhookId": "a9728805-b74b-4db2-a4ad-78d292595aaf",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/brain/capture/update",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0fcd21c2-a1dc-42e3-92de-47dfb6ba9f06",
+      "name": "WH brain/capture/update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 624],
+      "webhookId": "5d06e2aa-96ce-4515-a8c7-38596729ce3c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/memory/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "220cdde3-2840-440a-a519-4adaac3a22bf",
+      "name": "WH memory/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 816],
+      "webhookId": "4536612f-8553-4a40-b442-a2a08d91787f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/files/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b135ecd3-b3e2-4521-8c39-fa01e163798c",
+      "name": "WH files/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1008],
+      "webhookId": "f85a051f-0b74-4d97-b540-997367928872",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/ea/dictate",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ee6c6d90-2a4f-4bab-ba83-8413718dd04b",
+      "name": "WH ea/dictate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1200],
+      "webhookId": "525281ec-fb57-4667-ba60-b1202b579a61",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst EPS=[['WH brain/capture','capture'],['WH brain/latest','latest'],['WH brain/capture/update','update'],['WH memory/list','memory'],['WH files/list','files'],['WH ea/dictate','dictate']];\nlet ep=null, body={};\nfor(const x of EPS){ if($(x[0]).isExecuted){ ep=x[1]; body=$(x[0]).first().json.body||{}; break; } }\nconst s=readSettings($input.all()); const g=gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone; const focus=body.focus||'everything';\nif(body.limit!==undefined&&body.limit!==null&&!(Number.isInteger(body.limit)&&body.limit>=1&&body.limit<=100)) return stop(fail('BAD_REQUEST','limit must be a whole number 1-100'));\nconst c={go:true,ep,tz,focus,limit:body.limit||20,cursor:body.cursor||null};\nif(ep==='capture'){\n  const text=typeof body.text==='string'?body.text.trim():''; const att=Array.isArray(body.attachments)?body.attachments:[];\n  if(!text&&!att.length) return stop(fail('BAD_REQUEST','text is required'));\n  const via=body.via||'typed'; if(['typed','voice','close_the_day'].indexOf(via)===-1) return stop(fail('BAD_REQUEST','via must be typed, voice or close_the_day'));\n  return [{json:Object.assign(c,{text:text||('Attachment: '+att.map(a=>a&&a.name).filter(Boolean).join(', ')),via,attachments:att})}];\n}\nif(ep==='latest'){ if(body.label!==undefined&&body.label!==null&&typeof body.label!=='string') return stop(fail('BAD_REQUEST','label must be a string')); return [{json:Object.assign(c,{label:body.label?String(body.label).toLowerCase():null})}]; }\nif(ep==='update'){\n  if(body.id===undefined||body.id===null||body.id==='') return stop(fail('BAD_REQUEST','id is required'));\n  const pt=body.patch; if(!pt||typeof pt!=='object'||Array.isArray(pt)) return stop(fail('BAD_REQUEST','patch is required and must be an object'));\n  const bad=Object.keys(pt).filter(k=>['tags','routedTo','text'].indexOf(k)===-1); if(bad.length) return stop(fail('BAD_REQUEST','patch field(s) not allowed: '+bad.join(', ')));\n  if(pt.tags!==undefined&&!(Array.isArray(pt.tags)&&pt.tags.every(t=>typeof t==='string'))) return stop(fail('BAD_REQUEST','patch.tags must be a list of strings'));\n  if(pt.text!==undefined&&(typeof pt.text!=='string'||!pt.text.trim())) return stop(fail('BAD_REQUEST','patch.text must be a non-empty string'));\n  if(pt.routedTo!==undefined&&['tasks','calendar','memory','journal','files','librarian'].indexOf(String(pt.routedTo).toLowerCase())===-1) return stop(fail('BAD_REQUEST','patch.routedTo must be Tasks, Calendar, Memory, Journal, Files or Librarian'));\n  return [{json:Object.assign(c,{id:String(body.id),patch:pt})}];\n}\nif(ep==='memory'){ return [{json:Object.assign(c,{q:body.q?String(body.q).toLowerCase():null})}]; }\nif(ep==='files'){ const it=s.integrations||{}; return [{json:Object.assign(c,{q:body.q?String(body.q):null,root:it.dropboxRoot||'',keepDays:s.keepRecentFilesDays||14})}]; }\nif(ep==='dictate'){\n  if(!body.audioBase64||typeof body.audioBase64!=='string') return stop(fail('BAD_REQUEST','audioBase64 is required'));\n  if(!body.mime||typeof body.mime!=='string') return stop(fail('BAD_REQUEST','mime is required'));\n  return [{json:Object.assign(c,{audioBase64:body.audioBase64.replace(/^data:[^,]*,/,''),mime:body.mime,rules:null})}];\n}\nreturn stop(fail('BAD_REQUEST','Unknown endpoint'));\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "53088d75-ab39-49cf-95bf-3e1a665084ca",
+      "name": "Prep · brain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 768]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "capture"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "latest"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "update"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "memory"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "files"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "dictate"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3cc3759d-326b-4dc9-9741-d626d50ba8b3",
+      "name": "Route · brain",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [672, 688]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "b86f04d3-10ab-4b4a-9545-05489892c813",
+      "name": "Respond · brain",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [2912, 768],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Gan2eWBwBua9cTc"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "0bfa6b2e-9f75-44f0-8abe-963bb4ba27d9",
+      "name": "Run Capture",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [2464, 0],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst p=$('Prep · brain').first().json; const r=$input.first().json||{};\nif(r.error&&r.ok===undefined) return stop(fail('INTERNAL','Capture pipeline failed: '+errMsg(r)));\nreturn [{json:utilResult(r,p.tz)}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "bb0d78f8-a805-4d96-8cc9-320b3356eb8d",
+      "name": "Final · capture",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WbuQFzQeHLJSFVGq",
+          "cachedResultName": "dash_captures"
+        },
+        "returnAll": true,
+        "orderBy": true
+      },
+      "id": "b880cc2d-6cbe-48a2-a9b7-c5f4f11ced45",
+      "name": "Get Captures",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 192],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst p=$('Prep · brain').first().json;\nlet items=rows($input.all()).map(r=>capItem(r,p.tz)).filter(c=>keepFocus(c.focus,p.focus));\nif(p.label) items=items.filter(c=>c.tags.map(t=>String(t).toLowerCase()).indexOf(p.label)!==-1);\nitems.sort((a,b)=>(a.createdAt<b.createdAt?1:-1));\nconst pg=page(items,p.limit,p.cursor);\nreturn [{json:ok({items:pg.items},p.tz,'app',{nextCursor:pg.nextCursor})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "11ffdd7f-896b-406d-a9e6-09c2b0e28bc5",
+      "name": "Final · latest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 192]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WbuQFzQeHLJSFVGq",
+          "cachedResultName": "dash_captures"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "845b8616-6d0a-4dfe-b9f8-e0b2770f3a14",
+      "name": "Get Capture",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1120, 528],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst p=$('Prep · brain').first().json; const row=rows($input.all())[0];\nif(!row) return stop(fail('NOT_FOUND','Capture '+p.id+' not found'));\nconst pt=p.patch; let tags=[]; try{tags=JSON.parse(row.tags_json||'[]');}catch(e){}\nif(pt.tags) tags=pt.tags.map(t=>String(t).trim()).filter(Boolean);\nconst text=pt.text!==undefined?pt.text.trim():row.text;\nlet status=row.status; if(pt.tags&&status==='unlabelled'&&tags.length&&tags.indexOf('unlabelled')===-1) status='filed';\nconst newDest=pt.routedTo!==undefined?String(pt.routedTo).toLowerCase():null;\nconst refile=!!newDest&&newDest!==String(row.routed_to||'').toLowerCase();\nconst labels=tags.filter(t=>['personal','family','work','unlabelled','filing_failed'].indexOf(t)===-1);\nreturn [{json:{go:true,refile,capId:String(row.id),tags_json:JSON.stringify(tags),status,text,captureId:String(row.id),via:row.via,tz:p.tz,forceAuto:true,route:newDest?{destination:newDest,focus:row.focus||null,labels,title:text.slice(0,140),due:null,start:null,end:null}:null,row}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "7063f3ed-233a-43ba-be64-6503fa280d7f",
+      "name": "Plan Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1344, 528]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4ee3e9f7-109c-463e-9749-eeda8e929e59",
+      "name": "Found? · update",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1568, 528]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WbuQFzQeHLJSFVGq",
+          "cachedResultName": "dash_captures"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.capId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "={{ $json.text }}",
+            "tags_json": "={{ $json.tags_json }}",
+            "status": "={{ $json.status }}"
+          },
+          "schema": [
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tags_json",
+              "displayName": "tags_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30d197ca-9a1d-4b0d-8580-4984f761818c",
+      "name": "Update Capture Row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 464],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Plan Update').first().json }];"
+      },
+      "id": "ca33f377-50e2-42dd-8f85-ff87a832fb97",
+      "name": "Plan Again",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 464]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.refile }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "371fe40d-3c21-49d9-917f-b8c49548f371",
+      "name": "Refile?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2240, 464]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Gan2eWBwBua9cTc"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "5ea56ad6-c4ef-4f7c-84ac-5e7d08ec77b8",
+      "name": "Run Capture · refile",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [2464, 384],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst p=$('Prep · brain').first().json; const pl=$('Plan Update').first().json;\nif($('Run Capture · refile').isExecuted){ return [{json:utilResult($input.first().json,p.tz)}]; }\nconst r=Object.assign({},pl.row,{text:pl.text,tags_json:pl.tags_json,status:pl.status});\nreturn [{json:ok(capItem(r,p.tz),p.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "01af64d2-4123-4414-bb79-07ccd21d8e03",
+      "name": "Final · update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 464]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZwkUQ0VhT59ssMTl",
+          "cachedResultName": "dash_memory"
+        },
+        "returnAll": true,
+        "orderBy": true
+      },
+      "id": "d7b26bdb-2fcd-4001-a70d-c49cad7fb5dc",
+      "name": "Get Memory",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 912],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst p=$('Prep · brain').first().json;\nlet items=rows($input.all()).map(r=>{const c=toDt(r.createdAt);return {id:String(r.id),text:r.text||'',focus:r.focus||null,createdAt:c&&c.isValid?c.setZone(p.tz).toISO({suppressMilliseconds:true}):null,sourceCaptureId:r.source_capture_id||null};}).filter(m=>keepFocus(m.focus,p.focus));\nif(p.q) items=items.filter(m=>m.text.toLowerCase().indexOf(p.q)!==-1);\nconst pg=page(items,p.limit,p.cursor);\nreturn [{json:ok({count:items.length,items:pg.items},p.tz,'app',{nextCursor:pg.nextCursor})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "7bed14a2-e7f1-4e21-b5eb-f461c5f263e7",
+      "name": "Final · memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 912]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.q ? 'https://api.dropboxapi.com/2/files/search_v2' : 'https://api.dropboxapi.com/2/files/list_folder' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "dropboxOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.q ? { query: $json.q, options: { max_results: 100, file_status: 'active', path: $json.root || undefined } } : { path: $json.root || '', recursive: true, limit: 2000 }) }}",
+        "options": {}
+      },
+      "id": "a9d5706f-be94-4b94-9b3e-8b6efb9c0990",
+      "name": "Dropbox Files",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2016, 1104],
+      "onError": "continueRegularOutput",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\ntry {\nconst p=$('Prep · brain').first().json; const j=$input.first().json||{};\nif(j.error) return [{json:{failed:true,errMsg:errMsg(j),batch:[]}}];\nif(!Array.isArray(j.entries)&&!Array.isArray(j.matches)) return [{json:{failed:true,errMsg:'Dropbox is not connected',batch:[]}}];\nlet ents=p.q?(j.matches||[]).map(m=>m&&m.metadata&&(m.metadata.metadata||m.metadata)).filter(Boolean):(j.entries||[]);\nlet files=ents.filter(e=>e['.tag']==='file');\nif(!p.q){ const cut=DateTime.now().minus({days:p.keepDays}); files=files.filter(f=>f.server_modified&&DateTime.fromISO(f.server_modified)>=cut); }\nfiles.sort((a,b)=>(String(a.server_modified)<String(b.server_modified)?1:-1));\nconst MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',mp4:'video/mp4',mp3:'audio/mpeg',zip:'application/zip'};\nconst batch=files.slice(0,500).map(f=>{const ext=String(f.name||'').split('.').pop().toLowerCase(); const parts=String(f.path_display||'').split('/').filter(Boolean); return {source:'dropbox',attrs:{list_id:parts.length>1?parts[0]:''},file:{id:f.id,name:f.name,path:f.path_display,mime:MIME[ext]||'application/octet-stream',size:f.size||null,modifiedAt:f.server_modified?DateTime.fromISO(f.server_modified).setZone(p.tz).toISO({suppressMilliseconds:true}):null,url:'https://www.dropbox.com/preview'+encodeURI(f.path_display||'')}};});\nreturn [{json:{failed:false,batch}}];\n} catch (e) { return [{ json: { failed: true, errMsg: String((e && e.message) || e), batch: [] } }]; }"
+      },
+      "id": "0d698aaf-ddf4-4690-9586-ea82549317a8",
+      "name": "Map Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2240, 1104]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dtbdTBPPymiLdJ7Y"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "8b90790d-1969-48ad-bcc3-5a6bb7c90d99",
+      "name": "Resolve Focus · files",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [2464, 1104],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst p=$('Prep · brain').first().json; const b=$('Map Files').first().json;\nif(b.failed) return stop(connErr(b.errMsg,'Dropbox','dropbox'));\nconst o=$input.first().json||{}; const src=Array.isArray(o.batch)?o.batch:b.batch;\nconst items=src.map(x=>Object.assign({},x.file,{focus:x.focus||null})).filter(f=>keepFocus(f.focus,p.focus));\nconst pg=page(items,p.limit,p.cursor);\nreturn [{json:ok({count:items.length,items:pg.items},p.tz,'dropbox',{nextCursor:pg.nextCursor})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "344894b2-e43a-4648-9aaa-d07291d0bbaa",
+      "name": "Final · files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 1104]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$('Prep · brain').first().json; const ext=(String(p.mime).split('/')[1]||'webm').split(';')[0]; return [{ json: { ok: true }, binary: { data: { data: p.audioBase64, mimeType: p.mime, fileName: 'dictation.' + ext } } }];"
+      },
+      "id": "857f2ca8-f1c0-4050-8226-d340ff8fa068",
+      "name": "Audio To File",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [896, 1328],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-1"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "3846274d-faf6-4c06-9714-27716fcc0ce2",
+      "name": "Transcribe Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 1328],
+      "onError": "continueRegularOutput",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function fail(code,message,source){const m={BAD_REQUEST:400,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500};return {status:m[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\ntry {\nconst p=$('Prep · brain').first().json; const j=$input.first().json||{};\nif(j.error){ const msg=errMsg(j); return stop(/credential|401|403|unauthor|api key|not connected/i.test(msg)||!msg?fail('NOT_CONNECTED','Voice transcription is not connected','openai'):fail('UPSTREAM_ERROR','Transcription failed: '+msg.slice(0,300),'openai')); }\nif(typeof j.text!=='string') return stop(fail('NOT_CONNECTED','Voice dictation is turned off for now','app'));\nconst text=j.text.trim(); if(!text) return stop(fail('BAD_REQUEST','No speech detected in the audio'));\nreturn [{json:{go:true,text,via:'voice',tz:p.tz}}];\n} catch (e) { return stop(fail('INTERNAL', String((e && e.message) || e))); }"
+      },
+      "id": "ce84ab01-3b30-4118-a112-293d108d7273",
+      "name": "After Transcribe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1344, 1328]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f06817f1-48a8-45ca-bf0c-1f5d56d06fae",
+      "name": "Transcribed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1568, 1328]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Gan2eWBwBua9cTc"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "618ced51-933b-46c9-8ee3-14a183a4b8d0",
+      "name": "Run Capture · voice",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [1792, 1392],
+      "onError": "continueRegularOutput",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "M9sdYcGSuUbRFSik",
+          "cachedResultName": "dash_ea_rules"
+        },
+        "returnAll": true
+      },
+      "id": "a7b61115-4273-4e5d-a4dc-9268acdbd116",
+      "name": "Get EA Rules · dictate",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2016, 1392],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst tx=$('After Transcribe').first().json.text; const cap=(($('Run Capture · voice').first()||{}).json||{}).capture||null;\nconst rules=rows($input.all()).map(r=>'- '+r.text).join('\\n');\nconst sys='You are the owner\\'s executive assistant replying to a voice note. Keep it to one or two short, friendly sentences. Say what you did or will do with the note.'+(rules?'\\nFollow these standing rules:\\n'+rules:'');\nconst user='Voice note: '+tx+(cap?'\\nIt was routed to '+(cap.routedTo||'nothing yet')+' with status '+cap.status+'.':'');\nreturn [{json:{body:{model:'gpt-4o-mini',temperature:0.3,messages:[{role:'system',content:sys},{role:'user',content:user}]}}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "e14eb8e2-9d8a-47b2-a5c8-3d13856cbfb5",
+      "name": "EA Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2240, 1392],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://litellm.{{DOMAIN}}/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $json.body, { model: 'global.anthropic.claude-haiku-5-5', temperature: undefined, max_tokens: 300 })) }}",
+        "options": {
+          "timeout": 30000
+        },
+        "genericAuthType": "httpBearerAuth"
+      },
+      "id": "0987a0b7-1b86-49c6-ae08-9327599ab32f",
+      "name": "EA Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2464, 1392],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "icNYrtiFoe7jhiJl",
+          "name": "Dashboard LiteLLM"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nfunction capItem(r,tz){let tags=[];try{tags=JSON.parse(r.tags_json||'[]');}catch(e){}const c=toDt(r.createdAt);const iso=c&&c.isValid?c.setZone(tz).toISO({suppressMilliseconds:true}):null;return {id:String(r.id),text:r.text||'',routedTo:r.routed_to||null,via:VIA[r.via]||'Typed',when:iso?whenLabel(iso,tz):null,createdAt:iso,tags:tags,status:r.status==='pending'?'unlabelled':(r.status||'unlabelled'),focus:r.focus||null};}\nfunction utilResult(r,tz){if(!r||r.ok===false){const e=(r&&r.error)||{};return fail(e.code||'INTERNAL',e.message||'Capture failed',e.source||'app');}return ok(r.capture,tz,'app',r.warning?{warning:r.warning}:undefined);}\ntry {\n\nconst p=$('Prep · brain').first().json; const tx=$('After Transcribe').first().json.text;\nconst cr=(($('Run Capture · voice').first()||{}).json)||{}; const j=$input.first().json||{};\nlet reply=null; try{ reply=j.choices[0].message.content.trim(); }catch(e){ reply=null; }\nreturn [{json:ok({transcript:tx,reply:reply,capture:cr.capture||null},p.tz,'openai',(cr.ok===false||j.error)?{warning:(cr.error&&cr.error.message)||errMsg(j)}:undefined)}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "78c1ecff-9baf-4227-922e-72bdd43a894e",
+      "name": "Final · dictate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 1392]
+    }
+  ],
+  "connections": {
+    "WH brain/capture": {
+      "main": [
+        [
+          {
+            "node": "Settings · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · brain": {
+      "main": [
+        [
+          {
+            "node": "Prep · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH brain/latest": {
+      "main": [
+        [
+          {
+            "node": "Settings · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH brain/capture/update": {
+      "main": [
+        [
+          {
+            "node": "Settings · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH memory/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH files/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH ea/dictate": {
+      "main": [
+        [
+          {
+            "node": "Settings · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · brain": {
+      "main": [
+        [
+          {
+            "node": "Route · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · brain": {
+      "main": [
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Capture",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Captures",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Capture",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Memory",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dropbox Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audio To File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Capture": {
+      "main": [
+        [
+          {
+            "node": "Final · capture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · capture": {
+      "main": [
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Captures": {
+      "main": [
+        [
+          {
+            "node": "Final · latest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · latest": {
+      "main": [
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Capture": {
+      "main": [
+        [
+          {
+            "node": "Plan Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Update": {
+      "main": [
+        [
+          {
+            "node": "Found? · update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found? · update": {
+      "main": [
+        [
+          {
+            "node": "Update Capture Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Capture Row": {
+      "main": [
+        [
+          {
+            "node": "Plan Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Again": {
+      "main": [
+        [
+          {
+            "node": "Refile?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refile?": {
+      "main": [
+        [
+          {
+            "node": "Run Capture · refile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final · update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Capture · refile": {
+      "main": [
+        [
+          {
+            "node": "Final · update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · update": {
+      "main": [
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Memory": {
+      "main": [
+        [
+          {
+            "node": "Final · memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · memory": {
+      "main": [
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dropbox Files": {
+      "main": [
+        [
+          {
+            "node": "Map Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Files": {
+      "main": [
+        [
+          {
+            "node": "Resolve Focus · files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Focus · files": {
+      "main": [
+        [
+          {
+            "node": "Final · files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · files": {
+      "main": [
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio To File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio": {
+      "main": [
+        [
+          {
+            "node": "After Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "After Transcribe": {
+      "main": [
+        [
+          {
+            "node": "Transcribed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribed?": {
+      "main": [
+        [
+          {
+            "node": "Run Capture · voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Capture · voice": {
+      "main": [
+        [
+          {
+            "node": "Get EA Rules · dictate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get EA Rules · dictate": {
+      "main": [
+        [
+          {
+            "node": "EA Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EA Prompt": {
+      "main": [
+        [
+          {
+            "node": "EA Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EA Reply": {
+      "main": [
+        [
+          {
+            "node": "Final · dictate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · dictate": {
+      "main": [
+        [
+          {
+            "node": "Respond · brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,10 @@
+<!-- @dsCard group="Layout" height=150 -->
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body>
+<div id="root" class="pd-root"></div>
+<script>
+var D = window.Dash, h = React.createElement;
+ReactDOM.createRoot(document.getElementById("root")).render(h(D.BrandProvider, { ownerName: "Alex Morgan" }, h("div",{className:"pd-stack"}, h(D.Card,{padded:true}, "A padded card on panel."), h(D.Card,{list:true}, h("div",{style:{padding:"12px 16px"}},"List row one"), h("div",{style:{padding:"12px 16px"}},"List row two")))));
+</script>
+</body></html>

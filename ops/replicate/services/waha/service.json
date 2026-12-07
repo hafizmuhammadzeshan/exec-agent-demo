@@ -1,0 +1,17 @@
+{
+  "name": "waha",
+  "envNames": [
+    "WAHA_VERSION",
+    "WAHA_ENGINE",
+    "WAHA_BASE_URL",
+    "WAHA_API_KEY",
+    "WAHA_DASHBOARD_PASSWORD"
+  ],
+  "domains": [
+    {
+      "host": "waha.{{DOMAIN}}",
+      "port": 3000,
+      "serviceName": "waha"
+    }
+  ]
+}

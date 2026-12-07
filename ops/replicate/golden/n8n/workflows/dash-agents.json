@@ -1,0 +1,2198 @@
+{
+  "id": "rtKpOGDslen6N90Q",
+  "name": "DASH · Agents",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/agents/runs",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4e1ac88b-5043-419d-9e26-7834106909dd",
+      "name": "WH agents/runs",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 48],
+      "webhookId": "541300cf-c2db-4500-8825-952f2787a2e5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "01c83dd1-8534-4027-a4c6-1fe6e4bcc2bb",
+      "name": "Settings · agents",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 576],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/agents/usage",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "02e55e4b-8be9-4c0c-9267-1fb93f6feca4",
+      "name": "WH agents/usage",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 240],
+      "webhookId": "0c007780-6c4e-441f-a273-f9c56afcccbd",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/agents/issues",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "3c1dbcb6-d67e-4f4d-a47c-deadccab3a11",
+      "name": "WH agents/issues",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 432],
+      "webhookId": "7519ccec-e95b-4899-b257-b3ac598dbaf5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/agents/activity",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "28ef8443-372a-4bdf-854e-c5504a5d3e5a",
+      "name": "WH agents/activity",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 624],
+      "webhookId": "4327857e-47a0-4256-bf3b-9616221f3f96",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/decisions/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c6c3a4ca-6e35-4cce-8353-28a9d5423e8f",
+      "name": "WH decisions/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 816],
+      "webhookId": "519f0874-8dd8-4034-866c-365097664427",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/security/checks",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "43a98da9-c95f-43ca-9d14-8cb6fd475587",
+      "name": "WH security/checks",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1008],
+      "webhookId": "2a86f14e-34d4-49fd-9466-52cc264f4db5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/security/emergency-lock",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "28dcd834-bdbb-401f-916f-732e53dc25fa",
+      "name": "WH security/emergency-lock",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1200],
+      "webhookId": "2c91fa08-9f30-4a68-a8d7-2750a7fc8419",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nconst N8N='https://n8n.{{DOMAIN}}';\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');return null;}\ntry {\n\nconst EPS=[['WH agents/runs','runs'],['WH agents/usage','usage'],['WH agents/issues','issues'],['WH agents/activity','activity'],['WH decisions/list','decisions'],['WH security/checks','checks'],['WH security/emergency-lock','lock']];\nlet ep=null, body={};\nfor(const x of EPS){ if($(x[0]).isExecuted){ ep=x[1]; body=$(x[0]).first().json.body||{}; break; } }\nconst s=readSettings($input.all()); const g=(ep==='lock'&&s&&s.locked)?null:gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone;\nconst c={go:true,ep,tz,limit:body.limit||20,cursor:body.cursor||null};\nconst U=d=>d.toUTC().toFormat('yyyy-LL-dd HH:mm:ss');\nif(ep==='runs'){ const per=body.period||'today'; if(['today','7d','30d'].indexOf(per)===-1) return stop(fail('BAD_REQUEST','period must be today, 7d or 30d')); const now=DateTime.now().setZone(tz); const from=per==='today'?now.startOf('day'):now.minus({days:per==='7d'?7:30}); return [{json:Object.assign(c,{period:per,spendStart:U(from),spendEnd:U(now.plus({minutes:10}))})}]; }\nif(ep==='usage'){ const m=body.month||DateTime.now().setZone(tz).toFormat('yyyy-LL'); if(!/^[0-9]{4}-[0-9]{2}$/.test(m)||!DateTime.fromFormat(m,'yyyy-LL').isValid) return stop(fail('BAD_REQUEST','month must be YYYY-MM')); const ms=DateTime.fromFormat(m,'yyyy-LL',{zone:tz}).startOf('month'); const me=ms.plus({months:1}); return [{json:Object.assign(c,{month:m,spendStart:U(ms),spendEnd:U(me),cacheKey:'agents/usage:v2:'+JSON.stringify({tz,month:m})})}]; }\nif(ep==='issues'){ const st=body.status||'open'; if(['open','all'].indexOf(st)===-1) return stop(fail('BAD_REQUEST','status must be open or all')); const now=DateTime.now().setZone(tz); const from=now.minus({hours:st==='open'?24:168}); return [{json:Object.assign(c,{status:st,spendStart:U(from),spendEnd:U(now.plus({minutes:10}))})}]; }\nif(ep==='activity'){ const h=body.hours===undefined?24:body.hours; if(!(Number.isInteger(h)&&h>=1&&h<=168)) return stop(fail('BAD_REQUEST','hours must be a whole number 1-168')); return [{json:Object.assign(c,{hours:h})}]; }\nif(ep==='decisions'){ if(body.limit!==undefined&&body.limit!==null&&!(Number.isInteger(body.limit)&&body.limit>=1&&body.limit<=100)) return stop(fail('BAD_REQUEST','limit must be a whole number 1-100')); return [{json:Object.assign(c,{q:body.q?String(body.q).toLowerCase():null})}]; }\nif(ep==='checks') return [{json:c}];\nif(ep==='lock'){ if(body.confirm!=='LOCK') return stop(fail('BAD_REQUEST','confirm must be exactly \"LOCK\"')); return [{json:Object.assign(c,{reason:body.reason?String(body.reason).slice(0,300):null,settings:s})}]; }\nreturn stop(fail('BAD_REQUEST','Unknown endpoint'));\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "c19b271e-6c76-4435-8931-d8d67d2ce3e5",
+      "name": "Prep · agents",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 576]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "runs"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "usage"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "issues"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "activity"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "decisions"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "checks"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "lock"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7d8fab40-313d-40b1-93ac-3eb9a7b7e04f",
+      "name": "Route · agents",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [672, 480]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "d8d4dbc4-a850-441b-bd13-fd681cbad4d6",
+      "name": "Respond · agents",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [4032, 480],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\nfunction agentOf(r){ let t=r.request_tags; if(typeof t==='string'){ try{ t=JSON.parse(t); }catch(e){ t=[t]; } } const a=(Array.isArray(t)?t:[]).find(x=>typeof x==='string'&&x.indexOf('agent:')===0); const n=a?a.slice(6).trim():''; return n||'Other'; }\nfunction stOf(r,tz){ const s=r.startTime||r.start_time||r.created_at; if(!s) return null; const d=DateTime.fromISO(String(s),{zone:'utc'}); return d.isValid?d.setZone(tz):null; }\nfunction isFailed(r){ const m=(r.metadata&&typeof r.metadata==='object')?r.metadata:{}; return String(r.status||m.status||'').toLowerCase()==='failure'; }\nfunction llm(items){ let out=[]; let err=null; let lastLen=0; items.forEach(it=>{ const j=it.json||{}; const sc=Number(j.statusCode||0); if(!sc){ err={code:'UPSTREAM_ERROR',message:'LiteLLM is unreachable'}; return; } if(sc===401||sc===403){ err={code:'NOT_CONNECTED',message:'The LiteLLM key can'+String.fromCharCode(39)+'t read spend logs'}; return; } if(sc>=500){ err={code:'UPSTREAM_ERROR',message:'LiteLLM is unreachable'}; return; } if(sc>=400){ err={code:'UPSTREAM_ERROR',message:'LiteLLM answered '+sc}; return; } const b=j.body; const arr=Array.isArray(b)?b:((b&&(b.data||b.logs||b.rows||b.items))||[]); if(Array.isArray(arr)){ out=out.concat(arr); lastLen=arr.length; } }); return {err:err,rows:out,partial:items.length>=20&&lastLen>=1000}; }\ntry {\nconst p=$('Prep · agents').first().json; const now=DateTime.now().setZone(p.tz);\nconst from=p.period==='today'?now.startOf('day'):now.minus({days:p.period==='7d'?7:30}); const to=now.plus({minutes:10});\nconst L=llm($input.all()); if(L.err) return stop(fail(L.err.code,L.err.message,'litellm'));\nconst by={}; const tot={runs:0,failed:0,spend:0};\nL.rows.forEach(r=>{ const d=stOf(r,p.tz); if(!d||d<from||d>to) return; const a=agentOf(r); const b=by[a]||(by[a]={agent:a,runs:0,failed:0,spend:0,last:null}); const c=Number(r.spend)||0; b.runs++; b.spend+=c; tot.runs++; tot.spend+=c; if(isFailed(r)){ b.failed++; tot.failed++; } if(!b.last||d>b.last) b.last=d; });\nconst byAgent=Object.keys(by).map(k=>{ const b=by[k]; return {agent:b.agent,runs:b.runs,failed:b.failed,spendUsd:r2(b.spend),lastRunAt:b.last?b.last.toISO({suppressMilliseconds:true}):null}; }).sort((x,y)=>(y.spendUsd-x.spendUsd)||(y.runs-x.runs));\nconst extra={}; if(L.partial) extra.warning='More than 20,000 model calls in this window, so the totals are partial';\nreturn [{json:ok({totals:{runs:tot.runs,failed:tot.failed,spendUsd:r2(tot.spend)},byAgent:byAgent},p.tz,'litellm',extra)}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "f63947a2-f82c-441b-8a74-db02146e69ff",
+      "name": "Final · runs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3808, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "keyValue": "={{ $json.cacheKey }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "1b43359b-3a8c-4bfa-baa1-e529cb41fcf7",
+      "name": "Get Cache · usage",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2912, 224],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nconst N8N='https://n8n.{{DOMAIN}}';\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');return null;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|unauthor|api key|token|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\ntry {\n\nconst p=$('Prep · agents').first().json; const r=rows($input.all())[0];\nif(r&&r.expires_at){ const ex=toDt(r.expires_at); if(ex&&ex.isValid&&ex>DateTime.now()){ try{ return [{json:{hit:true,status:200,body:JSON.parse(r.value_json)}}]; }catch(e){} } }\nreturn [{json:{hit:false}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "b057b8dd-22c6-41f7-bef1-0785b357c2d3",
+      "name": "Cache Check · usage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3136, 224]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.hit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4f5ceeda-eae3-4712-b5a6-b7ce6311c3dc",
+      "name": "Cache Hit? · usage",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [3360, 224]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\nfunction agentOf(r){ let t=r.request_tags; if(typeof t==='string'){ try{ t=JSON.parse(t); }catch(e){ t=[t]; } } const a=(Array.isArray(t)?t:[]).find(x=>typeof x==='string'&&x.indexOf('agent:')===0); const n=a?a.slice(6).trim():''; return n||'Other'; }\nfunction stOf(r,tz){ const s=r.startTime||r.start_time||r.created_at; if(!s) return null; const d=DateTime.fromISO(String(s),{zone:'utc'}); return d.isValid?d.setZone(tz):null; }\nfunction llm(items){ let out=[]; let err=null; let lastLen=0; items.forEach(it=>{ const j=it.json||{}; const sc=Number(j.statusCode||0); if(!sc){ err={code:'UPSTREAM_ERROR',message:'LiteLLM is unreachable'}; return; } if(sc===401||sc===403){ err={code:'NOT_CONNECTED',message:'The LiteLLM key can'+String.fromCharCode(39)+'t read spend logs'}; return; } if(sc>=500){ err={code:'UPSTREAM_ERROR',message:'LiteLLM is unreachable'}; return; } if(sc>=400){ err={code:'UPSTREAM_ERROR',message:'LiteLLM answered '+sc}; return; } const b=j.body; const arr=Array.isArray(b)?b:((b&&(b.data||b.logs||b.rows||b.items))||[]); if(Array.isArray(arr)){ out=out.concat(arr); lastLen=arr.length; } }); return {err:err,rows:out,partial:items.length>=20&&lastLen>=1000}; }\ntry {\nconst p=$('Prep · agents').first().json;\nconst ms=DateTime.fromFormat(p.month,'yyyy-LL',{zone:p.tz}).startOf('month'); const me=ms.plus({months:1});\nconst L=llm($input.all()); if(L.err) return stop(fail(L.err.code,L.err.message,'litellm'));\nconst g={}; const tot={i:0,o:0,c:0};\nL.rows.forEach(r=>{ const d=stOf(r,p.tz); if(!d||d<ms||d>=me) return; const a=agentOf(r); const m=r.model||r.model_group||null; const k=d.toISODate()+'|'+a+'|'+(m||''); const x=g[k]||(g[k]={date:d.toISODate(),agent:a,model:m,inputTokens:0,outputTokens:0,costUsd:0}); const i=Number(r.prompt_tokens)||0; const o=Number(r.completion_tokens)||0; const c=Number(r.spend)||0; x.inputTokens+=i; x.outputTokens+=o; x.costUsd+=c; tot.i+=i; tot.o+=o; tot.c+=c; });\nconst rowsOut=Object.keys(g).map(k=>Object.assign(g[k],{costUsd:r2(g[k].costUsd)})).sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:(a.agent<b.agent?-1:(a.agent>b.agent?1:0))));\nconst extra={}; if(L.partial) extra.warning='More than 20,000 model calls in this month, so the totals are partial';\nconst res=ok({rows:rowsOut,totals:{inputTokens:tot.i,outputTokens:tot.o,costUsd:r2(tot.c)}},p.tz,'litellm',extra);\nreturn [{json:Object.assign(res,{cacheKey:p.cacheKey,value_json:JSON.stringify(res.body),expires_at:DateTime.now().plus({minutes:10}).toISO()})}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "59b385b3-7faa-471b-b399-45636b4c7443",
+      "name": "Final · usage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3808, 288]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction agentOf(r){ let t=r.request_tags; if(typeof t==='string'){ try{ t=JSON.parse(t); }catch(e){ t=[t]; } } const a=(Array.isArray(t)?t:[]).find(x=>typeof x==='string'&&x.indexOf('agent:')===0); const n=a?a.slice(6).trim():''; return n||'Other'; }\nfunction stOf(r,tz){ const s=r.startTime||r.start_time||r.created_at; if(!s) return null; const d=DateTime.fromISO(String(s),{zone:'utc'}); return d.isValid?d.setZone(tz):null; }\nfunction isFailed(r){ const m=(r.metadata&&typeof r.metadata==='object')?r.metadata:{}; return String(r.status||m.status||'').toLowerCase()==='failure'; }\nfunction llm(items){ let out=[]; let err=null; items.forEach(it=>{ const j=it.json||{}; const sc=Number(j.statusCode||0); if(!sc){ err={code:'UPSTREAM_ERROR'}; return; } if(sc===401||sc===403){ err={code:'NOT_CONNECTED'}; return; } if(sc>=400){ err={code:'UPSTREAM_ERROR'}; return; } const b=j.body; const arr=Array.isArray(b)?b:((b&&(b.data||b.logs||b.rows||b.items))||[]); if(Array.isArray(arr)) out=out.concat(arr); }); return {err:err,rows:out}; }\nfunction hash(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h).toString(36); }\nfunction one(s){ return String(s||'').split(String.fromCharCode(10))[0].trim(); }\ntry {\nconst p=$('Prep · agents').first().json; const tz=p.tz; const items=[]; const src={};\nconst L=llm($('LLM Failures · issues').all());\nif(L.err){ src.llm=L.err.code==='NOT_CONNECTED'?'forbidden':'unreachable'; }\nelse { src.llm='ok'; const g={};\n  L.rows.forEach(r=>{ const m=(r.metadata&&typeof r.metadata==='object')?r.metadata:{}; if((r.status||m.status)&&!isFailed(r)) return; const d=stOf(r,tz); if(!d) return; const ei=(m.error_information&&typeof m.error_information==='object')?m.error_information:{}; const msg=one(ei.error_message||m.error_str||ei.error_class||'The model call failed').slice(0,200); const a=agentOf(r); const k=a+'|'+msg; const x=g[k]||(g[k]={agent:a,msg:msg,n:0,first:d,last:d}); x.n++; if(d<x.first) x.first=d; if(d>x.last) x.last=d; });\n  Object.keys(g).forEach(k=>{ const x=g[k]; items.push({id:'llm-'+hash(k),agent:x.agent,severity:'error',title:x.agent+' had '+x.n+' failed model call'+(x.n===1?'':'s'),detail:x.msg,firstSeen:x.first.toISO({suppressMilliseconds:true}),lastSeen:x.last.toISO({suppressMilliseconds:true}),executionUrl:null}); }); }\nlet eng=null; try{ eng=rows($('Engine State · issues').all()); }catch(e){ eng=null; }\nlet dig=null; try{ dig=rows($('Inbox Digest · issues').all()); }catch(e){ dig=null; }\nsrc.engine=(eng!==null&&dig!==null)?'ok':'unreachable';\n(eng||[]).forEach(r=>{ const e=String(r.last_error||'').trim(); if(!e) return; const t=iso(r.last_run_at,tz)||nowIso(tz); items.push({id:'engine-'+hash(e),agent:'Routing engine',severity:'error',title:one(e).slice(0,120),detail:'Latest engine run: '+e.slice(0,300),firstSeen:t,lastSeen:t,executionUrl:null}); });\nconst seenInbox={}; (dig||[]).forEach(r=>{ const e=String(r.last_error||'').trim(); if(!e||seenInbox[e]) return; seenInbox[e]=1; const t=iso(r.scanned_at,tz)||nowIso(tz); items.push({id:'inbox-'+hash(e),agent:'Inbox triage',severity:'error',title:one(e).slice(0,120),detail:'Latest inbox scan: '+e.slice(0,300),firstSeen:t,lastSeen:t,executionUrl:null}); });\nconst ij=$input.first().json||{}; const ib=ij.body||{};\nif(Number(ij.statusCode)===200&&ib.ok===true&&ib.data&&Array.isArray(ib.data.items)){ src.integrations='ok'; const now=DateTime.now().setZone(tz);\n  ib.data.items.forEach(s=>{ const nm=s.name||s.key; if(s.connected===false){ items.push({id:'src-'+s.key,agent:nm,severity:'warning',title:nm+' is not connected',detail:'Connect '+nm+' again so the dashboard can use it.',firstSeen:nowIso(tz),lastSeen:nowIso(tz),executionUrl:null}); } else { const ex=s.expiresAt?toDt(s.expiresAt):null; if(ex&&ex.isValid&&ex<now.plus({days:7})){ items.push({id:'exp-'+s.key,agent:nm,severity:'warning',title:nm+' login '+(ex<now?'has expired':'expires within 7 days'),detail:'Reconnect '+nm+' before '+ex.setZone(tz).toFormat('d LLL')+'.',firstSeen:nowIso(tz),lastSeen:nowIso(tz),executionUrl:null}); } } }); }\nelse src.integrations='unreachable';\nsrc.executions='skipped (no n8n API credential)';\nconst readable=(src.llm==='ok'?1:0)+(src.engine==='ok'?1:0)+(src.integrations==='ok'?1:0);\nif(!readable) return stop(fail('NOT_CONNECTED','None of the issue sources can be read right now','n8n'));\nitems.sort((a,b)=>toDt(b.lastSeen).toMillis()-toDt(a.lastSeen).toMillis());\nreturn [{json:ok({count:items.length,items:items},tz,'app',{sources:src})}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "f8e30963-93ee-4eec-a605-770a2f91fcc0",
+      "name": "Final · issues",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3808, 480]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OI3K03K7VjGIrySa",
+          "cachedResultName": "dash_agent_runs"
+        },
+        "returnAll": true
+      },
+      "id": "ea62f53f-aeba-4ac4-9d82-ceea667ea3c8",
+      "name": "Get Runs · activity",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3584, 672],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nconst N8N='https://n8n.{{DOMAIN}}';\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');return null;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|unauthor|api key|token|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\ntry {\n\nconst p=$('Prep · agents').first().json; const cut=DateTime.now().minus({hours:p.hours});\nconst items=rows($input.all()).filter(r=>{const d=toDt(r.started_at||r.createdAt);return d&&d.isValid&&d>=cut;}).map(r=>({id:String(r.id),at:iso(r.started_at||r.createdAt,p.tz),agent:r.agent||'Unknown',action:r.action||'run',summary:r.summary||null,status:r.status||null})).sort((a,b)=>a.at<b.at?1:-1);\nreturn [{json:ok({items},p.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "fd583386-c77b-4d50-aa41-5ac128820604",
+      "name": "Final · activity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3808, 672]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "oEIK1FHtPvF8DW9L",
+          "cachedResultName": "dash_decisions"
+        },
+        "returnAll": true
+      },
+      "id": "2cf40774-029b-4570-bc6b-8f40168b4c02",
+      "name": "Get Decisions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3584, 864],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nconst N8N='https://n8n.{{DOMAIN}}';\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');return null;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|unauthor|api key|token|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\ntry {\n\nconst p=$('Prep · agents').first().json;\nlet items=rows($input.all()).map(r=>({id:String(r.id),title:r.title||'',decision:r.decision,via:r.via||'app',decidedAt:iso(r.decided_at||r.createdAt,p.tz)}));\nif(p.q) items=items.filter(x=>x.title.toLowerCase().indexOf(p.q)!==-1);\nitems.sort((a,b)=>(a.decidedAt||'')<(b.decidedAt||'')?1:-1);\nconst pg=page(items,p.limit,p.cursor);\nreturn [{json:ok({items:pg.items},p.tz,'app',{nextCursor:pg.nextCursor})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "71455207-796a-409f-adc9-edbc358887e9",
+      "name": "Final · decisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3808, 864]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "34u9myPJeSkqHUDX",
+          "cachedResultName": "dash_sessions"
+        },
+        "returnAll": true
+      },
+      "id": "0d254598-7c2d-45d3-96b5-a01918ad0e9e",
+      "name": "Get Sessions · checks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3360, 1056],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://n8n.{{DOMAIN}}/api/v1/executions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "error"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "includeData",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "d933ec2f-881e-4c8a-b770-37a58228d74f",
+      "name": "Recent Failures · checks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3584, 1056],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nconst N8N='https://n8n.{{DOMAIN}}';\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');return null;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|unauthor|api key|token|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\ntry {\n\nconst p=$('Prep · agents').first().json; const now=nowIso(p.tz);\nconst sess=rows($('Get Sessions · checks').all()).filter(s=>!s.revoked);\nconst ex=$input.first().json||{}; const items=[];\nif(ex.error){ items.push({key:'oauth',label:'Connected accounts',status:'warn',detail:'Add the \"Dashboard n8n API\" credential so expired logins can be detected',checkedAt:now}); }\nelse { const cut=DateTime.now().minus({hours:24}); const bad=(ex.data||[]).filter(e=>toDt(e.stoppedAt||e.startedAt)>=cut).filter(e=>/invalid_grant|token has been expired|401|unauthor|credentials/i.test(String((((e.data||{}).resultData||{}).error||{}).message||''))); items.push({key:'oauth',label:'Connected accounts',status:bad.length?'fail':'ok',detail:bad.length?bad.length+' run(s) failed on an expired or invalid login in the last 24h':'No login errors in the last 24h',checkedAt:now}); }\nitems.push({key:'sessions',label:'Active sessions',status:'ok',detail:sess.length+' active session'+(sess.length===1?'':'s'),checkedAt:now});\nitems.push({key:'failed_auth',label:'Failed sign-ins (24h)',status:'warn',detail:'n8n does not record rejected webhook calls, so this cannot be counted yet',checkedAt:now});\nitems.push({key:'backup',label:'Last backup',status:'warn',detail:'No backup job is reporting to the dashboard yet',checkedAt:now});\nreturn [{json:ok({items},p.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "c320b7d8-92d5-4b0b-9454-0a3befcd11ae",
+      "name": "Final · checks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3808, 1056]
+    },
+    {
+      "parameters": {
+        "jsCode": "const g=$('Plan Lock Gate').first().json; const l=g.items||[]; return l.length?l.map(function(w){return {json:{skip:false,id:w.id,name:w.name}};}):[{json:{skip:true}}];"
+      },
+      "id": "0b087597-17f9-47e0-be42-aa2b0d312778",
+      "name": "Plan Pause",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 1328]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6a605cb5-70ee-4bd0-b24b-9b5919d883d6",
+      "name": "Any Agents?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2240, 1328]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nconst N8N='https://n8n.{{DOMAIN}}';\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');return null;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|unauthor|api key|token|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\ntry {\n\nconst p=$('Prep · agents').first().json; const s=Object.assign({},p.settings,{locked:true});\nconst at=nowIso(p.tz);\nlet revoked=0; try{ if($('Revoke Session').isExecuted) revoked=$('Revoke Session').all().filter(i=>i.json&&!i.json.error).length; }catch(e){}\nlet paused=[], pauseFailed=[], apiError=null;\ntry{ const pp=$('Plan Pause').all().map(i=>i.json); apiError=(pp[0]&&pp[0].apiError)||null; if($('Pause Agent Workflow').isExecuted){ const res=$('Pause Agent Workflow').all(); pp.forEach((w,i)=>{ if(w.skip) return; const r=(res[i]||{}).json||{}; if(r.error) pauseFailed.push(w.name); else paused.push(w.name); }); } }catch(e){}\nconst to=(s.integrations||{}).notifyEmail||null;\nlet raw=null;\nif(to){ try{ const msg='To: '+to+'\\r\\nSubject: Dashboard emergency lock activated\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\n\\r\\nThe dashboard was locked at '+at+'.\\nReason: '+(p.reason||'not given')+'\\nSessions revoked: '+revoked+'\\nAgent workflows paused: '+(paused.join(', ')||'none')+'\\n\\nTo unlock, set \"locked\": false in the dash_settings row inside n8n.'; raw=Buffer.from(msg,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }catch(e){ raw=null; } }\nreturn [{json:{value_json:JSON.stringify(s),at,revoked,paused,pauseFailed,apiError,raw}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "b728318c-e67b-4096-a9cb-bd3349a49312",
+      "name": "Plan Lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 1328],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "key",
+              "keyValue": "={{ $('Lock Config').first().json.flagRowKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $('Lock Config').first().json.flagRowKey }}",
+            "value_json": "={{ $json.value_json }}"
+          },
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "key",
+              "id": "key",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "value_json",
+              "id": "value_json",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4b3d27fd-707e-4350-97b9-df797ead6e8a",
+      "name": "Save Locked Setting",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2912, 1328],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: Object.assign({}, $('Plan Lock').first().json, { saveError: $input.first().json && $input.first().json.error ? String($input.first().json.error.message || $input.first().json.error) : null }) }];"
+      },
+      "id": "07f1ab35-8ae6-42aa-a91e-6d8095f28ad5",
+      "name": "Lock Saved",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3136, 1328]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$json.raw }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d3827f98-7a3b-4164-834e-b45e037e87aa",
+      "name": "Email Set?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [3360, 1328]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ raw: $json.raw }) }}",
+        "options": {}
+      },
+      "id": "e47fa07b-485d-4808-b130-3e10252139d4",
+      "name": "Email Owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3584, 1248],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nconst N8N='https://n8n.{{DOMAIN}}';\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');return null;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){return (/credential|401|403|unauthor|api key|token|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction page(arr,limit,cursor){const lim=Math.min(Math.max(parseInt(limit||20,10)||20,1),100);const off=Math.max(parseInt(cursor||'0',10)||0,0);return {items:arr.slice(off,off+lim),nextCursor:off+lim<arr.length?String(off+lim):null};}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction r2(n){return Math.round((Number(n)||0)*10000)/10000;}\ntry {\n\nconst p=$('Prep · agents').first().json; const l=$('Lock Saved').first().json;\nif(l.saveError) return stop(fail('INTERNAL','Could not save the lock: '+l.saveError));\nconst notified=[]; let mailErr=null;\nif($('Email Owner').isExecuted){ const m=$('Email Owner').first().json||{}; if(m.error) mailErr=errMsg(m); else notified.push('email'); }\nconst warnings=[]; if(l.apiError) warnings.push('Could not reach the n8n API to pause agent workflows: '+l.apiError); if(l.pauseFailed.length) warnings.push('Failed to pause: '+l.pauseFailed.join(', ')); if(mailErr) warnings.push('Email notification failed: '+mailErr); if(!notified.length&&!mailErr) warnings.push('No notification sent (set integrations.notifyEmail; Telegram is not connected yet)');\nreturn [{json:ok({locked:true,at:l.at,revokedSessions:l.revoked,pausedWorkflows:l.paused,notified},p.tz,'app',warnings.length?{warnings}:undefined)}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "f797da5d-0183-4307-8a9b-d708ebc081fc",
+      "name": "Final · lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3808, 1328]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$json.cacheKey }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c6d2913-8cbc-40e4-b855-acaabc5f2c7a",
+      "name": "Cache It? · agents",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [4256, 480]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "keyValue": "={{ $json.cacheKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cache_key": "={{ $json.cacheKey }}",
+            "value_json": "={{ $json.value_json }}",
+            "expires_at": "={{ $json.expires_at }}"
+          },
+          "schema": [
+            {
+              "id": "cache_key",
+              "displayName": "cache_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8bf179a7-8d34-428d-894f-c59444481cc5",
+      "name": "Save Cache · usage",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4480, 480],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://litellm.{{DOMAIN}}/spend/logs/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start_date",
+              "value": "={{ $('Prep · agents').first().json.spendStart }}"
+            },
+            {
+              "name": "end_date",
+              "value": "={{ $('Prep · agents').first().json.spendEnd }}"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "page_size",
+              "value": "1000"
+            },
+            {
+              "name": "exclude_internal_health_checks",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.statusCode !== 200 || !$response.body || !Array.isArray($response.body.data) || $response.body.data.length < 1000 }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          },
+          "timeout": 45000
+        }
+      },
+      "id": "3da45f38-c225-4234-be16-13ecaf13b0be",
+      "name": "Spend Logs · runs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3584, 0],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "Tdp0cWLywSDmEUrt",
+          "name": "Dashboard LiteLLM spend (read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://litellm.{{DOMAIN}}/spend/logs/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start_date",
+              "value": "={{ $('Prep · agents').first().json.spendStart }}"
+            },
+            {
+              "name": "end_date",
+              "value": "={{ $('Prep · agents').first().json.spendEnd }}"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "page_size",
+              "value": "1000"
+            },
+            {
+              "name": "exclude_internal_health_checks",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.statusCode !== 200 || !$response.body || !Array.isArray($response.body.data) || $response.body.data.length < 1000 }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          },
+          "timeout": 45000
+        }
+      },
+      "id": "59424af3-cd83-4a0f-9d97-6edd747561c5",
+      "name": "Spend Logs · usage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3584, 288],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "Tdp0cWLywSDmEUrt",
+          "name": "Dashboard LiteLLM spend (read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://litellm.{{DOMAIN}}/spend/logs/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start_date",
+              "value": "={{ $('Prep · agents').first().json.spendStart }}"
+            },
+            {
+              "name": "end_date",
+              "value": "={{ $('Prep · agents').first().json.spendEnd }}"
+            },
+            {
+              "name": "status_filter",
+              "value": "failure"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "page_size",
+              "value": "200"
+            },
+            {
+              "name": "exclude_internal_health_checks",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "13621755-b4d7-4aa1-867e-d10940a67432",
+      "name": "LLM Failures · issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3360, 480],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "Tdp0cWLywSDmEUrt",
+          "name": "Dashboard LiteLLM spend (read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_engine_state",
+          "mode": "id",
+          "value": "x319CQeT93YRirqA"
+        },
+        "returnAll": true
+      },
+      "id": "d2df552f-b08c-462f-9835-46503c1bafc7",
+      "name": "Engine State · issues",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3584, 480]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_digest",
+          "mode": "id",
+          "value": "zB09mmofWiEV497S"
+        },
+        "returnAll": true
+      },
+      "id": "38b86331-bb7d-4550-96a6-20cef4e62f90",
+      "name": "Inbox Digest · issues",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3808, 480]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n.{{DOMAIN}}/webhook/dash/integrations/status",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tz: $('Prep · agents').first().json.tz, focus: 'everything' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "08ed0279-f18f-4118-8b41-35bd13732ac2",
+      "name": "Integrations · issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [4032, 480],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "657c7916-d417-44cd-ab9c-9d86f5e436e9",
+      "name": "Lock Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [896, 1328],
+      "parameters": {
+        "jsCode": "// CONSTANTS. Change only for tests: the flag the dashboard reads, the row holding the paused list, and the target list.\nconst FLAG={tableId:'qSG9X0Lanz9AlgWr',rowKey:'main'};\nconst STATE_KEY='current';\nconst UNLOCK_WORKFLOW_ID='nnstYhSAaibuxRv7';\nconst KEEP=['rtKpOGDslen6N90Q','I3EToG6caVYE7qf6','nnstYhSAaibuxRv7'];\nconst TARGETS=null; // null = every published workflow except KEEP. An array of ids restricts the lock to those (tests only).\nreturn [{json:{flagTableId:FLAG.tableId,flagRowKey:FLAG.rowKey,stateKey:STATE_KEY,unlockId:UNLOCK_WORKFLOW_ID,keep:KEEP,targets:TARGETS}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "629392ac-6484-42bc-9915-ae6a5f67d6a4",
+      "name": "Flag · read",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1120, 1328],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Lock Config').first().json.flagTableId }}"
+        },
+        "operation": "get",
+        "returnAll": true,
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "1078994b-46a1-4fbb-a826-fb170965e5b6",
+      "name": "Lock State · read",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1344, 1328],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_lock_state",
+          "mode": "id",
+          "value": "UoHBPWbcFVBvjczQ"
+        },
+        "operation": "get",
+        "returnAll": true,
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "369f225d-c922-4ae4-a718-4274d397c4d5",
+      "name": "Check Unlock WF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 1328],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        },
+        "url": "=https://n8n.{{DOMAIN}}/api/v1/workflows/{{ $('Lock Config').first().json.unlockId }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "9017ce48-b28e-4e4f-b5f4-f0ce20ac7e11",
+      "name": "List Published",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1792, 1328],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        },
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "active",
+              "value": "true"
+            },
+            {
+              "name": "limit",
+              "value": "250"
+            },
+            {
+              "name": "excludePinnedData",
+              "value": "true"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "url": "https://n8n.{{DOMAIN}}/api/v1/workflows"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "1f156407-24b2-43ca-bb46-f5611020b4ef",
+      "name": "Plan Lock Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 1328],
+      "parameters": {
+        "jsCode": "const Q=String.fromCharCode(39);\nfunction nowIso(){ return DateTime.now().toUTC().toISO({suppressMilliseconds:true}); }\nfunction fail(status,code,message){ return {status:status,body:{ok:false,error:{code:code,message:message,source:'app'}}}; }\nconst cfg=$('Lock Config').first().json; const p=$('Prep · agents').first().json;\n// 1. Safety check first: the unlock workflow must be published, or there is no way back.\nconst chk=$('Check Unlock WF').first().json||{};\nif(Number(chk.statusCode)!==200||!chk.body||chk.body.active!==true) return [{json:{mode:'early',early:fail(502,'UPSTREAM_ERROR','Can'+Q+'t lock: the unlock workflow isn'+Q+'t running, so there would be no way back')}}];\nconst flagRow=$('Flag · read').all().map(function(i){return i.json;}).find(function(j){return j&&j.key===cfg.flagRowKey;});\nlet st={}; try{ st=flagRow?JSON.parse(flagRow.value_json):{}; }catch(e){ st={}; }\nconst locked=!!st.locked;\nconst stateRow=$('Lock State · read').all().map(function(i){return i.json;}).find(function(j){return j&&j.key===cfg.stateKey;})||null;\nlet prev=[]; try{ prev=stateRow&&stateRow.workflows?JSON.parse(stateRow.workflows):[]; }catch(e){ prev=[]; }\nif(!Array.isArray(prev)) prev=[];\n// 2. Already locked: same answer from the stored state, change nothing.\nif(locked){ const at=stateRow&&stateRow.locked_at?stateRow.locked_at:nowIso(); return [{json:{mode:'early',early:{status:200,body:{ok:true,data:{locked:true,at:at,revokedSessions:0,pausedWorkflows:prev.map(function(w){return w.name;}),notified:[]},meta:{fetchedAt:nowIso(),source:'app',nextCursor:null,warnings:['Already locked. Nothing was changed.']}}}}}]; }\nconst lp=$('List Published').first().json||{};\nconst published=(Number(lp.statusCode)===200&&lp.body&&Array.isArray(lp.body.data))?lp.body.data:null;\nif(!published) return [{json:{mode:'early',early:fail(502,'UPSTREAM_ERROR','Can'+Q+'t lock: could not read the list of workflows from n8n')}}];\nlet items=published.filter(function(w){ return w&&w.id&&cfg.keep.indexOf(w.id)===-1; }).map(function(w){ return {id:w.id,name:w.name}; });\nif(Array.isArray(cfg.targets)) items=items.filter(function(w){ return cfg.targets.indexOf(w.id)!==-1; });\nconst have={}; prev.forEach(function(w){ have[w.id]=1; });\nconst merged=prev.concat(items.filter(function(w){ return !have[w.id]; }));\nconst at=nowIso(); const reason=p.reason||'Manual lock';\nreturn [{json:{mode:'go',at:at,reason:reason,items:items,merged:merged,flagJson:JSON.stringify(Object.assign({},(flagRow?st:p.settings),{locked:true})),mergedJson:JSON.stringify(merged),detail:'Locked. Pausing '+items.length+' workflows: '+items.map(function(w){return w.name;}).join(', ')}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "95aaec0a-8400-4614-a0f5-fa331c2c6744",
+      "name": "Lock Early?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2240, 1328],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.mode === 'early' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "606f825b-946d-4569-b52d-03dde07f2263",
+      "name": "Lock Early Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2464, 1200],
+      "parameters": {
+        "jsCode": "const g=$('Plan Lock Gate').first().json; return [{json:{status:g.early.status,body:g.early.body}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "b5f74de0-8d2c-45d1-87b9-24aa89e81a82",
+      "name": "Save Snapshot",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 1440],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "key",
+              "id": "key",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "agents_paused",
+              "id": "agents_paused",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "locked_at",
+              "id": "locked_at",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "reason",
+              "id": "reason",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "workflows",
+              "id": "workflows",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "unlocked_at",
+              "id": "unlocked_at",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "agents_paused": true,
+            "key": "={{ $('Lock Config').first().json.stateKey }}",
+            "locked_at": "={{ $('Plan Lock Gate').first().json.at }}",
+            "reason": "={{ $('Plan Lock Gate').first().json.reason }}",
+            "unlocked_at": "",
+            "workflows": "={{ $('Plan Lock Gate').first().json.mergedJson }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_lock_state",
+          "mode": "id",
+          "value": "UoHBPWbcFVBvjczQ"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "key",
+              "keyValue": "={{ $('Lock Config').first().json.stateKey }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "upsert"
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "4305370c-8b48-4344-bb04-41fcb2a8fac5",
+      "name": "Set Locked Flag",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2688, 1440],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "value_json",
+              "id": "value_json",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "value_json": "={{ $('Plan Lock Gate').first().json.flagJson }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Lock Config').first().json.flagTableId }}"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "key",
+              "keyValue": "={{ $('Lock Config').first().json.flagRowKey }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "update"
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "ef63310b-77cc-474c-adfb-1d044544f489",
+      "name": "Log · lock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2912, 1440],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "at",
+              "id": "at",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "event",
+              "id": "event",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "detail",
+              "id": "detail",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "at": "={{ $('Plan Lock Gate').first().json.at }}",
+            "detail": "={{ $('Plan Lock Gate').first().json.detail }}",
+            "event": "lock"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_lock_log",
+          "mode": "id",
+          "value": "t57LLpA2FRShCWTE"
+        },
+        "operation": "insert"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "c3fb9c98-cdae-412d-a012-01a5796837e9",
+      "name": "Pause Agent Workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3360, 1440],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "options": {
+          "timeout": 15000
+        },
+        "url": "=https://n8n.{{DOMAIN}}/api/v1/workflows/{{ $json.id }}/deactivate"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "WH agents/runs": {
+      "main": [
+        [
+          {
+            "node": "Settings · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · agents": {
+      "main": [
+        [
+          {
+            "node": "Prep · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH agents/usage": {
+      "main": [
+        [
+          {
+            "node": "Settings · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH agents/issues": {
+      "main": [
+        [
+          {
+            "node": "Settings · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH agents/activity": {
+      "main": [
+        [
+          {
+            "node": "Settings · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH decisions/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH security/checks": {
+      "main": [
+        [
+          {
+            "node": "Settings · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH security/emergency-lock": {
+      "main": [
+        [
+          {
+            "node": "Settings · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · agents": {
+      "main": [
+        [
+          {
+            "node": "Route · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · agents": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Spend Logs · runs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Cache · usage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LLM Failures · issues",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Runs · activity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Sessions · checks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lock Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond · agents": {
+      "main": [
+        [
+          {
+            "node": "Cache It? · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · runs": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Cache · usage": {
+      "main": [
+        [
+          {
+            "node": "Cache Check · usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Check · usage": {
+      "main": [
+        [
+          {
+            "node": "Cache Hit? · usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Hit? · usage": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Spend Logs · usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · usage": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · issues": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Runs · activity": {
+      "main": [
+        [
+          {
+            "node": "Final · activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · activity": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Decisions": {
+      "main": [
+        [
+          {
+            "node": "Final · decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · decisions": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Sessions · checks": {
+      "main": [
+        [
+          {
+            "node": "Recent Failures · checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recent Failures · checks": {
+      "main": [
+        [
+          {
+            "node": "Final · checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · checks": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Pause": {
+      "main": [
+        [
+          {
+            "node": "Any Agents?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Agents?": {
+      "main": [
+        [
+          {
+            "node": "Pause Agent Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Plan Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Lock": {
+      "main": [
+        [
+          {
+            "node": "Save Locked Setting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Locked Setting": {
+      "main": [
+        [
+          {
+            "node": "Lock Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock Saved": {
+      "main": [
+        [
+          {
+            "node": "Email Set?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Set?": {
+      "main": [
+        [
+          {
+            "node": "Email Owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final · lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Owner": {
+      "main": [
+        [
+          {
+            "node": "Final · lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · lock": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache It? · agents": {
+      "main": [
+        [
+          {
+            "node": "Save Cache · usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spend Logs · runs": {
+      "main": [
+        [
+          {
+            "node": "Final · runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spend Logs · usage": {
+      "main": [
+        [
+          {
+            "node": "Final · usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Failures · issues": {
+      "main": [
+        [
+          {
+            "node": "Engine State · issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Engine State · issues": {
+      "main": [
+        [
+          {
+            "node": "Inbox Digest · issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbox Digest · issues": {
+      "main": [
+        [
+          {
+            "node": "Integrations · issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Integrations · issues": {
+      "main": [
+        [
+          {
+            "node": "Final · issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock Config": {
+      "main": [
+        [
+          {
+            "node": "Flag · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag · read": {
+      "main": [
+        [
+          {
+            "node": "Lock State · read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock State · read": {
+      "main": [
+        [
+          {
+            "node": "Check Unlock WF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Unlock WF": {
+      "main": [
+        [
+          {
+            "node": "List Published",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Published": {
+      "main": [
+        [
+          {
+            "node": "Plan Lock Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Lock Gate": {
+      "main": [
+        [
+          {
+            "node": "Lock Early?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock Early?": {
+      "main": [
+        [
+          {
+            "node": "Lock Early Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock Early Reply": {
+      "main": [
+        [
+          {
+            "node": "Respond · agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Set Locked Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Locked Flag": {
+      "main": [
+        [
+          {
+            "node": "Log · lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log · lock": {
+      "main": [
+        [
+          {
+            "node": "Plan Pause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause Agent Workflow": {
+      "main": [
+        [
+          {
+            "node": "Plan Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

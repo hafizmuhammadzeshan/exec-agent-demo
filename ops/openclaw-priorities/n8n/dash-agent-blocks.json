@@ -1,0 +1,477 @@
+{
+  "name": "DASH · Agent blocks",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/blocks/sync",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7677c623-f7a1-4077-a050-22d468bca0e6",
+      "name": "WH blocks/sync",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3STrUUs1EwM4v6sR",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "603afe62-50cb-4fb1-bc7f-af5656fa080b"
+    },
+    {
+      "id": "8801bcba-b4bc-479f-b190-9faaf1f0f2a1",
+      "name": "Prep · blocks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction ok(data){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:new Date().toISOString(),source:'agent',nextCursor:null}}};}\nfunction fail(code,message){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:'agent'}}};}\n\ntry {\nconst b=($('WH blocks/sync').first().json||{}).body||{};\nconst stop=r=>[{json:Object.assign(r,{go:false})}];\nconst tz=typeof b.tz==='string'&&DateTime.now().setZone(b.tz).isValid?b.tz:'Australia/Brisbane';\nconst day=DateTime.fromISO(String(b.date||''),{zone:tz});\nif(!day.isValid) return stop(fail('BAD_REQUEST','date is required (YYYY-MM-DD)'));\nconst today=DateTime.now().setZone(tz).startOf('day');\nif(day<today||day>today.plus({days:7})) return stop(fail('BAD_REQUEST','date must be today or within the next 7 days'));\nconst listOnly=b.list===true;\nconst blocks=Array.isArray(b.blocks)?b.blocks:[];\nif(!listOnly&&blocks.length>8) return stop(fail('BAD_REQUEST','at most 8 blocks a day'));\nconst ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst clean=[];\nfor(const x of blocks){\n  const s=DateTime.fromISO(String(x.start||'')).setZone(tz), e=DateTime.fromISO(String(x.end||'')).setZone(tz);\n  if(!x||!ID.test(String(x.taskId||''))) return stop(fail('BAD_REQUEST','every block needs a taskId'));\n  if(!s.isValid||!e.isValid||e<=s) return stop(fail('BAD_REQUEST','bad start/end for '+x.taskId));\n  const mins=e.diff(s,'minutes').minutes;\n  if(mins<15||mins>180) return stop(fail('BAD_REQUEST','a block is 15 to 180 minutes'));\n  if(s.toISODate()!==day.toISODate()||s.hour<7||e.hour>21||(e.hour===21&&e.minute>0)) return stop(fail('BAD_REQUEST','blocks stay inside 07:00-21:00 on the given date'));\n  clean.push({taskId:x.taskId,title:String(x.title||'Priority 1 task').slice(0,110),reason:String(x.reason||'').slice(0,300),start:s.toISO(),end:e.toISO()});\n}\nreturn [{json:{go:true,tz:tz,date:day.toISODate(),listOnly:listOnly,blocks:clean,timeMin:day.startOf('day').toUTC().toISO(),timeMax:day.endOf('day').toUTC().toISO()}}];\n} catch(e){ return [{json:Object.assign(fail('INTERNAL',String((e&&e.message)||e)),{go:false})}]; }\n"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9f1e77c8-7047-4a61-a4dd-9655cb4c061b",
+      "name": "Valid? · blocks",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeMin",
+              "value": "={{ $json.timeMin }}"
+            },
+            {
+              "name": "timeMax",
+              "value": "={{ $json.timeMax }}"
+            },
+            {
+              "name": "singleEvents",
+              "value": "true"
+            },
+            {
+              "name": "maxResults",
+              "value": "250"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9c6a6dd8-40cc-4132-ac1a-a1fa87e3bebd",
+      "name": "List day",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, -80],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "tSmEtCgf4qD0QmQ7",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "105d20e2-5904-4ce0-9016-2aedc4815b42",
+      "name": "Plan · blocks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, -80],
+      "parameters": {
+        "jsCode": "\nconst ERR={BAD_REQUEST:400,UPSTREAM_ERROR:502,INTERNAL:500};\nfunction ok(data){return {status:200,body:{ok:true,data:data,meta:{fetchedAt:new Date().toISOString(),source:'agent',nextCursor:null}}};}\nfunction fail(code,message){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:'agent'}}};}\n\ntry {\nconst P=$('Prep · blocks').first().json;\nconst res=$('List day').first().json||{};\nconst ol=$input.first().json||{}; const olOn=ol.connected===true;\nconst olItems=olOn&&Array.isArray(ol.items)?ol.items.filter(e=>e&&e.status!=='cancelled'):[];\n// the blocks live in Google Calendar; an owner with only Outlook gets them in Outlook\nconst useOl=!!res.error&&olOn;\nif(res.error&&!useOl) return [{json:Object.assign(fail('UPSTREAM_ERROR','Google Calendar: '+String(res.error.message||res.error).slice(0,200)),{kind:'summary'})}];\nconst MARK='1';\nconst gAgent=e=>((e.extendedProperties||{}).private||{}).agentBlock===MARK;\nconst oAgent=e=>(e.categories||[]).indexOf('EA:'+MARK)!==-1;\nconst isAgent=e=>useOl?oAgent(e):gAgent(e);\nconst taskOf=e=>useOl?(String((e.categories||[]).find(c=>String(c).indexOf('task:')===0)||'').slice(5)||null):((((e.extendedProperties||{}).private||{}).taskId)||null);\nconst items=useOl?olItems:(res.items||[]).filter(e=>e&&e.status!=='cancelled');\nconst ms=v=>Date.parse(v);\nconst now=Date.now();\nconst timed=e=>e.start&&e.start.dateTime;\nconst agent=items.filter(isAgent).filter(timed);\n// Outlook meetings are busy time too (with Google holding the blocks, Outlook's own blocks are not meetings)\nconst others=items.filter(e=>!isAgent(e)&&timed(e)&&e.transparency!=='transparent')\n  .concat(useOl?[]:olItems.filter(e=>!oAgent(e)&&timed(e)&&e.transparency!=='transparent'));\nconst shown=agent.map(e=>({eventId:e.id,taskId:taskOf(e),title:e.summary,start:e.start.dateTime,end:e.end.dateTime,calendar:useOl?'outlook':'google'}));\nif(P.listOnly) return [{json:Object.assign(ok({date:P.date,blocks:shown}),{kind:'summary'})}];\nconst fixed=agent.filter(e=>ms(e.start.dateTime)<=now); // started or past: never moved\nconst overlaps=(a,b)=>ms(a.start)<ms(b.end)&&ms(b.start)<ms(a.end);\nconst busy=others.map(e=>({start:e.start.dateTime,end:e.end.dateTime,title:e.summary})).concat(fixed.map(e=>({start:e.start.dateTime,end:e.end.dateTime,title:e.summary})));\nconst rejected=[], wanted=[];\nfor(const b of P.blocks){\n  if(ms(b.start)<=now){ rejected.push({taskId:b.taskId,why:'starts in the past'}); continue; }\n  const clash=busy.find(x=>overlaps(b,x)) || wanted.find(x=>overlaps(b,x));\n  if(clash){ rejected.push({taskId:b.taskId,why:'overlaps '+(clash.title||'another block')}); continue; }\n  wanted.push(b);\n}\nconst key=(t,s,e)=>t+'|'+ms(s)+'|'+ms(e);\nconst have=new Map(agent.filter(e=>ms(e.start.dateTime)>now).map(e=>[key(taskOf(e),e.start.dateTime,e.end.dateTime),e]));\nconst want=new Set(wanted.map(b=>key(b.taskId,b.start,b.end)));\nconst deletes=[...have.entries()].filter(([k])=>!want.has(k)).map(([,e])=>e).slice(0,12);\nconst creates=wanted.filter(b=>!have.has(key(b.taskId,b.start,b.end))).slice(0,8);\nconst out=[{json:Object.assign(ok({date:P.date,calendar:useOl?'outlook':'google',kept:have.size-deletes.length+fixed.length,created:creates.length,deleted:deletes.length,rejected:rejected}),{kind:'summary'})}];\nconst utc=v=>DateTime.fromISO(v).toUTC().toISO({suppressMilliseconds:true}).replace('Z','');\ndeletes.forEach(e=>out.push({json:useOl?{kind:'delete',provider:'outlook',req:{op:'deleteEvent',eventId:e.id}}:{kind:'delete',url:'https://www.googleapis.com/calendar/v3/calendars/primary/events/'+encodeURIComponent(e.id)}}));\ncreates.forEach(b=>{ const title='🧭 P1 · '+b.title; const description=(b.reason?b.reason+'\\n\\n':'')+'Placed by Alex\\'s EA (prioritisation agent). It moves only its own blocks and never your meetings.';\n  out.push({json:useOl?{kind:'create',provider:'outlook',req:{op:'createEvent',event:{\n    subject:title,body:{contentType:'Text',content:description},\n    start:{dateTime:utc(b.start),timeZone:'UTC'},end:{dateTime:utc(b.end),timeZone:'UTC'},\n    showAs:'busy',isReminderOn:false,categories:['EA:'+MARK,'task:'+b.taskId]}}}\n  :{kind:'create',url:'https://www.googleapis.com/calendar/v3/calendars/primary/events',payload:{\n    summary:title,description:description,\n    start:{dateTime:b.start,timeZone:P.tz},end:{dateTime:b.end,timeZone:P.tz},\n    colorId:'9',transparency:'opaque',reminders:{useDefault:false,overrides:[]},\n    extendedProperties:{private:{agentBlock:MARK,taskId:b.taskId}}}}}); });\nreturn out;\n} catch(e){ return [{json:Object.assign(fail('INTERNAL',String((e&&e.message)||e)),{kind:'summary'})}]; }\n"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.kind === 'summary' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cf7369a0-f5a7-455d-9eae-ee3cce855a8e",
+      "name": "Summary?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1100, -80]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "c6f8f607-25ac-4bb4-bb50-0a01c5684faf",
+      "name": "Respond · blocks",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1320, 0],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.kind === 'create' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4cb3b1b1-504b-482f-aacb-4a6d398c800b",
+      "name": "Create?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1320, -240]
+    },
+    {
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
+      },
+      "id": "83d5adac-2ba7-4c00-a799-5342e1f1a15f",
+      "name": "Create block",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, -320],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "tSmEtCgf4qD0QmQ7",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "method": "DELETE",
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "f1a0f51c-af15-46ca-840c-e74c5cd19eff",
+      "name": "Delete block",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, -160],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "tSmEtCgf4qD0QmQ7",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const P=$('Prep · blocks').first().json;\nreturn [{json:{op:'events',tz:P.tz,timeMin:P.timeMin,timeMax:P.timeMax}}];"
+      },
+      "id": "ae72f062-0352-4c37-bec7-f7ae80eb2505",
+      "name": "Outlook req · blocks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 120]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "{{UTIL_OUTLOOK_ID}}"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "c9299413-4dc1-4fad-b769-007d9b6a9163",
+      "name": "Outlook · blocks",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [960, 120],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Outlook op?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1100, -40],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.provider }}",
+              "rightValue": "outlook",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "64c41506-2f22-4fa7-bb29-ce5866a6b7e3"
+    },
+    {
+      "name": "Outlook req · op",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 60],
+      "parameters": {
+        "jsCode": "return $input.all().map(i=>({json:i.json.req}));"
+      },
+      "id": "be2fca0b-26d6-4655-9dde-3b11638f23b5"
+    },
+    {
+      "name": "Outlook · op",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1540, 60],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "{{UTIL_OUTLOOK_ID}}"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "mode": "each"
+      },
+      "onError": "continueRegularOutput",
+      "id": "9cb92ff5-3a39-4e64-a63e-3bf244781b1f"
+    }
+  ],
+  "connections": {
+    "WH blocks/sync": {
+      "main": [
+        [
+          {
+            "node": "Prep · blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · blocks": {
+      "main": [
+        [
+          {
+            "node": "Valid? · blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · blocks": {
+      "main": [
+        [
+          {
+            "node": "List day",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List day": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan · blocks": {
+      "main": [
+        [
+          {
+            "node": "Summary?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary?": {
+      "main": [
+        [
+          {
+            "node": "Respond · blocks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Outlook op?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create?": {
+      "main": [
+        [
+          {
+            "node": "Create block",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · blocks": {
+      "main": [
+        [
+          {
+            "node": "Outlook · blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook · blocks": {
+      "main": [
+        [
+          {
+            "node": "Plan · blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook op?": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · op",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · op": {
+      "main": [
+        [
+          {
+            "node": "Outlook · op",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

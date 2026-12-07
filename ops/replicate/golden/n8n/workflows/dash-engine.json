@@ -1,0 +1,911 @@
+{
+  "id": "yPnLezFEc7B4QuAa",
+  "name": "DASH · Engine",
+  "nodes": [
+    {
+      "id": "a052382a-47c3-4955-a6dd-6b4ed55250ad",
+      "name": "WH survey/import",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/survey/import",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "0fe39ca0-9758-47de-8d90-a6088d99693c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "3f489f0b-c478-4c5d-b4da-08682bfd58cf",
+      "name": "Settings · engine",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 240],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "eeb0a790-a7b5-484a-8707-c347073e1c2b",
+      "name": "WH survey/get",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 192],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/survey/get",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "5b1320ba-28e0-4b56-84ad-eb7438904e67",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "9eb5c18d-06bb-41cf-ac85-eea93a6a6c42",
+      "name": "WH team/set",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 384],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/team/set",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "97528c41-3527-40f9-abd4-7689aaba163c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "a312fdc6-8784-4739-8d67-bb54f97a72c7",
+      "name": "WH team/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 576],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/team/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "368aae38-cf12-458e-93ae-eb05ca8aa21c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "92b63ae6-0efc-4315-b22c-471ddb1f80a6",
+      "name": "Prep · engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 240],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst EPS=[['WH survey/import','survey_import'],['WH survey/get','survey_get'],['WH team/set','team_set'],['WH team/list','team_list']];\nlet ep=null, body={};\nfor(const x of EPS){ let ran=false; try{ ran=$(x[0]).isExecuted; }catch(e){ ran=false; } if(ran){ ep=x[1]; body=$(x[0]).first().json.body||{}; break; } }\nconst s=readSettings($input.all()); const g=gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone; const c={go:true,ep:ep,tz:tz};\nconst isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);\nconst isStrArr=v=>Array.isArray(v)&&v.every(x=>typeof x==='string');\nconst HHMM=/^([01][0-9]|2[0-3]):[0-5][0-9]$/;\nif(ep==='survey_import'){\n  const st=body.settings; const errs=[];\n  if(!isObj(st)) return stop(fail('BAD_REQUEST','settings is required and must be an object'));\n  if(!isObj(st.tenant)) errs.push('tenant must be an object');\n  else { if(!validTz(st.tenant.timezone)) errs.push('tenant.timezone must be a valid IANA timezone'); if(st.tenant.profile!==undefined&&!isObj(st.tenant.profile)) errs.push('tenant.profile must be an object'); }\n  if(st.sources!==undefined){ if(!isObj(st.sources)) errs.push('sources must be an object'); else if(st.sources.lookback_days!==undefined&&!(Number.isInteger(st.sources.lookback_days)&&st.sources.lookback_days>=1&&st.sources.lookback_days<=365)) errs.push('sources.lookback_days must be a whole number 1-365'); }\n  const TAGS=['client_relationships','strategic_goals','internal_operations','money_revenue','people_hr','legal_compliance','sales_pipeline','reputation_brand','suppliers_partners','admin'];\n  if(!isObj(st.scoring)) errs.push('scoring must be an object');\n  else {\n    const sc=st.scoring; const ord=isObj(sc.tags)?sc.tags.order:null;\n    if(!Array.isArray(ord)||ord.length!==10||TAGS.some(t=>ord.indexOf(t)===-1)) errs.push('scoring.tags.order must list each of the ten tag ids exactly once ('+TAGS.join(', ')+')');\n    if(isObj(sc.tags)&&sc.tags.custom!==undefined&&!Array.isArray(sc.tags.custom)) errs.push('scoring.tags.custom must be a list');\n    if(sc.goals!==undefined&&!isStrArr(sc.goals)) errs.push('scoring.goals must be a list of text');\n    if(sc.tiers!==undefined){ if(!isObj(sc.tiers)) errs.push('scoring.tiers must be an object'); else Object.keys(sc.tiers).forEach(k=>{ if(['A','B'].indexOf(k)===-1) errs.push('scoring.tiers.'+k+' is not a known tier (A or B)'); else if(!isStrArr(sc.tiers[k])) errs.push('scoring.tiers.'+k+' must be a list of text'); }); }\n    if(sc.vip!==undefined&&!isStrArr(sc.vip)) errs.push('scoring.vip must be a list of text');\n    if(sc.money_threshold!==undefined&&!(typeof sc.money_threshold==='number'&&sc.money_threshold>=0)) errs.push('scoring.money_threshold must be a number of 0 or more');\n    if(sc.profile!==undefined&&sc.profile!==null&&['responsive','strategist'].indexOf(sc.profile)===-1) errs.push('scoring.profile must be responsive or strategist');\n    if(sc.currency!==undefined&&typeof sc.currency!=='string') errs.push('scoring.currency must be text');\n  }\n  if(st.personal!==undefined&&(!isObj(st.personal)||(st.personal.senders!==undefined&&!isStrArr(st.personal.senders)))) errs.push('personal.senders must be a list of text');\n  const SLA=['same_hour','same_day','next_day','this_week'];\n  if(st.urgency!==undefined){ if(!isObj(st.urgency)) errs.push('urgency must be an object'); else { const sl=st.urgency.sender_sla; if(sl!==undefined){ if(!isObj(sl)) errs.push('urgency.sender_sla must be an object'); else Object.keys(sl).forEach(k=>{ if(SLA.indexOf(sl[k])===-1) errs.push('urgency.sender_sla.'+k+' must be one of '+SLA.join(', ')); }); } } }\n  const DS=['always_delegate','prompt_me','always_mine'];\n  if(!isObj(st.departments)) errs.push('departments must be an object');\n  else {\n    const d=st.departments;\n    if(!isObj(d.setting)) errs.push('departments.setting must be an object');\n    else Object.keys(d.setting).forEach(k=>{ if(!/^[a-z0-9_]+$/.test(k)) errs.push('departments.setting.'+k+' must be a lower-case slug'); if(DS.indexOf(d.setting[k])===-1) errs.push('departments.setting.'+k+' must be one of '+DS.join(', ')); });\n    ['delegate','backup'].forEach(x=>{ if(d[x]!==undefined){ if(!isObj(d[x])) errs.push('departments.'+x+' must be an object'); else Object.keys(d[x]).forEach(k=>{ if(typeof d[x][k]!=='string') errs.push('departments.'+x+'.'+k+' must be a name'); }); } });\n    if(d.default!==undefined&&DS.indexOf(d.default)===-1) errs.push('departments.default must be one of '+DS.join(', '));\n  }\n  if(st.delegation!==undefined){ if(!isObj(st.delegation)) errs.push('delegation must be an object'); else ['chase_before_due_hours','chase_after_handoff_hours'].forEach(k=>{ const v=st.delegation[k]; if(v!==undefined&&!(typeof v==='number'&&v>=0)) errs.push('delegation.'+k+' must be a number of 0 or more'); }); }\n  if(st.calendar!==undefined){\n    if(!isObj(st.calendar)) errs.push('calendar must be an object');\n    else { const wh=st.calendar.working_hours; const DAYS=['mon','tue','wed','thu','fri','sat','sun'];\n      if(wh!==undefined){ if(!isObj(wh)) errs.push('calendar.working_hours must be an object'); else {\n        if(!Array.isArray(wh.days)||!wh.days.length||wh.days.some(x=>DAYS.indexOf(x)===-1)) errs.push('calendar.working_hours.days must be a list of mon, tue, wed, thu, fri, sat, sun');\n        if(!HHMM.test(String(wh.start||''))||!HHMM.test(String(wh.end||''))) errs.push('calendar.working_hours.start and end must be HH:MM');\n        else if(String(wh.start)>=String(wh.end)) errs.push('calendar.working_hours.start must be before end'); } }\n      if(st.calendar.effective_minutes!==undefined&&!(Number.isInteger(st.calendar.effective_minutes)&&st.calendar.effective_minutes>0)) errs.push('calendar.effective_minutes must be a whole number above 0'); }\n  }\n  if(st.digests!==undefined){ const t=isObj(st.digests)?st.digests.times:null; if(!Array.isArray(t)||t.length>3||t.some(x=>!HHMM.test(String(x)))) errs.push('digests.times must be a list of up to 3 HH:MM times'); }\n  if(st.interrupts!==undefined){ if(!isObj(st.interrupts)) errs.push('interrupts must be an object'); else ['conditions','after_hours'].forEach(k=>{ if(st.interrupts[k]!==undefined&&!isStrArr(st.interrupts[k])) errs.push('interrupts.'+k+' must be a list of text'); }); }\n  if(!isObj(st.budget)) errs.push('budget must be an object'); else ['daily','surge','monthly'].forEach(k=>{ const v=st.budget[k]; if(v!==undefined&&!(typeof v==='number'&&v>=0)) errs.push('budget.'+k+' must be a number of 0 or more'); });\n  if(st.send!==undefined&&(!isObj(st.send)||(st.send.identity!==undefined&&['agent','owner'].indexOf(st.send.identity)===-1))) errs.push('send.identity must be agent or owner');\n  if(errs.length) return stop(fail('BAD_REQUEST',errs.join('; ')));\n  return [{json:Object.assign(c,{settings:st})}];\n}\nif(ep==='team_set'){\n  const m=body.members;\n  if(!Array.isArray(m)) return stop(fail('BAD_REQUEST','members is required and must be a list'));\n  if(m.length>200) return stop(fail('BAD_REQUEST','members can have at most 200 people'));\n  const errs=[]; const seen={}; const rows=[]; const str=v=>(typeof v==='string'?v.trim():'');\n  m.forEach((x,i)=>{ x=x||{}; const name=str(x.name);\n    if(!name) errs.push('members['+i+'].name is required'); else { const k=name.toLowerCase(); if(seen[k]) errs.push('members['+i+'].name repeats '+name); seen[k]=1; }\n    const email=str(x.email).toLowerCase(); if(email&&!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email)) errs.push('members['+i+'].email is not a valid address');\n    const dep=str(x.department).toLowerCase(); if(dep&&!/^[a-z0-9_]+$/.test(dep)) errs.push('members['+i+'].department must be a lower-case slug');\n    rows.push({name:name,email:email,role:str(x.role),department:dep,chat_handle:str(x.chatHandle),twenty_member_id:str(x.twentyMemberId),active:x.active===false?false:true}); });\n  if(errs.length) return stop(fail('BAD_REQUEST',errs.join('; ')));\n  return [{json:Object.assign(c,{rows:rows})}];\n}\nif(ep==='survey_get'||ep==='team_list') return [{json:c}];\nreturn stop(fail('BAD_REQUEST','Unknown endpoint'));\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "f42277df-a779-4d0f-a938-f07e8da82775",
+      "name": "Route · engine",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [672, 192],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "error",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "survey_import",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "survey_import"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "survey_get",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "survey_get"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "team_set",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "team_set"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "team_list",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "team_list"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d274341a-7fbd-4cbb-bc0e-e6c90a5e598a",
+      "name": "Respond · engine",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [2240, 144],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "8f9941b2-3132-4422-9d6f-83f5053f57df",
+      "name": "Get Survey · import",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1120, 48],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "7w1kEl49LsY8TuND",
+          "cachedResultName": "dash_survey"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "dbf3fd0d-bc5a-443a-8500-df6db0753927",
+      "name": "Get Team · import",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1344, 48],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9jPQiqvGpy0kFA9E",
+          "cachedResultName": "dash_team"
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "ASC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "92d93663-b3a1-494f-826e-123b30246e48",
+      "name": "Plan Import",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, 48],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · engine').first().json;\nconst cur=$('Get Survey · import').all().map(i=>i.json).find(r=>r&&r.key==='main');\nconst team=$input.all().map(i=>i.json).filter(r=>r&&r.name&&r.active!==false).map(r=>String(r.name).trim().toLowerCase());\nconst warnings=[]; const d=p.settings.departments||{};\n['delegate','backup'].forEach(x=>{ const o=d[x]||{}; Object.keys(o).forEach(k=>{ const n=String(o[k]||'').trim(); if(n&&team.indexOf(n.toLowerCase())===-1) warnings.push('departments.'+x+'.'+k+' ('+n+') is not in dash_team'); }); });\nObject.keys(d.setting||{}).forEach(k=>{ if(d.setting[k]==='always_delegate'&&!String((d.delegate||{})[k]||'').trim()) warnings.push('departments.setting.'+k+' is always_delegate but has no delegate, so it will be treated as prompt_me'); });\nconst version=((cur&&Number(cur.version))||0)+1;\nreturn [{json:{go:true,version:version,imported_at:DateTime.now().toISO(),value_json:JSON.stringify(p.settings),warnings:warnings,tz:p.tz}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "1ea70ea8-bc5c-4a2d-81d5-4ece4a0e0ad5",
+      "name": "Save Survey",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 48],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "7w1kEl49LsY8TuND",
+          "cachedResultName": "dash_survey"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "main",
+            "value_json": "={{ $json.value_json }}",
+            "version": "={{ $json.version }}",
+            "imported_at": "={{ $json.imported_at }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "imported_at",
+              "displayName": "imported_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b1f7c4fe-c369-4201-b75f-6dfd39430e73",
+      "name": "Final · import",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 48],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst pl=$('Plan Import').first().json; const sv=$input.first().json||{};\nif(sv.error) return stop(fail('INTERNAL','Could not save the survey: '+String((sv.error&&sv.error.message)||sv.error)));\nreturn [{json:ok({version:pl.version,importedAt:iso(pl.imported_at,pl.tz),warnings:pl.warnings},pl.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "9369722b-6293-4175-9327-32f794ceb206",
+      "name": "Get Survey · get",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 240],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "7w1kEl49LsY8TuND",
+          "cachedResultName": "dash_survey"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "71912518-8250-4829-8f2e-c573b4b8c26d",
+      "name": "Final · survey",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 240],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · engine').first().json;\nconst r=$input.all().map(i=>i.json).find(x=>x&&x.key==='main');\nif(!r) return [{json:ok({settings:null,version:0,importedAt:null},p.tz,'app')}];\nlet st=null; try{ st=JSON.parse(r.value_json); }catch(e){ st=null; }\nreturn [{json:ok({settings:st,version:Number(r.version)||0,importedAt:iso(r.imported_at,p.tz)},p.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "e411a710-ce0d-4ef9-b3ea-72a71ff9b6fe",
+      "name": "Clear Team",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [896, 464],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9jPQiqvGpy0kFA9E",
+          "cachedResultName": "dash_team"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "93fa768b-dfe4-43e0-8590-0d9f1f15b98f",
+      "name": "Team Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 464],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r=$('Prep · engine').first().json.rows||[]; return r.length?r.map(x=>({json:Object.assign({skip:false},x)})):[{json:{skip:true}}];"
+      }
+    },
+    {
+      "id": "84c5f13c-64f5-43ec-b5ba-bf6c79e69a7d",
+      "name": "Any Members?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1344, 464],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "f6484e80-d8c7-4696-81a1-c76b5f002786",
+      "name": "Insert Team",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1568, 416],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9jPQiqvGpy0kFA9E",
+          "cachedResultName": "dash_team"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "role": "={{ $json.role }}",
+            "department": "={{ $json.department }}",
+            "chat_handle": "={{ $json.chat_handle }}",
+            "twenty_member_id": "={{ $json.twenty_member_id }}",
+            "active": "={{ $json.active }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_handle",
+              "displayName": "chat_handle",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "twenty_member_id",
+              "displayName": "twenty_member_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aee4c128-0e38-4c11-851c-254b6b4e81e8",
+      "name": "Reload Team",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1792, 528],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9jPQiqvGpy0kFA9E",
+          "cachedResultName": "dash_team"
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "ASC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7db17d11-ee73-4670-bca9-4762f5b503d4",
+      "name": "Final · team",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 528],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\n\nconst p=$('Prep · engine').first().json;\nconst members=$input.all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.name).map(r=>({name:r.name,email:r.email||null,role:r.role||null,department:r.department||null,chatHandle:r.chat_handle||null,twentyMemberId:r.twenty_member_id||null,active:r.active!==false}));\nreturn [{json:ok({members:members},p.tz,'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    }
+  ],
+  "connections": {
+    "WH survey/import": {
+      "main": [
+        [
+          {
+            "node": "Settings · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · engine": {
+      "main": [
+        [
+          {
+            "node": "Prep · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH survey/get": {
+      "main": [
+        [
+          {
+            "node": "Settings · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH team/set": {
+      "main": [
+        [
+          {
+            "node": "Settings · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH team/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · engine": {
+      "main": [
+        [
+          {
+            "node": "Route · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · engine": {
+      "main": [
+        [
+          {
+            "node": "Respond · engine",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Survey · import",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Survey · get",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clear Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reload Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Survey · import": {
+      "main": [
+        [
+          {
+            "node": "Get Team · import",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Team · import": {
+      "main": [
+        [
+          {
+            "node": "Plan Import",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Import": {
+      "main": [
+        [
+          {
+            "node": "Save Survey",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Survey": {
+      "main": [
+        [
+          {
+            "node": "Final · import",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · import": {
+      "main": [
+        [
+          {
+            "node": "Respond · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Survey · get": {
+      "main": [
+        [
+          {
+            "node": "Final · survey",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · survey": {
+      "main": [
+        [
+          {
+            "node": "Respond · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Team": {
+      "main": [
+        [
+          {
+            "node": "Team Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Team Rows": {
+      "main": [
+        [
+          {
+            "node": "Any Members?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Members?": {
+      "main": [
+        [
+          {
+            "node": "Insert Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reload Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Team": {
+      "main": [
+        [
+          {
+            "node": "Reload Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reload Team": {
+      "main": [
+        [
+          {
+            "node": "Final · team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · team": {
+      "main": [
+        [
+          {
+            "node": "Respond · engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Twenty",
+  "envNames": [
+    "TWENTY_VERSION",
+    "TWENTY_SERVER_URL",
+    "TWENTY_ENCRYPTION_KEY",
+    "TWENTY_APP_SECRET",
+    "TWENTY_DB_PASSWORD"
+  ],
+  "domains": [
+    {
+      "host": "twenty.{{DOMAIN}}",
+      "port": 3000,
+      "serviceName": "twenty-server"
+    }
+  ]
+}

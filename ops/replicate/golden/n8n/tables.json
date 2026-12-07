@@ -1,0 +1,1188 @@
+[
+  {
+    "name": "dash_agent_actions",
+    "sourceId": "fiNUmNJsqLhsi5Z6",
+    "columns": [
+      {
+        "name": "conversation_id",
+        "type": "string"
+      },
+      {
+        "name": "channel",
+        "type": "string"
+      },
+      {
+        "name": "tool",
+        "type": "string"
+      },
+      {
+        "name": "args_json",
+        "type": "string"
+      },
+      {
+        "name": "summary",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "created_at",
+        "type": "date"
+      },
+      {
+        "name": "expires_at",
+        "type": "date"
+      },
+      {
+        "name": "decided_at",
+        "type": "date"
+      },
+      {
+        "name": "result_json",
+        "type": "string"
+      },
+      {
+        "name": "result_url",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_agent_conversations",
+    "sourceId": "sXvsX6FNBpHQHwt8",
+    "columns": [
+      {
+        "name": "conversation_id",
+        "type": "string"
+      },
+      {
+        "name": "channel",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "created_at",
+        "type": "date"
+      },
+      {
+        "name": "updated_at",
+        "type": "date"
+      },
+      {
+        "name": "message_count",
+        "type": "number"
+      }
+    ]
+  },
+  {
+    "name": "dash_agent_messages",
+    "sourceId": "56RZhloeWRHwzw2z",
+    "columns": [
+      {
+        "name": "conversation_id",
+        "type": "string"
+      },
+      {
+        "name": "role",
+        "type": "string"
+      },
+      {
+        "name": "text",
+        "type": "string"
+      },
+      {
+        "name": "created_at",
+        "type": "date"
+      },
+      {
+        "name": "sources_json",
+        "type": "string"
+      },
+      {
+        "name": "pending_json",
+        "type": "string"
+      },
+      {
+        "name": "result_json",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_agent_runs",
+    "sourceId": "OI3K03K7VjGIrySa",
+    "columns": [
+      {
+        "name": "agent",
+        "type": "string"
+      },
+      {
+        "name": "model",
+        "type": "string"
+      },
+      {
+        "name": "input_tokens",
+        "type": "number"
+      },
+      {
+        "name": "output_tokens",
+        "type": "number"
+      },
+      {
+        "name": "cost_usd",
+        "type": "number"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "action",
+        "type": "string"
+      },
+      {
+        "name": "summary",
+        "type": "string"
+      },
+      {
+        "name": "execution_id",
+        "type": "string"
+      },
+      {
+        "name": "started_at",
+        "type": "date"
+      },
+      {
+        "name": "finished_at",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_cache",
+    "sourceId": "JlHaTeVrEAL32OMV",
+    "columns": [
+      {
+        "name": "cache_key",
+        "type": "string"
+      },
+      {
+        "name": "value_json",
+        "type": "string"
+      },
+      {
+        "name": "expires_at",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_captures",
+    "sourceId": "WbuQFzQeHLJSFVGq",
+    "columns": [
+      {
+        "name": "text",
+        "type": "string"
+      },
+      {
+        "name": "via",
+        "type": "string"
+      },
+      {
+        "name": "routed_to",
+        "type": "string"
+      },
+      {
+        "name": "tags_json",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "focus",
+        "type": "string"
+      },
+      {
+        "name": "attachments_json",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_cards",
+    "sourceId": "XXdgoP5Tfnyrvccv",
+    "columns": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "signal_id",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "preview",
+        "type": "string"
+      },
+      {
+        "name": "payload_json",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "decision",
+        "type": "string"
+      },
+      {
+        "name": "reason",
+        "type": "string"
+      },
+      {
+        "name": "body",
+        "type": "string"
+      },
+      {
+        "name": "created_at",
+        "type": "string"
+      },
+      {
+        "name": "decided_at",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_decisions",
+    "sourceId": "oEIK1FHtPvF8DW9L",
+    "columns": [
+      {
+        "name": "needs_you_id",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "decision",
+        "type": "string"
+      },
+      {
+        "name": "via",
+        "type": "string"
+      },
+      {
+        "name": "decided_at",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_delegations",
+    "sourceId": "QidMZJLUQAFueqXj",
+    "columns": [
+      {
+        "name": "task_id",
+        "type": "string"
+      },
+      {
+        "name": "signal_id",
+        "type": "string"
+      },
+      {
+        "name": "delegate_name",
+        "type": "string"
+      },
+      {
+        "name": "delegate_email",
+        "type": "string"
+      },
+      {
+        "name": "backup_name",
+        "type": "string"
+      },
+      {
+        "name": "department",
+        "type": "string"
+      },
+      {
+        "name": "handed_off_at",
+        "type": "date"
+      },
+      {
+        "name": "due_at",
+        "type": "date"
+      },
+      {
+        "name": "acknowledged_at",
+        "type": "string"
+      },
+      {
+        "name": "last_chase_at",
+        "type": "string"
+      },
+      {
+        "name": "next_chase_at",
+        "type": "string"
+      },
+      {
+        "name": "chase_count",
+        "type": "number"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_digests",
+    "sourceId": "LENRJL7zW6B5Zwpk",
+    "columns": [
+      {
+        "name": "at",
+        "type": "date"
+      },
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "summary",
+        "type": "string"
+      },
+      {
+        "name": "sections_json",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_ea_rules",
+    "sourceId": "M9sdYcGSuUbRFSik",
+    "columns": [
+      {
+        "name": "text",
+        "type": "string"
+      },
+      {
+        "name": "from_card",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_engine_state",
+    "sourceId": "x319CQeT93YRirqA",
+    "columns": [
+      {
+        "name": "key",
+        "type": "string"
+      },
+      {
+        "name": "last_run_at",
+        "type": "string"
+      },
+      {
+        "name": "last_extract_at",
+        "type": "string"
+      },
+      {
+        "name": "mode",
+        "type": "string"
+      },
+      {
+        "name": "day",
+        "type": "string"
+      },
+      {
+        "name": "month",
+        "type": "string"
+      },
+      {
+        "name": "spent_today_usd",
+        "type": "number"
+      },
+      {
+        "name": "spent_month_usd",
+        "type": "number"
+      },
+      {
+        "name": "surge_spent_today_usd",
+        "type": "number"
+      },
+      {
+        "name": "queued_count",
+        "type": "number"
+      },
+      {
+        "name": "in_progress_since",
+        "type": "date"
+      },
+      {
+        "name": "last_error",
+        "type": "string"
+      },
+      {
+        "name": "backlog",
+        "type": "boolean"
+      }
+    ]
+  },
+  {
+    "name": "dash_feedback",
+    "sourceId": "TOmm8lmsAu0of3EQ",
+    "columns": [
+      {
+        "name": "card_id",
+        "type": "string"
+      },
+      {
+        "name": "signal_id",
+        "type": "string"
+      },
+      {
+        "name": "card_kind",
+        "type": "string"
+      },
+      {
+        "name": "decision",
+        "type": "string"
+      },
+      {
+        "name": "reason",
+        "type": "string"
+      },
+      {
+        "name": "weight",
+        "type": "number"
+      },
+      {
+        "name": "at",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_focus_map",
+    "sourceId": "OGDggXXfcYQxelqR",
+    "columns": [
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "match_type",
+        "type": "string"
+      },
+      {
+        "name": "match_value",
+        "type": "string"
+      },
+      {
+        "name": "focus",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_inbox_digest",
+    "sourceId": "zB09mmofWiEV497S",
+    "columns": [
+      {
+        "name": "range",
+        "type": "string"
+      },
+      {
+        "name": "summary",
+        "type": "string"
+      },
+      {
+        "name": "highlights_json",
+        "type": "string"
+      },
+      {
+        "name": "window_start",
+        "type": "date"
+      },
+      {
+        "name": "window_end",
+        "type": "date"
+      },
+      {
+        "name": "generated_at",
+        "type": "date"
+      },
+      {
+        "name": "scanned_at",
+        "type": "date"
+      },
+      {
+        "name": "last_error",
+        "type": "string"
+      },
+      {
+        "name": "in_progress_since",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_inbox_emails",
+    "sourceId": "iwOJWsVIklpLP3Y4",
+    "columns": [
+      {
+        "name": "message_id",
+        "type": "string"
+      },
+      {
+        "name": "thread_id",
+        "type": "string"
+      },
+      {
+        "name": "from_name",
+        "type": "string"
+      },
+      {
+        "name": "from_email",
+        "type": "string"
+      },
+      {
+        "name": "subject",
+        "type": "string"
+      },
+      {
+        "name": "received_at",
+        "type": "date"
+      },
+      {
+        "name": "importance",
+        "type": "string"
+      },
+      {
+        "name": "category",
+        "type": "string"
+      },
+      {
+        "name": "summary",
+        "type": "string"
+      },
+      {
+        "name": "reason",
+        "type": "string"
+      },
+      {
+        "name": "focus",
+        "type": "string"
+      },
+      {
+        "name": "url",
+        "type": "string"
+      },
+      {
+        "name": "scanned_at",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_inbox_replies",
+    "sourceId": "zIcFqQXl5HgE2SSy",
+    "columns": [
+      {
+        "name": "message_id",
+        "type": "string"
+      },
+      {
+        "name": "thread_id",
+        "type": "string"
+      },
+      {
+        "name": "from_name",
+        "type": "string"
+      },
+      {
+        "name": "from_email",
+        "type": "string"
+      },
+      {
+        "name": "reply_to",
+        "type": "string"
+      },
+      {
+        "name": "subject",
+        "type": "string"
+      },
+      {
+        "name": "received_at",
+        "type": "date"
+      },
+      {
+        "name": "ask",
+        "type": "string"
+      },
+      {
+        "name": "draft",
+        "type": "string"
+      },
+      {
+        "name": "focus",
+        "type": "string"
+      },
+      {
+        "name": "email_url",
+        "type": "string"
+      },
+      {
+        "name": "rfc_message_id",
+        "type": "string"
+      },
+      {
+        "name": "rfc_references",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "sent_body",
+        "type": "string"
+      },
+      {
+        "name": "sent_message_id",
+        "type": "string"
+      },
+      {
+        "name": "twenty_task_id",
+        "type": "string"
+      },
+      {
+        "name": "twenty_task_url",
+        "type": "string"
+      },
+      {
+        "name": "decided_at",
+        "type": "date"
+      },
+      {
+        "name": "draft_body",
+        "type": "string"
+      },
+      {
+        "name": "gmail_draft_id",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_inbox_suggestions",
+    "sourceId": "e7eWERLULRPfqlrB",
+    "columns": [
+      {
+        "name": "message_id",
+        "type": "string"
+      },
+      {
+        "name": "thread_id",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "due",
+        "type": "string"
+      },
+      {
+        "name": "focus",
+        "type": "string"
+      },
+      {
+        "name": "notes",
+        "type": "string"
+      },
+      {
+        "name": "reason",
+        "type": "string"
+      },
+      {
+        "name": "email_from",
+        "type": "string"
+      },
+      {
+        "name": "email_subject",
+        "type": "string"
+      },
+      {
+        "name": "email_received_at",
+        "type": "date"
+      },
+      {
+        "name": "email_url",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "twenty_task_id",
+        "type": "string"
+      },
+      {
+        "name": "twenty_task_url",
+        "type": "string"
+      },
+      {
+        "name": "decided_at",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_journal",
+    "sourceId": "VhVV2m7poq2WNNUO",
+    "columns": [
+      {
+        "name": "entry_date",
+        "type": "string"
+      },
+      {
+        "name": "text",
+        "type": "string"
+      },
+      {
+        "name": "attachments_json",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_lock_log",
+    "sourceId": "t57LLpA2FRShCWTE",
+    "columns": [
+      {
+        "name": "at",
+        "type": "string"
+      },
+      {
+        "name": "event",
+        "type": "string"
+      },
+      {
+        "name": "detail",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_lock_state",
+    "sourceId": "UoHBPWbcFVBvjczQ",
+    "columns": [
+      {
+        "name": "key",
+        "type": "string"
+      },
+      {
+        "name": "agents_paused",
+        "type": "boolean"
+      },
+      {
+        "name": "locked_at",
+        "type": "string"
+      },
+      {
+        "name": "reason",
+        "type": "string"
+      },
+      {
+        "name": "workflows",
+        "type": "string"
+      },
+      {
+        "name": "unlocked_at",
+        "type": "string"
+      },
+      {
+        "name": "resumed_at",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_memory",
+    "sourceId": "ZwkUQ0VhT59ssMTl",
+    "columns": [
+      {
+        "name": "text",
+        "type": "string"
+      },
+      {
+        "name": "focus",
+        "type": "string"
+      },
+      {
+        "name": "source_capture_id",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_needs_you",
+    "sourceId": "WZhBVMIIk06cZpst",
+    "columns": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "source_label",
+        "type": "string"
+      },
+      {
+        "name": "focus",
+        "type": "string"
+      },
+      {
+        "name": "preview",
+        "type": "string"
+      },
+      {
+        "name": "payload_json",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "decided_at",
+        "type": "date"
+      },
+      {
+        "name": "decided_by",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_rules_learned",
+    "sourceId": "avShv1oGrezayMch",
+    "columns": [
+      {
+        "name": "type",
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "type": "string"
+      },
+      {
+        "name": "delta",
+        "type": "number"
+      },
+      {
+        "name": "active",
+        "type": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string"
+      },
+      {
+        "name": "from_events",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_sessions",
+    "sourceId": "34u9myPJeSkqHUDX",
+    "columns": [
+      {
+        "name": "session_id",
+        "type": "string"
+      },
+      {
+        "name": "device",
+        "type": "string"
+      },
+      {
+        "name": "revoked",
+        "type": "boolean"
+      },
+      {
+        "name": "last_seen",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_settings",
+    "sourceId": "qSG9X0Lanz9AlgWr",
+    "columns": [
+      {
+        "name": "key",
+        "type": "string"
+      },
+      {
+        "name": "value_json",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_signals",
+    "sourceId": "QFYQY31CrGI9dfER",
+    "columns": [
+      {
+        "name": "signal_id",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "message_id",
+        "type": "string"
+      },
+      {
+        "name": "thread_id",
+        "type": "string"
+      },
+      {
+        "name": "from_name",
+        "type": "string"
+      },
+      {
+        "name": "from_email",
+        "type": "string"
+      },
+      {
+        "name": "to_owner",
+        "type": "boolean"
+      },
+      {
+        "name": "subject",
+        "type": "string"
+      },
+      {
+        "name": "received_at",
+        "type": "date"
+      },
+      {
+        "name": "url",
+        "type": "string"
+      },
+      {
+        "name": "pregate",
+        "type": "string"
+      },
+      {
+        "name": "facts_json",
+        "type": "string"
+      },
+      {
+        "name": "urgency",
+        "type": "number"
+      },
+      {
+        "name": "importance",
+        "type": "number"
+      },
+      {
+        "name": "factors_json",
+        "type": "string"
+      },
+      {
+        "name": "tags_json",
+        "type": "string"
+      },
+      {
+        "name": "department",
+        "type": "string"
+      },
+      {
+        "name": "priority",
+        "type": "string"
+      },
+      {
+        "name": "owner_held",
+        "type": "boolean"
+      },
+      {
+        "name": "delegated_to",
+        "type": "string"
+      },
+      {
+        "name": "task_id",
+        "type": "string"
+      },
+      {
+        "name": "task_url",
+        "type": "string"
+      },
+      {
+        "name": "card_id",
+        "type": "string"
+      },
+      {
+        "name": "interrupt",
+        "type": "boolean"
+      },
+      {
+        "name": "notify_now",
+        "type": "boolean"
+      },
+      {
+        "name": "reason",
+        "type": "string"
+      },
+      {
+        "name": "rules_version",
+        "type": "number"
+      },
+      {
+        "name": "processed_at",
+        "type": "date"
+      },
+      {
+        "name": "log_json",
+        "type": "string"
+      },
+      {
+        "name": "done",
+        "type": "boolean"
+      }
+    ]
+  },
+  {
+    "name": "dash_source_health",
+    "sourceId": "Z5WMhnwqyXTe9HxK",
+    "columns": [
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "enabled",
+        "type": "boolean"
+      },
+      {
+        "name": "last_pull_ok_at",
+        "type": "string"
+      },
+      {
+        "name": "last_updated_at",
+        "type": "string"
+      },
+      {
+        "name": "last_accessed_at",
+        "type": "string"
+      },
+      {
+        "name": "consecutive_failures",
+        "type": "number"
+      },
+      {
+        "name": "last_error",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "dash_survey",
+    "sourceId": "7w1kEl49LsY8TuND",
+    "columns": [
+      {
+        "name": "key",
+        "type": "string"
+      },
+      {
+        "name": "value_json",
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "type": "number"
+      },
+      {
+        "name": "imported_at",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "name": "dash_team",
+    "sourceId": "9jPQiqvGpy0kFA9E",
+    "columns": [
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "email",
+        "type": "string"
+      },
+      {
+        "name": "role",
+        "type": "string"
+      },
+      {
+        "name": "department",
+        "type": "string"
+      },
+      {
+        "name": "chat_handle",
+        "type": "string"
+      },
+      {
+        "name": "twenty_member_id",
+        "type": "string"
+      },
+      {
+        "name": "active",
+        "type": "boolean"
+      }
+    ]
+  },
+  {
+    "name": "dash_telegram",
+    "sourceId": "d7y9Emi2INyDLnon",
+    "columns": [
+      {
+        "name": "key",
+        "type": "string"
+      },
+      {
+        "name": "value_json",
+        "type": "string"
+      }
+    ]
+  }
+]

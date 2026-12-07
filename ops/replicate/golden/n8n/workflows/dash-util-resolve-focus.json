@@ -1,0 +1,74 @@
+{
+  "id": "dtbdTBPPymiLdJ7Y",
+  "name": "DASH · util · resolve focus",
+  "nodes": [
+    {
+      "id": "2f537468-a0fd-469d-8c53-c090a03ad28b",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "292999ba-03d7-4fdd-a9c4-2bec34dc160a",
+      "name": "Load Focus Map",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 0],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OGDggXXfcYQxelqR",
+          "cachedResultName": "dash_focus_map"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "91a0605e-acfd-42f4-b970-bf327323533a",
+      "name": "Tag Items With Focus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 0],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Two input modes:\n// 1) Per item: { source, attrs } -> same item + focus\n// 2) Batch (always 1 item, safe for empty lists): { batch: [{ source, attrs, ... }], ...ctx } -> same item, every batch entry gets focus\n// attrs: calendar_id|calendarId, label|labels[], email|emails[]|email_domain, list_id|listId\nconst rules = $('Load Focus Map').all().map(i => i.json).filter(r => r && r.source && r.match_type);\nconst low = v => (v === undefined || v === null || v === '') ? null : String(v).trim().toLowerCase();\nconst domainOf = e => { const s = low(e); if (!s) return null; const m = s.match(/@([^\\s>]+)/); return m ? m[1] : s; };\nfunction resolve(j) {\n  const a = j.attrs || {};\n  const labels = [].concat(a.labels || [], a.label ? [a.label] : []);\n  const emails = [].concat(a.emails || [], a.email ? [a.email] : []);\n  const vals = {\n    calendar_id: [low(a.calendar_id || a.calendarId)],\n    label: labels.map(low),\n    email_domain: [low(a.email_domain || a.emailDomain)].concat(emails.map(domainOf)),\n    list_id: [low(a.list_id || a.listId)]\n  };\n  const hit = rules.find(r => r.source === j.source && (vals[r.match_type] || []).filter(Boolean).includes(low(r.match_value)));\n  return hit ? hit.focus : null;\n}\nreturn $('Start').all().map(it => {\n  const j = it.json || {};\n  if (Array.isArray(j.batch)) {\n    return { json: Object.assign({}, j, { batch: j.batch.map(b => Object.assign({}, b, { focus: (b.focus !== undefined && b.focus !== null && b.focus !== '') ? b.focus : resolve(b) })) }) };\n  }\n  return { json: Object.assign({}, j, { focus: resolve(j) }) };\n});"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Load Focus Map",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Focus Map": {
+      "main": [
+        [
+          {
+            "node": "Tag Items With Focus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

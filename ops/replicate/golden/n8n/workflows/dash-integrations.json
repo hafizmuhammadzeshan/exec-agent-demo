@@ -1,0 +1,653 @@
+{
+  "id": "FFe6Q4A36W5HcAoZ",
+  "name": "DASH · Integrations",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/integrations/status",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9a2b3ace-5ef8-4932-b253-bd61da5e3cb5",
+      "name": "WH integrations/status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 288],
+      "webhookId": "8e8f3167-4be0-4c09-9a3b-953f649361bd",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "ea19aadb-ae26-4dcb-9e28-4314e61b09f6",
+      "name": "Settings · integrations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 288],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "keyValue": "integrations/status"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "1409a43e-8acd-4bef-a81d-8a7cd72999c4",
+      "name": "Get Cache · integrations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [448, 288],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\ntry {\n\nconst body=$('WH integrations/status').first().json.body||{};\nconst s=readSettings($('Settings · integrations').all());\nif(!s) return stop(fail('INTERNAL','Settings row is missing'));\nif(s.locked) return stop(fail('LOCKED','Dashboard is locked'));\nconst tz=s.timezone||'Asia/Karachi';\nconst r=rows($input.all())[0];\nif(r&&r.expires_at&&!body.refresh){ const ex=toDt(r.expires_at); if(ex&&ex.isValid&&ex>DateTime.now()){ try{ return [{json:{go:true,hit:true,status:200,body:JSON.parse(r.value_json)}}]; }catch(e){} } }\nconst it=s.integrations||{};\nreturn [{json:{go:true,hit:false,tz,twentyUrl:it.twentyUrl?String(it.twentyUrl).replace(/[/]+$/,''):''}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "19e7e786-8f18-4a5f-a4b4-3c0ba0a4967d",
+      "name": "Prep · integrations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 288]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "79c99daf-ae3f-437b-a5ae-19b802d7b987",
+      "name": "Valid? · integrations",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [896, 288]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.hit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1508af59-8b87-447d-a48b-b74ddceb55d1",
+      "name": "Cache Hit? · integrations",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1120, 112]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "53a9ba44-fe7a-476f-98a0-32ab21f995b4",
+      "name": "Respond · integrations",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [2240, 288],
+      "executeOnce": true
+    },
+    {
+      "parameters": {},
+      "id": "43c97e16-0a32-43d3-b9bf-00c017013bc2",
+      "name": "Run Checks",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1344, 288]
+    },
+    {
+      "parameters": {
+        "url": "={{ ($json.twentyUrl || 'https://twenty.invalid') + '/rest/tasks' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "9795a88e-92c2-4a3b-af99-2a9357a75ae2",
+      "name": "Test Twenty",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 0],
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "id": "0ff2e46d-e759-49bb-80c4-112b5e8f6404",
+      "name": "All Checks",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [1792, 256]
+    },
+    {
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/profile",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "2e222dae-d160-409d-b60a-929de85ecc7c",
+      "name": "Test Gmail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 192],
+      "alwaysOutputData": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/calendar/v3/users/me/calendarList",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "maxResults",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "7207e64a-85e6-4e1d-9210-5f75002c6219",
+      "name": "Test Calendar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 384],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "XA4OwvfqkrQ9jVuU",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/users/get_current_account",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "dropboxOAuth2Api",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "4378646c-1601-4119-8cc8-cbc948f0d8b4",
+      "name": "Test Dropbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 576],
+      "alwaysOutputData": true,
+      "disabled": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\ntry {\n\nconst p=$('Prep · integrations').first().json; const now=nowIso(p.tz);\nfunction good(n,test){ try{ const x=($(n).first()||{}).json||{}; if(x.error) return false; return test(x); }catch(e){ return false; } }\nconst tw=!!p.twentyUrl&&good('Test Twenty',x=>!!(x.data||x.pageInfo||x.totalCount!==undefined));\nconst gm=good('Test Gmail',x=>!!x.emailAddress);\nconst ca=good('Test Calendar',x=>Array.isArray(x.items));\nconst db=good('Test Dropbox',x=>!!x.account_id);\nconst ol=good('Outlook · status',x=>x.connected===true&&!!x.emailAddress);\nconst items=[\n {key:'twenty',name:'Twenty',detail:'Tasks',connected:tw,lastSyncAt:tw?now:null,url:p.twentyUrl||null},\n {key:'gmail',name:'Gmail',detail:'Send',connected:gm,lastSyncAt:gm?now:null,url:'https://mail.google.com'},\n {key:'google_calendar',name:'Calendar',detail:'Google',connected:ca,lastSyncAt:ca?now:null,url:'https://calendar.google.com'},\n {key:'outlook',name:'Outlook',detail:'Mail',connected:ol,lastSyncAt:ol?now:null,url:'https://outlook.office.com/mail/'},\n {key:'outlook_calendar',name:'Calendar',detail:'Outlook',connected:ol,lastSyncAt:ol?now:null,url:'https://outlook.office.com/calendar/'},\n {key:'dropbox',name:'Dropbox',detail:'Files',connected:db,lastSyncAt:db?now:null,url:'https://www.dropbox.com/home'}\n];\nconst res=ok({items},p.tz,'app');\nreturn [{json:Object.assign(res,{value_json:JSON.stringify(res.body),expires_at:DateTime.now().plus({minutes:5}).toISO()})}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      },
+      "id": "25f07a7b-ca99-4620-a3e5-1b41481506e3",
+      "name": "Build Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 288],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$json.value_json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1b11786a-cb38-4111-8aa1-83a0a82b4387",
+      "name": "Fresh Result?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2464, 288]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "keyValue": "integrations/status"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cache_key": "integrations/status",
+            "value_json": "={{ $json.value_json }}",
+            "expires_at": "={{ $json.expires_at }}"
+          },
+          "schema": [
+            {
+              "id": "cache_key",
+              "displayName": "cache_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "926e540e-733a-4920-92a7-b87f1c6e607e",
+      "name": "Save Cache · integrations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2688, 288],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Outlook req · status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1348, 776],
+      "parameters": {
+        "jsCode": "return [{json:{op:'profile'}}];"
+      },
+      "id": "d327afe6-dde3-42e7-9117-456122fba006"
+    },
+    {
+      "name": "Outlook · status",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1568, 776],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "6cd67ecc-9439-4651-9067-c7678aae02b5"
+    }
+  ],
+  "connections": {
+    "WH integrations/status": {
+      "main": [
+        [
+          {
+            "node": "Settings · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · integrations": {
+      "main": [
+        [
+          {
+            "node": "Get Cache · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Cache · integrations": {
+      "main": [
+        [
+          {
+            "node": "Prep · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · integrations": {
+      "main": [
+        [
+          {
+            "node": "Valid? · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? · integrations": {
+      "main": [
+        [
+          {
+            "node": "Cache Hit? · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Hit? · integrations": {
+      "main": [
+        [
+          {
+            "node": "Respond · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond · integrations": {
+      "main": [
+        [
+          {
+            "node": "Fresh Result?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Checks": {
+      "main": [
+        [
+          {
+            "node": "Test Twenty",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Test Gmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Test Calendar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Test Dropbox",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Outlook req · status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Twenty": {
+      "main": [
+        [
+          {
+            "node": "All Checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All Checks": {
+      "main": [
+        [
+          {
+            "node": "Build Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Gmail": {
+      "main": [
+        [
+          {
+            "node": "All Checks",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Test Calendar": {
+      "main": [
+        [
+          {
+            "node": "All Checks",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Test Dropbox": {
+      "main": [
+        [
+          {
+            "node": "All Checks",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Build Status": {
+      "main": [
+        [
+          {
+            "node": "Respond · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fresh Result?": {
+      "main": [
+        [
+          {
+            "node": "Save Cache · integrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · status": {
+      "main": [
+        [
+          {
+            "node": "Outlook · status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook · status": {
+      "main": [
+        [
+          {
+            "node": "All Checks",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

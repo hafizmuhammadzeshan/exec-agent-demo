@@ -1,0 +1,3374 @@
+{
+  "id": "gKsfLK1cyP9qQxhG",
+  "name": "DASH · Engine API",
+  "nodes": [
+    {
+      "id": "d4bc30d5-2225-4726-908b-79fb84255a6d",
+      "name": "WH engine/run",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 16],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/engine/run",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "f30f1f1e-af92-49dc-8782-5ebff72bb68e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "86121931-899c-485e-bb17-0fea22719762",
+      "name": "Settings · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 1184],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c5a5c4b3-096d-4811-9734-d0361944f512",
+      "name": "WH signals/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 208],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/signals/list",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "62bd7836-e7d9-478f-9326-2a9b7ae526ba",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "d3dc8f8c-b343-4c46-8c9f-06dcea01cba6",
+      "name": "WH signals/get",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 400],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/signals/get",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "d77acacb-4a3b-4b03-a36b-c3a00a75bceb",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "27f94b73-1951-4729-b9ed-76e5b58c57db",
+      "name": "WH cards/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 592],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/cards/list",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "da43b00d-b8cf-42b8-9be1-d21d79b872bc",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "8a180e16-b414-4c96-9342-54c98f9d9ff8",
+      "name": "WH cards/act",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 784],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/cards/act",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "f1cdc97c-9108-4118-af30-3dac1dec125f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "35901003-93e7-4ed9-86b1-c2aee0423fb3",
+      "name": "WH delegations/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 976],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/delegations/list",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "d3e2ce6e-3e45-4c99-8f90-c8eae7f0b731",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "9ed3b32d-decf-443c-9be7-c0145f491232",
+      "name": "WH engine/status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 1168],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/engine/status",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "70d1d319-b32d-4574-b2f9-23b7ba36f70b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "2fc0c36a-0600-400c-9dac-e19431fd3dbc",
+      "name": "WH rules/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 1360],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/rules/list",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "b4400382-48f9-4ac2-9a98-2c2610944319",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "20137532-5ece-4c7d-92d8-1b052b9a5ab7",
+      "name": "WH rules/delete",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 1552],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/rules/delete",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "2ea5cb45-9569-4e48-a211-4dd58370a766",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "0245115f-eba5-47e9-8d48-da7f3e9638b5",
+      "name": "WH rules/add",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 1744],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/rules/add",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "da6865d6-795c-4570-ba5b-c9521211ffc9",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "26733374-a6ba-4c91-9934-d02fe9c3a57d",
+      "name": "WH rules/reset",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 1936],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/rules/reset",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "37a39c79-fc89-4661-a764-4e53a3c26f08",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "d7e216bb-1ea3-41ef-86e0-f5a3b1b92390",
+      "name": "WH digests/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 2128],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/digests/list",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "a96c035e-eab4-4911-90ad-1450330d350e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "a918e926-c0b4-4b8e-9e94-4debb4d5eb39",
+      "name": "Survey · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [448, 1184],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "7w1kEl49LsY8TuND",
+          "cachedResultName": "dash_survey"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "cb47c96a-e723-4fa0-a062-fb6f63582142",
+      "name": "Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 1184],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\n\nconst NAMES={'WH engine/run':'run','WH signals/list':'signals_list','WH signals/get':'signals_get','WH cards/list':'cards_list','WH cards/act':'cards_act','WH delegations/list':'deleg','WH engine/status':'status','WH rules/list':'rules_list','WH rules/delete':'rules_delete','WH rules/add':'rules_add','WH rules/reset':'rules_reset','WH digests/list':'digests'};\nlet sub=null, body={}; Object.keys(NAMES).forEach(n=>{ if(!sub&&ex(n)){ sub=NAMES[n]; const j=$(n).first().json||{}; body=(j.body&&typeof j.body==='object')?j.body:{}; } });\nconst sr=$('Settings · api').all().map(i=>i.json).find(j=>j&&j.key==='main'); let st={}; try{ st=sr?JSON.parse(sr.value_json):{}; }catch(e){}\nconst sv=$('Survey · api').all().map(i=>i.json).find(j=>j&&j.key==='main'); let survey=null; try{ survey=sv?JSON.parse(sv.value_json):null; }catch(e){}\nconst it=st.integrations||{}; const tw=String(it.twentyUrl||'').replace(/[/]+$/,'');\nconst base={sub:sub,body:body,tz:(survey&&survey.tenant&&survey.tenant.timezone)||st.timezone||'UTC',survey:survey,surveyVersion:sv?Number(sv.version)||0:0,twentyUrl:tw||'https://twenty.invalid',hasTwenty:!!tw,ownerMemberId:it.twentyOwnerMemberId||''};\nfunction err(status,code,message){ return [{json:Object.assign(base,{op:'error',ok:false,status:status,body:{error:{code:code,message:message}}})}]; }\nif(st.locked) return err(423,'LOCKED','The dashboard is locked.');\nif(sub==='signals_get'&&!body.id) return err(400,'BAD_REQUEST','id is required');\nif(sub==='cards_act'&&(body.id===undefined||body.id===null||body.id===''||!body.decision)) return err(400,'BAD_REQUEST','id and decision are required');\nif((sub==='rules_delete'||sub==='rules_add')&&!(Number(body.id)>0)) return err(400,'BAD_REQUEST','id is required');\nconst MAP={run:'run',signals_list:'signals',signals_get:'signals',cards_list:'cards_list',cards_act:'cards_act',deleg:'deleg',status:'status',rules_list:'rules_list',rules_delete:'rules_toggle',rules_add:'rules_toggle',rules_reset:'rules_reset',digests:'digests'};\nreturn [{json:Object.assign(base,{op:MAP[sub]||'error',ok:true})}];\n"
+      }
+    },
+    {
+      "id": "d0a5104a-b7bd-45f5-93a7-ba79380f6338",
+      "name": "Op",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [896, 1040],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "error",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "error"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "run",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "run"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "signals",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "signals"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "cards_list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cards_list"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "cards_act",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cards_act"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "deleg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "deleg"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "rules_list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rules_list"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "rules_toggle",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rules_toggle"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "rules_reset",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rules_reset"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "digests",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "digests"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1bb3448-d912-4fb5-8a68-8de08896ff5b",
+      "name": "Reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [5824, 1040],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status || 200 }}"
+        }
+      }
+    },
+    {
+      "id": "9e5194a1-1914-44cc-9d87-037b185a9709",
+      "name": "Exec Engine Run",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [5376, 0],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "wTf9Jmdqmr3v9sPs"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9bee7578-c179-461a-a068-361e5614613a",
+      "name": "Run Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 0],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\nconst j=$input.first().json||{}; if(j.error&&!j.ranAt) return fail(502,'UPSTREAM','Engine run failed: '+errMsg(j).slice(0,200)); return [{json:{status:200,body:j}}];"
+      }
+    },
+    {
+      "id": "3ef178e9-6d2d-46e2-9413-901bb9abc99b",
+      "name": "Signals · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 192],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QFYQY31CrGI9dfER",
+          "cachedResultName": "dash_signals"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "06b18dfe-12fa-4796-b655-7c777b5c2c94",
+      "name": "Signals Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 192],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\n\nconst R=$('Route').first().json; const b=R.body||{}; const tz=R.tz; const all=rows('Signals · api');\nif(R.sub==='signals_get'){ const r=all.find(x=>x.signal_id===String(b.id)); if(!r) return fail(404,'NOT_FOUND','No signal with that id'); return [{json:{status:200,body:sigItem(r,true)}}]; }\nconst now=DateTime.now().setZone(tz); const range=['today','3days','week'].indexOf(b.range)!==-1?b.range:'today';\nconst from=range==='today'?now.startOf('day'):now.startOf('day').minus({days:range==='3days'?2:6});\nlet list=all.filter(r=>{ const d=toDt(r.received_at); return d&&d>=from; });\nconst focus=b.focus||'all'; if(focus==='personal') list=list.filter(r=>r.priority==='personal'); else if(focus==='work') list=list.filter(r=>r.priority!=='personal');\nconst counts={total:list.length}; list.forEach(r=>{ counts[r.priority]=(counts[r.priority]||0)+1; });\nconst pr=b.priority?(Array.isArray(b.priority)?b.priority:[b.priority]).map(String):null; if(pr) list=list.filter(r=>pr.indexOf(r.priority)!==-1);\nconst OPEN=['P1','P2','P3','P3_prompt','admin_batch','confirm','question','queued','security'];\nif(b.outcome==='open') list=list.filter(r=>OPEN.indexOf(r.priority)!==-1&&!tb(r.done)); else if(b.outcome==='closed') list=list.filter(r=>OPEN.indexOf(r.priority)===-1||tb(r.done));\nif(b.department) list=list.filter(r=>r.department===b.department);\nif(b.q){ const q=String(b.q).toLowerCase(); list=list.filter(r=>(String(r.subject)+' '+r.from_name+' '+r.from_email).toLowerCase().indexOf(q)!==-1); }\nlist.sort((a,c)=>((toDt(c.received_at)||0)-(toDt(a.received_at)||0)));\nconst limit=Math.max(1,Math.min(100,Number(b.limit)||25)); const off=Math.max(0,Number(b.cursor)||0);\nreturn [{json:{status:200,body:{range:range,items:list.slice(off,off+limit).map(r=>sigItem(r,false)),counts:counts,nextCursor:off+limit<list.length?String(off+limit):null}}}];\n"
+      }
+    },
+    {
+      "id": "d09f7eee-0cad-4725-8ea1-4e37a104f72d",
+      "name": "Cards · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 384],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XXdgoP5Tfnyrvccv",
+          "cachedResultName": "dash_cards"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "45a321d8-846a-4531-bcca-2956a07ba3be",
+      "name": "Cards Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 384],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\n// One place to add another note taker: pattern on the address or sender name, and the product name shown.\nconst NOTE_TAKERS=[{re:/otter\\.ai/i,name:'Otter'},{re:/fireflies\\.ai/i,name:'Fireflies'},{re:/fathom\\.video/i,name:'Fathom'},{re:/tldv/i,name:'tl;dv'}];\nfunction sourceLabel(s){\n  if(!s) return null;\n  const email=String(s.from_email||'').toLowerCase(); const name=String(s.from_name||'').trim(); const subj=String(s.subject||'');\n  const hasName=name&&name.indexOf('@')===-1;\n  if(email==='gemini-notes@google.com'||(/^notes:/i.test(subj)&&name.toLowerCase()==='gemini')) return 'Gemini meeting notes';\n  if(email.indexOf('read.ai')!==-1||name.toLowerCase()==='read ai') return 'Read AI meeting report';\n  for(const n of NOTE_TAKERS){ if(n.re.test(email)||n.re.test(name)) return n.name+' meeting notes'; }\n  if(s.source==='calendar') return 'Calendar';\n  if(s.source==='twenty') return 'Twenty task';\n  if(s.source==='gmail'&&hasName){ const max=40-'Email from '.length; return 'Email from '+(name.length>max?name.slice(0,max-1)+'…':name); }\n  if(s.source==='gmail') return 'Email';\n  return null;\n}\nconst b=$('Route').first().json.body||{}; const st=b.status||'pending'; let list=rows('Cards · api'); const pending=list.filter(c=>c.status==='pending');\nconst sigs={}; rows('Signals · cards').forEach(r=>{ if(r.signal_id) sigs[r.signal_id]=r; });\nif(st!=='all') list=list.filter(c=>c.status===st); if(b.kind) list=list.filter(c=>c.kind===b.kind);\nlist.sort((a,c)=>Number(c.id)-Number(a.id)); const limit=Math.max(1,Math.min(200,Number(b.limit)||50));\nconst byKind={}; pending.forEach(c=>{ byKind[c.kind]=(byKind[c.kind]||0)+1; });\nreturn [{json:{status:200,body:{items:list.slice(0,limit).map(c=>{ const sid=c.signal_id||null; const sg=sid?sigs[sid]:null; const src=sg&&sg.source?String(sg.source):null; return {id:c.id,kind:c.kind,signalId:sid,source:src,sourceLabel:src?sourceLabel(sg):null,title:c.title,preview:c.preview,payload:pj(c.payload_json,{}),status:c.status,decision:c.decision||null,reason:c.reason||null,createdAt:iso(c.created_at),decidedAt:iso(c.decided_at)}; }),pending:{total:pending.length,byKind:byKind}}}}];\n"
+      }
+    },
+    {
+      "id": "3f856ab7-db80-477c-bb1b-481244460ed8",
+      "name": "Card · act",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1120, 880],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XXdgoP5Tfnyrvccv",
+          "cachedResultName": "dash_cards"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ Number($('Route').first().json.body.id) || 0 }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "492900f5-6bec-49b9-8568-c99ebb945d8d",
+      "name": "Signal · act",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1344, 880],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QFYQY31CrGI9dfER",
+          "cachedResultName": "dash_signals"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "signal_id",
+              "condition": "eq",
+              "keyValue": "={{ ($('Card · act').first().json || {}).signal_id || '__none__' }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9a4d8bf0-ee51-4c67-8879-c1a2a6654898",
+      "name": "Team · act",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1568, 880],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9jPQiqvGpy0kFA9E",
+          "cachedResultName": "dash_team"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8174913c-4be8-4232-8c45-37524c9b131b",
+      "name": "Plan Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1792, 880],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\n\nconst R=$('Route').first().json; const b=R.body||{}; const s=R.survey||{}; const tz=R.tz; const tw=R.twentyUrl;\nconst card=rows('Card · act')[0]; if(!card) return fail(404,'NOT_FOUND','No card with that id');\nif(card.status!=='pending') return fail(400,'BAD_REQUEST','This card was already decided ('+(card.decision||card.status)+')');\nconst ALLOWED={delegate_or_keep:['delegate','keep'],confirm_priority:['confirm_p1','not_p1'],link_question:['link','new'],verification:['verified','dismiss'],security_flag:['dismiss'],notice:['dismiss'],p1_path:['approve','reject','edit'],ageing_review:['do','delegate','drop','set_date']};\nconst d=String(b.decision||''); const allowed=ALLOWED[card.kind]||['dismiss'];\nif(allowed.indexOf(d)===-1) return fail(400,'BAD_REQUEST','decision must be one of: '+allowed.join(', '));\nconst sig=rows('Signal · act').find(r=>r.signal_id===card.signal_id)||null; const pl=pj(card.payload_json,{}); const f=sig?pj(sig.facts_json,{}):{};\nif(['delegate_or_keep','confirm_priority','link_question','p1_path','ageing_review'].indexOf(card.kind)!==-1&&!sig) return fail(400,'BAD_REQUEST','This card has no signal to act on');\nconst title=String(f.task_title||(sig&&sig.subject)||card.title).slice(0,80);\nconst team=rows('Team · act').filter(t=>t.active!==false&&t.active!=='false');\nconst out={ok:true,card:card,sig:sig,decision:d,reason:String(b.reason||'').slice(0,200),bodyText:String(b.body||''),priority:sig?sig.priority:null,ownerHeld:sig?tb(sig.owner_held):null,delegatedTo:sig?(sig.delegated_to||''):'',done:sig?tb(sig.done):false,twenty:null,gmail:null,delegation:null,extraCard:null,note:'',taskIdSet:null};\nfunction hasTask(){ return !!(sig&&sig.task_id&&sig.task_id!=='creating'); }\nfunction md(pr){ return [(sig&&sig.reason)||'','Priority '+pr+' · Urgency '+(sig?sig.urgency:'')+' · Importance '+(sig?sig.importance:'')+' · Department '+((sig&&sig.department)||'none')+' · Agent: engine','Decided on the dashboard: '+card.kind+' / '+d,'',sig?('From '+sig.from_name+' <'+sig.from_email+'>: ['+sig.subject+']('+sig.url+')'):''].join(NL); }\nfunction dueUtc(){ const x0=f.deadline&&f.deadline.iso; if(!x0) return null; const x=DateTime.fromISO(x0,{zone:tz}); return x.isValid?x.toUTC().toISO():null; }\nfunction create(pr,assignee){ out.priority=pr; if(hasTask()) return; if(!R.hasTwenty){ out.note='Twenty is not connected, so no task was created'; return; } const p={title:title,status:'TODO',bodyV2:{markdown:md(pr)}}; const du=dueUtc(); if(du) p.dueAt=du; if(assignee) p.assigneeId=assignee; out.twenty={op:'create',method:'POST',url:tw+'/rest/tasks',payload:p}; }\nfunction delegateTo(){ const dept=pl.department||(sig&&sig.department)||'none'; const name=pl.delegateName||String(((s.departments||{}).delegate||{})[dept]||''); const m=team.find(t=>String(t.name).toLowerCase()===String(name).toLowerCase()); if(!m) return 'No delegate is set for '+dept+'. Add one in the survey and the team list first.';\n  out.ownerHeld=false; out.delegatedTo=m.name; create('P3',m.twenty_member_id||'');\n  out.delegation={delegate_name:m.name,delegate_email:m.email||'',backup_name:String(((s.departments||{}).backup||{})[dept]||''),department:dept,due_at:f.deadline&&f.deadline.iso?DateTime.fromISO(f.deadline.iso,{zone:tz}).toISO():null};\n  if(m.email) out.gmail={kind:'notice',required:false,raw:rawMail(m.email,'Task for you: '+title,['Hi '+String(m.name).split(' ')[0]+',','','Please take this on: '+title+'.',sig?'Email: '+sig.url:'','','Please update the task or reply with status.'].join(String.fromCharCode(13,10)),'',''),threadId:null};\n  return null; }\nconst k=card.kind;\nif(k==='delegate_or_keep'){ if(d==='delegate'){ const e=delegateTo(); if(e) return fail(400,'BAD_REQUEST',e); } else { const ik=pl.priorityIfKept||'P2'; out.ownerHeld=true; out.delegatedTo=''; if(ik==='confirm'){ out.priority='confirm'; out.extraCard={kind:'confirm_priority',title:title,preview:'Confirm as Priority 1, or hold as Priority 2?',payload_json:JSON.stringify({options:['confirm_p1','not_p1'],urgency:sig.urgency,importance:sig.importance,reason:sig.reason})}; } else if(ik==='P4'){ out.priority='P4'; } else create(ik,R.ownerMemberId); } }\nelse if(k==='confirm_priority'){ out.ownerHeld=true; if(d==='confirm_p1') create(pl.clarify?(pl.priorityIfConfirmed||'P1'):'P1',R.ownerMemberId); else if(pl.clarify) out.priority='awareness'; else create('P2',R.ownerMemberId); }\nelse if(k==='link_question'){ if(d==='link'){ const c=(pl.candidates||[]).find(x=>x.taskId===b.taskId); if(!c) return fail(400,'BAD_REQUEST','taskId must be one of the suggested tasks'); out.taskIdSet=c.taskId; const pn=pl.priorityIfNew; out.priority=['P1','P2','admin_batch'].indexOf(pn)!==-1?pn:'P2'; out.ownerHeld=true; } else { const pn=pl.priorityIfNew||'P2'; out.ownerHeld=true; if(['P1','P2','admin_batch'].indexOf(pn)!==-1) create(pn,R.ownerMemberId); else out.priority=pn; } }\nelse if(k==='p1_path'){ if(d==='approve'||d==='edit'){ const text=d==='edit'?out.bodyText:pl.draft; if(!text||!String(text).trim()) return fail(400,'BAD_REQUEST','body is required for edit'); if(!pl.to) return fail(400,'BAD_REQUEST','No reply address on this card'); out.gmail={kind:'reply',required:true,raw:rawMail(pl.to,pl.subject||('Re: '+sig.subject),String(text),pl.rfcMessageId||'',pl.rfcReferences||''),threadId:pl.threadId||sig.thread_id||null}; if(sig&&sig.source==='outlook') out.gmail.outlook={op:'draft',replyToId:sig.message_id,to:pl.to,body:String(text)}; } }\nelse if(k==='ageing_review'){ if(d==='do') out.priority='P1'; else if(d==='delegate'){ const e=delegateTo(); if(e) return fail(400,'BAD_REQUEST',e); } else if(d==='drop'){ out.priority='P4'; out.done=true; if(hasTask()&&R.hasTwenty) out.twenty={op:'patch',method:'PATCH',url:tw+'/rest/tasks/'+sig.task_id,payload:{status:'DONE'}}; } else if(d==='set_date'){ const dd=String(b.date||''); if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dd)) return fail(400,'BAD_REQUEST','date must be YYYY-MM-DD'); if(hasTask()&&R.hasTwenty) out.twenty={op:'patch',method:'PATCH',url:tw+'/rest/tasks/'+sig.task_id,payload:{dueAt:DateTime.fromISO(dd+'T17:00',{zone:tz}).toUTC().toISO()}}; out.note='Due date set to '+dd; } }\nreturn [{json:out}];\n"
+      }
+    },
+    {
+      "id": "7ea8f09d-9d51-4b4b-87e3-e04067dacd60",
+      "name": "Card OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2016, 880],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "004b9ba5-88b8-448c-b1fb-aeb69405800a",
+      "name": "Twenty op?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2240, 752],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Plan Card').first().json.twenty }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "90dcce1d-4dee-4eff-ad1f-7a09e9150f92",
+      "name": "Twenty Op",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2464, 560],
+      "parameters": {
+        "method": "={{ $('Plan Card').first().json.twenty.method }}",
+        "url": "={{ $('Plan Card').first().json.twenty.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Plan Card').first().json.twenty.payload.bodyV2 ? Object.assign({}, $('Plan Card').first().json.twenty.payload, { bodyV2: { markdown: String($('Plan Card').first().json.twenty.payload.bodyV2.markdown || '').replace(/\\(https?:\\/\\/mail\\.google[^)]*\\)/g, '') } }) : $('Plan Card').first().json.twenty.payload) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "539131bd-94ba-48d4-9283-459838e7ca84",
+      "name": "Gmail op?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2688, 752],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Plan Card').first().json.gmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "100ebf82-d922-4f4a-83e0-420005581802",
+      "name": "Delegations · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5152, 1184],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QidMZJLUQAFueqXj",
+          "cachedResultName": "dash_delegations"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "0bc47b83-00cb-454d-a274-7bd115390c31",
+      "name": "Signals · deleg",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 1184],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QFYQY31CrGI9dfER",
+          "cachedResultName": "dash_signals"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a3c24201-c6a6-4d7c-aec5-5a651b6db87e",
+      "name": "Delegations Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 1184],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\n\nconst b=$('Route').first().json.body||{}; const sig={}; rows('Signals · deleg').forEach(r=>{ sig[r.signal_id]=r; });\nlet list=rows('Delegations · api'); if((b.status||'open')==='open') list=list.filter(d=>d.status!=='done'); list.sort((a,c)=>Number(c.id)-Number(a.id));\nreturn [{json:{status:200,body:{items:list.map(d=>{ const s=sig[d.signal_id]||{}; const f=pj(s.facts_json,{}); return {id:d.id,taskId:d.task_id,taskUrl:$('Route').first().json.twentyUrl+'/object/task/'+d.task_id,signalId:d.signal_id,title:f.task_title||s.subject||null,delegate:{name:d.delegate_name,email:d.delegate_email||null},backup:d.backup_name||null,department:d.department,handedOffAt:iso(d.handed_off_at),dueAt:iso(d.due_at),acknowledgedAt:iso(d.acknowledged_at),lastChaseAt:iso(d.last_chase_at),nextChaseAt:iso(d.next_chase_at),chaseCount:Number(d.chase_count)||0,status:d.status}; })}}}];\n"
+      }
+    },
+    {
+      "id": "810e1373-c922-46bb-85eb-52fb468da5b0",
+      "name": "State · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4480, 1376],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "x319CQeT93YRirqA",
+          "cachedResultName": "dash_engine_state"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4646cc5-d687-40db-84fa-b3e9383bb40e",
+      "name": "Health · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4704, 1376],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Z5WMhnwqyXTe9HxK",
+          "cachedResultName": "dash_source_health"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d2c3376b-7b4f-4ff4-8502-7efdcbcebc53",
+      "name": "Signals · status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4928, 1376],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QFYQY31CrGI9dfER",
+          "cachedResultName": "dash_signals"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1202d147-c191-4569-8390-8584ceec4ed2",
+      "name": "Delegations · status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5152, 1376],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QidMZJLUQAFueqXj",
+          "cachedResultName": "dash_delegations"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1d338f28-4e62-4921-9ab7-346f372db218",
+      "name": "Cards · status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 1376],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XXdgoP5Tfnyrvccv",
+          "cachedResultName": "dash_cards"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a0365a7e-ff88-430f-b4f6-9d3d0790ad5c",
+      "name": "Status Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 1376],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\n\nconst R=$('Route').first().json; const s=R.survey||{}; const tz=R.tz; const now=DateTime.now().setZone(tz);\nconst st=rows('State · api').find(r=>r.key==='main')||{}; const today=now.toISODate(), month=now.toFormat('yyyy-LL');\nconst b=s.budget||{}; const sd=st.day===today?Number(st.spent_today_usd)||0:0, ss=st.day===today?Number(st.surge_spent_today_usd)||0:0, sm=st.month===month?Number(st.spent_month_usd)||0:0;\nconst T=((s.scoring||{}).profile==='responsive')?55:60;\nconst sigs=rows('Signals · status'); const bySid={}; sigs.forEach(r=>{ bySid[r.signal_id]=r; });\nconst ownerP1=sigs.filter(r=>r.priority==='P1'&&!tb(r.done)).length;\nconst delP1=rows('Delegations · status').filter(d=>(d.status==='handed_off'||d.status==='not_cleared')&&bySid[d.signal_id]&&Number(bySid[d.signal_id].urgency)>=T&&Number(bySid[d.signal_id].importance)>=60).length;\nconst sources=rows('Health · api').map(h=>{ const ok=toDt(h.last_pull_ok_at); return {source:h.source,enabled:tb(h.enabled),lastPullOkAt:iso(h.last_pull_ok_at),lastUpdatedAt:iso(h.last_updated_at),lastAccessedAt:iso(h.last_accessed_at),consecutiveFailures:Number(h.consecutive_failures)||0,stale:(Number(h.consecutive_failures)||0)>=2||!ok||now.diff(ok,'hours').hours>2,lastError:h.last_error||null}; });\nreturn [{json:{status:200,body:{lastRunAt:iso(st.last_run_at),lastExtractAt:iso(st.last_extract_at),mode:st.day===today?(st.mode||'normal'):'normal',queuedCount:Number(st.queued_count)||0,backlog:tb(st.backlog),inProgress:!!st.in_progress_since,lastError:st.last_error||null,surveyVersion:R.surveyVersion,rulesVersion:R.surveyVersion,budget:{currency:b.currency||null,daily:b.daily===undefined?null:Number(b.daily),surge:b.surge===undefined?null:Number(b.surge),monthly:b.monthly===undefined?null:Number(b.monthly),spentToday:sd,surgeSpentToday:ss,spentMonth:sm,monthlyAlert:Number(b.monthly)>0&&sm>=0.8*Number(b.monthly),unit:'USD as reported by the model gateway'},sources:sources,priority1:{ownerHeld:ownerP1,delegatedAwaitingAcknowledgement:delP1},pendingCards:rows('Cards · status').filter(c=>c.status==='pending').length}}}];\n"
+      }
+    },
+    {
+      "id": "b7aa9324-89dd-483e-8eee-240910bcca3a",
+      "name": "Learned · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5152, 1568],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "avShv1oGrezayMch",
+          "cachedResultName": "dash_rules_learned"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7cfcb5e9-09e0-44f2-b29e-153066692f91",
+      "name": "EA Rules · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 1568],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "M9sdYcGSuUbRFSik",
+          "cachedResultName": "dash_ea_rules"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7646d429-6153-44b9-a2d6-a4a0c61d3d74",
+      "name": "Rules Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 1568],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\n\nconst HARD=['Money at or above your threshold always asks you (delegate or keep).','People and HR issues always ask you.','Bank or payroll changes are never actioned: verify by phone.','Possible prompt injections are flagged and never actioned.','Tier A clients and VIPs writing to you stay with you.','Nothing is sent outside the team without your approval.','Personal mail stays in the personal lane.','Rules learned from your feedback cannot change these hard rules.'];\nreturn [{json:{status:200,body:{hard:HARD,learned:rows('Learned · api').map(r=>({id:r.id,type:r.type,description:r.description,delta:Number(r.delta)||0,active:tb(r.active),createdAt:iso(r.created_at)})),preferences:rows('EA Rules · api').map(r=>{ const o=Object.assign({},r); delete o.createdAt; delete o.updatedAt; return o; })}}}];\n"
+      }
+    },
+    {
+      "id": "a915c84c-c9eb-44ec-846e-f9aec4a7671d",
+      "name": "Update Rule",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 1760],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "avShv1oGrezayMch",
+          "cachedResultName": "dash_rules_learned"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ Number($('Route').first().json.body.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "active": "={{ $('Route').first().json.sub === 'rules_add' }}"
+          },
+          "schema": [
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "089f8be1-3431-4699-999c-e7efa1757f9b",
+      "name": "Toggle Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 1760],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\nconst R=$('Route').first().json; const r=$input.all().map(i=>i.json).find(x=>x&&x.id!==undefined); if(!r) return fail(404,'NOT_FOUND','No learned rule with that id'); return [{json:{status:200,body:{id:r.id,type:r.type,description:r.description,active:tb(r.active)}}}];"
+      }
+    },
+    {
+      "id": "3820f7ad-d9a9-4943-b7d0-9c7763306e94",
+      "name": "Reset Rules",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5152, 1952],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "avShv1oGrezayMch",
+          "cachedResultName": "dash_rules_learned"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "gt",
+              "keyValue": "0"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "active": false
+          },
+          "schema": [
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7cd08110-d1f0-444a-b7ac-b7e12035c4be",
+      "name": "Bump Rules Version",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 1952],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "7w1kEl49LsY8TuND",
+          "cachedResultName": "dash_survey"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "version": "={{ $('Route').first().json.surveyVersion + 1 }}"
+          },
+          "schema": [
+            {
+              "id": "version",
+              "displayName": "version",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "dfdd028c-d73e-4b58-b91f-08e0a9df4805",
+      "name": "Reset Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 1952],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\nconst n=$('Reset Rules').all().filter(i=>i.json&&i.json.id!==undefined).length; return [{json:{status:200,body:{ok:true,deactivated:n,rulesVersion:$('Route').first().json.surveyVersion+1}}}];"
+      }
+    },
+    {
+      "id": "27b310e9-3045-44d5-ac81-6f9e3a57a4f7",
+      "name": "Digests · api",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 2144],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LENRJL7zW6B5Zwpk",
+          "cachedResultName": "dash_digests"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "e08f1edb-8f79-4f4b-96dd-316161c195b0",
+      "name": "Digests Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 2144],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction rows(n){ try{ return $(n).all().map(i=>i.json).filter(r=>r&&r.id!==undefined&&r.id!==null); }catch(e){ return []; } }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nfunction rawMail(to,subject,body,inReplyTo,refs){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc]; if(inReplyTo){ hs.push('In-Reply-To: '+inReplyTo); hs.push('References: '+((refs?refs+' ':'')+inReplyTo)); } hs.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64'); return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\nconst b=$('Route').first().json.body||{}; let l=rows('Digests · api'); if(b.kind) l=l.filter(d=>d.kind===b.kind); l.sort((a,c)=>Number(c.id)-Number(a.id)); const lim=Math.max(1,Math.min(50,Number(b.limit)||10)); return [{json:{status:200,body:{items:l.slice(0,lim).map(d=>({id:d.id,at:iso(d.at),kind:d.kind,summary:d.summary,sections:pj(d.sections_json,{})}))}}}];"
+      }
+    },
+    {
+      "id": "1c3ca97b-ace2-4432-bade-1d5f2c39de6e",
+      "name": "Gmail Op",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2912, 560],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: Object.assign({ raw: $json.raw }, $json.threadId ? { threadId: $json.threadId } : {}) }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "25676959-ccd0-4747-9511-9485aa3309a0",
+      "name": "Persist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3136, 752],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction errMsg(j){ return String((j&&j.error&&(j.error.message||j.error.description))||(j&&j.error)||(j&&j.message)||''); }\nfunction toDt(v){ if(!v) return null; if(v instanceof Date) return DateTime.fromJSDate(v); const d=DateTime.fromISO(String(v)); return d.isValid?d:null; }\nfunction pj(s,d){ try{ const v=JSON.parse(s); return v===null||v===undefined?d:v; }catch(e){ return d; } }\nfunction tb(v){ return v===true||v==='true'; }\nfunction iso(v){ const d=toDt(v); return d?d.toISO():null; }\nfunction fail(status,code,message,source){ return [{json:{ok:false,status:status,body:{error:{code:code,message:message,source:source||'app'}}}}]; }\nfunction sigItem(r,full){ const o={id:r.signal_id,source:r.source,receivedAt:iso(r.received_at),from:{name:r.from_name,email:r.from_email},toOwner:tb(r.to_owner),subject:r.subject,url:r.url,priority:r.priority,urgency:Number(r.urgency)||0,importance:Number(r.importance)||0,reason:r.reason||'',factors:pj(r.factors_json,[]),tags:pj(r.tags_json,[]),department:r.department||null,ownerHeld:tb(r.owner_held),delegatedTo:r.delegated_to||null,taskId:r.task_id||null,taskUrl:r.task_url||null,cardId:r.card_id||null,interrupt:tb(r.interrupt),notifyNow:tb(r.notify_now),pregate:r.pregate||null,done:tb(r.done),rulesVersion:Number(r.rules_version)||null,processedAt:iso(r.processed_at)}; if(full){ o.facts=pj(r.facts_json,null); o.log=pj(r.log_json,[]); } return o; }\nconst p=$('Plan Card').first().json; const R=$('Route').first().json; const tz=R.tz; const nowIso=DateTime.now().setZone(tz).toISO();\nlet taskId=p.taskIdSet||(p.sig&&p.sig.task_id&&p.sig.task_id!=='creating'?p.sig.task_id:'');\nif(p.twenty){ const r=ex('Twenty Op')?($('Twenty Op').first().json||{}):{error:'Twenty call did not run'}; if(r.error) return fail(502,'UPSTREAM','Twenty: '+errMsg(r).slice(0,200),'twenty'); if(p.twenty.op==='create'){ const dd=r.data||{}; const t=dd.createTask||dd.task||r; if(t&&t.id) taskId=String(t.id); } }\nlet mailNote=''; let draftId='';\nif(p.gmail){ const r=ex('Outlook as Gmail')?($('Outlook as Gmail').first().json||{}):ex('Gmail Op')?($('Gmail Op').first().json||{}):{error:'Gmail call did not run'}; const mbox=r.provider==='outlook'?'Outlook':'Gmail';\n  if(r.error){ const m=errMsg(r); if(p.gmail.required){ if(/403|insufficient|scope|permission|forbidden/i.test(m)) return fail(502,'NOT_CONNECTED','Gmail is connected without permission to create drafts. Reconnect the Gmail credential with compose access.','gmail'); return fail(502,'UPSTREAM',mbox+': '+m.slice(0,200),mbox.toLowerCase()); } mailNote='The email draft could not be saved: '+m.slice(0,120); }\n  else { draftId=String(r.id||''); if(!draftId&&p.gmail.required) return fail(502,'UPSTREAM','Gmail did not return a draft id, so no draft was saved.','gmail'); mailNote=p.gmail.kind==='reply'?'Saved as '+(mbox==='Outlook'?'an':'a')+' '+mbox+' draft (not sent). Open '+mbox+' to send it.':'Delegate notice saved as a Gmail draft (not sent). Open Gmail to send it.'; } }\nconst sig=p.sig; const log=sig?pj(sig.log_json,[]):[]; log.push({at:nowIso,step:'card',note:p.card.kind+': '+p.decision+(p.reason?' ('+p.reason+')':'')+(p.note?'. '+p.note:'')+(mailNote?'. '+mailNote:'')});\nconst upd=sig?{signal_id:sig.signal_id,priority:p.priority||sig.priority,owner_held:p.ownerHeld===null?tb(sig.owner_held):!!p.ownerHeld,delegated_to:p.delegatedTo||'',task_id:taskId||'',task_url:taskId?R.twentyUrl+'/object/task/'+taskId:'',done:!!p.done,log_json:JSON.stringify(log.slice(-40))}:{signal_id:'__none__'};\nconst after=Number((((R.survey||{}).delegation)||{}).chase_after_handoff_hours)||48;\nconst delegation=(p.delegation&&taskId)?Object.assign({task_id:taskId,signal_id:sig.signal_id,handed_off_at:nowIso,next_chase_at:DateTime.now().setZone(tz).plus({hours:after}).toISO(),status:'handed_off'},p.delegation):null;\nconst extraCard=p.extraCard?Object.assign({signal_id:sig.signal_id,created_at:nowIso},p.extraCard):null;\nconst merged=sig?Object.assign({},sig,upd):null;\nreturn [{json:{ok:true,cardId:p.card.id,cardUpd:{status:'decided',decision:p.decision,reason:p.reason,body:p.bodyText,decided_at:nowIso},sigUpd:upd,delegation:delegation,extraCard:extraCard,feedback:{card_id:String(p.card.id),signal_id:p.card.signal_id||'',card_kind:p.card.kind,decision:p.decision,reason:p.reason,weight:p.reason?3:1,at:nowIso},decisionRow:{needs_you_id:'card:'+p.card.id,title:p.card.title,decision:p.decision,decided_at:nowIso},reply:{status:200,body:{id:p.card.id,status:'decided',decision:p.decision,note:[p.note,mailNote].filter(Boolean).join('. ')||null,signal:merged?sigItem(merged,false):null}}}}];\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "9e19f83c-b995-4400-b4f5-4ba03c3924f2",
+      "name": "Persist OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [3360, 752],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "e78f75e0-2161-475a-abeb-8eea5b800120",
+      "name": "Save Card",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3584, 624],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XXdgoP5Tfnyrvccv",
+          "cachedResultName": "dash_cards"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Persist').first().json.cardId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "decided",
+            "decision": "={{ $('Persist').first().json.cardUpd.decision }}",
+            "reason": "={{ $('Persist').first().json.cardUpd.reason }}",
+            "body": "={{ $('Persist').first().json.cardUpd.body }}",
+            "decided_at": "={{ $('Persist').first().json.cardUpd.decided_at }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "811c632d-50e5-4af3-b466-093f514007ac",
+      "name": "Save Signal",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3808, 624],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QFYQY31CrGI9dfER",
+          "cachedResultName": "dash_signals"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "signal_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Persist').first().json.sigUpd.signal_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "priority": "={{ $('Persist').first().json.sigUpd.priority }}",
+            "owner_held": "={{ $('Persist').first().json.sigUpd.owner_held }}",
+            "delegated_to": "={{ $('Persist').first().json.sigUpd.delegated_to }}",
+            "task_id": "={{ $('Persist').first().json.sigUpd.task_id }}",
+            "task_url": "={{ $('Persist').first().json.sigUpd.task_url }}",
+            "done": "={{ $('Persist').first().json.sigUpd.done }}",
+            "log_json": "={{ $('Persist').first().json.sigUpd.log_json }}"
+          },
+          "schema": [
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner_held",
+              "displayName": "owner_held",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delegated_to",
+              "displayName": "delegated_to",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "task_id",
+              "displayName": "task_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "task_url",
+              "displayName": "task_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "done",
+              "displayName": "done",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "log_json",
+              "displayName": "log_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "653a9e13-69d5-4a39-a94b-89c89679c027",
+      "name": "Delegation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [4032, 624],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Persist').first().json.delegation }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "35afc67e-65fa-412b-b0c4-a524469d9378",
+      "name": "Insert Delegation",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4256, 560],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "QidMZJLUQAFueqXj",
+          "cachedResultName": "dash_delegations"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "task_id": "={{ $('Persist').first().json.delegation.task_id }}",
+            "signal_id": "={{ $('Persist').first().json.delegation.signal_id }}",
+            "delegate_name": "={{ $('Persist').first().json.delegation.delegate_name }}",
+            "delegate_email": "={{ $('Persist').first().json.delegation.delegate_email }}",
+            "backup_name": "={{ $('Persist').first().json.delegation.backup_name }}",
+            "department": "={{ $('Persist').first().json.delegation.department }}",
+            "handed_off_at": "={{ $('Persist').first().json.delegation.handed_off_at }}",
+            "due_at": "={{ $('Persist').first().json.delegation.due_at }}",
+            "next_chase_at": "={{ $('Persist').first().json.delegation.next_chase_at }}",
+            "chase_count": 0,
+            "status": "handed_off"
+          },
+          "schema": [
+            {
+              "id": "task_id",
+              "displayName": "task_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "signal_id",
+              "displayName": "signal_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delegate_name",
+              "displayName": "delegate_name",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delegate_email",
+              "displayName": "delegate_email",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "backup_name",
+              "displayName": "backup_name",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "handed_off_at",
+              "displayName": "handed_off_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_at",
+              "displayName": "due_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "next_chase_at",
+              "displayName": "next_chase_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chase_count",
+              "displayName": "chase_count",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "69cabeb6-1dfa-4d13-ae1b-88ef17d04381",
+      "name": "Extra card?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [4480, 624],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Persist').first().json.extraCard }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "061d07ad-3300-45d8-82f5-b8af7c1058c4",
+      "name": "Insert Extra Card",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4704, 560],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XXdgoP5Tfnyrvccv",
+          "cachedResultName": "dash_cards"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "kind": "={{ $('Persist').first().json.extraCard.kind }}",
+            "signal_id": "={{ $('Persist').first().json.extraCard.signal_id }}",
+            "title": "={{ $('Persist').first().json.extraCard.title }}",
+            "preview": "={{ $('Persist').first().json.extraCard.preview }}",
+            "payload_json": "={{ $('Persist').first().json.extraCard.payload_json }}",
+            "status": "pending",
+            "created_at": "={{ $('Persist').first().json.extraCard.created_at }}"
+          },
+          "schema": [
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "signal_id",
+              "displayName": "signal_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preview",
+              "displayName": "preview",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload_json",
+              "displayName": "payload_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "12066749-7dd4-4936-85ab-7f5f1e035bd7",
+      "name": "Insert Feedback",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [4928, 624],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TOmm8lmsAu0of3EQ",
+          "cachedResultName": "dash_feedback"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "card_id": "={{ $('Persist').first().json.feedback.card_id }}",
+            "signal_id": "={{ $('Persist').first().json.feedback.signal_id }}",
+            "card_kind": "={{ $('Persist').first().json.feedback.card_kind }}",
+            "decision": "={{ $('Persist').first().json.feedback.decision }}",
+            "reason": "={{ $('Persist').first().json.feedback.reason }}",
+            "weight": "={{ $('Persist').first().json.feedback.weight }}",
+            "at": "={{ $('Persist').first().json.feedback.at }}"
+          },
+          "schema": [
+            {
+              "id": "card_id",
+              "displayName": "card_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "signal_id",
+              "displayName": "signal_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "card_kind",
+              "displayName": "card_kind",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "weight",
+              "displayName": "weight",
+              "type": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "at",
+              "displayName": "at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f8000165-1dab-4976-91eb-618797489063",
+      "name": "Decision Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5152, 624],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:$('Persist').first().json.decisionRow}];"
+      }
+    },
+    {
+      "id": "0afd8763-f935-4bde-a175-37674749066d",
+      "name": "Insert Decision Log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [5376, 624],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "oEIK1FHtPvF8DW9L",
+          "cachedResultName": "dash_decisions"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "54af87bb-0ec0-49cc-804a-5281e06d9cf3",
+      "name": "Act Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [5600, 624],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:$('Persist').first().json.reply}];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "553f84cd-9e91-4700-8ec4-a6d722a514a2",
+      "name": "Recent Decisions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [448, 1040],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_decisions",
+          "mode": "id",
+          "value": "oEIK1FHtPvF8DW9L"
+        },
+        "operation": "get",
+        "returnAll": true
+      }
+    },
+    {
+      "id": "55f98fa9-665e-4743-b81f-5e43f2eb7371",
+      "name": "Rate Limit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 1040],
+      "parameters": {
+        "jsCode": "const now=DateTime.now(); const recent=$input.all().map(i=>i.json).filter(r=>r&&r.decided_at).filter(r=>{ const d=DateTime.fromISO(String(r.decided_at)); return d.isValid && now.diff(d,'seconds').seconds<=60; }).length; const ok=recent<30; return [{json:{ok:ok,status:ok?200:400,body:{ok:false,error:{code:'BAD_REQUEST',message:'Too many decisions, try again in a minute',source:'app'}}}}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "444da431-ea95-48e1-aab9-943a606ea311",
+      "name": "Rate OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [896, 1040],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "888d056f-d3e8-4e03-83f2-488b514a1b7a",
+      "name": "Claim Card",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1120, 1040],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "decision",
+              "id": "decision",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "decided_at",
+              "id": "decided_at",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "decided_at": "={{ DateTime.now().toISO() }}",
+            "decision": "={{ $('Plan Card').first().json.decision }}",
+            "status": "deciding"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_cards",
+          "mode": "id",
+          "value": "XXdgoP5Tfnyrvccv"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $('Plan Card').first().json.card.id }}"
+            },
+            {
+              "condition": "eq",
+              "keyName": "status",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "options": {},
+        "operation": "update",
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "dde4470d-6cc5-4a2e-93c3-b732386384d5",
+      "name": "Claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1344, 1040],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ !!$json.id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c202a86f-f43e-4727-8daa-2ae06c8a46c5",
+      "name": "Claim Lost",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, 1200],
+      "parameters": {
+        "jsCode": "return [{json:{status:400,body:{ok:false,error:{code:'BAD_REQUEST',message:'This card was already decided',source:'app'}}}}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "82288bbe-3b36-4950-a9bb-86380a5603ac",
+      "name": "Release Card",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2300, 1200],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "decision",
+              "id": "decision",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "decided_at",
+              "id": "decided_at",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "decided_at": "",
+            "decision": "",
+            "status": "pending"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_cards",
+          "mode": "id",
+          "value": "XXdgoP5Tfnyrvccv"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $('Plan Card').first().json.card.id }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "options": {},
+        "operation": "update",
+        "resource": "row"
+      }
+    },
+    {
+      "id": "34469490-66ea-433b-80de-3705036950f4",
+      "name": "Release Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2520, 1200],
+      "parameters": {
+        "jsCode": "const p=$('Persist').first().json||{}; return [{json:{status:p.status||502,body:p.body||{error:{code:'UPSTREAM',message:'The decision could not be completed. Try again.',source:'app'}}}}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "4445ec16-6071-4681-8a5f-bbd20c71663c",
+      "name": "Notice Raw",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1700, 300],
+      "parameters": {
+        "jsCode": "const NL=String.fromCharCode(10);\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction rawMail(to,subject,body){ const CRLF=String.fromCharCode(13,10); const enc=/[^\\x00-\\x7F]/.test(subject)?'=?UTF-8?B?'+Buffer.from(subject,'utf8').toString('base64')+'?=':subject; const b=(Buffer.from(body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join(CRLF); const hs=['To: '+to,'Subject: '+enc,'MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64']; return Buffer.from(hs.join(CRLF)+CRLF+CRLF+b,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }\nfunction fmt(v){ const d=DateTime.fromISO(String(v||'')); return d.isValid?d.toFormat('ccc d LLL HH:mm'):''; }\nconst P=$('Plan Card').first().json; const g=P.gmail||{};\nif(g.kind!=='notice') return [{json:{raw:g.raw,threadId:g.threadId||null,noEmail:false}}];\nconst sig=P.sig||{}; let f={}; try{ f=JSON.parse(sig.facts_json||'{}')||{}; }catch(e){ f={}; }\nconst tw=$('Route').first().json.twentyUrl;\nconst team=$('Team · act').all().map(i=>i.json).filter(t=>t&&t.name);\nconst dm=team.find(t=>String(t.name).toLowerCase()===String(P.delegatedTo||'').toLowerCase());\nlet tid=''; if(ex('Twenty Op')){ const d=(($('Twenty Op').first().json||{}).data)||{}; const t=d.createTask||d.task||{}; tid=t.id?String(t.id):''; }\nif(!tid&&sig.task_id&&sig.task_id!=='creating') tid=sig.task_id;\nconst link=tid?tw+'/object/task/'+tid:'';\nconst quote=(f.is_request_to_owner&&f.is_request_to_owner.value)?(f.is_request_to_owner.quote||''):'';\nconst sens=!!((f.people_issue&&f.people_issue.value)||(f.bank_or_payroll_change&&f.bank_or_payroll_change.value));\nconst title=String(f.task_title||sig.subject||'').slice(0,80);\nconst L=['Hi '+String(P.delegatedTo||'').split(' ')[0]+',','','Please take this on: '+title+'.','','Asked by: '+(sig.from_name||'')+' <'+(sig.from_email||'')+'> on '+fmt(sig.received_at)+', subject \"'+(sig.subject||'')+'\"','Due: '+(f.deadline&&f.deadline.iso?fmt(f.deadline.iso):'no date set')];\nif(quote) L.push('They wrote: \"'+quote+'\"');\nif(sens) L.push('','This one needs care, so the owner will brief you directly.');\nL.push('','Task in Twenty: '+link,'','Please update the task or reply with status.');\nif(!dm||!dm.email) return [{json:{raw:null,threadId:null,noEmail:true}}];\nreturn [{json:{raw:rawMail(dm.email,'Task for you: '+title,L.join(NL)),threadId:null,noEmail:false}}];\n",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "be131ee6-951f-4eae-a1f6-a47ce60df5d5",
+      "name": "Signals · cards",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1500, 700],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_signals",
+          "mode": "id",
+          "value": "QFYQY31CrGI9dfER"
+        },
+        "operation": "get",
+        "returnAll": true
+      }
+    },
+    {
+      "name": "Outlook draft? · act",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2712, 760],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!($('Plan Card').first().json.gmail || {}).outlook }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8f9da73c-ef5e-413f-8116-b979d779f73e"
+    },
+    {
+      "name": "Outlook req · act",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 760],
+      "parameters": {
+        "jsCode": "return [{json:$('Plan Card').first().json.gmail.outlook}];"
+      },
+      "id": "f3aecb33-22af-4efc-a2a8-3f0fe51a1ef4"
+    },
+    {
+      "name": "Outlook · act",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [3112, 760],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "3dfab85f-1190-44f9-a7af-24e0020e7813"
+    },
+    {
+      "name": "Outlook as Gmail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3312, 760],
+      "parameters": {
+        "jsCode": "// the Outlook answer in the shape Persist reads from Gmail Op ({id} or {error})\nconst j=$input.first().json||{};\nreturn [{json:j.ok?{id:j.id,provider:'outlook'}:{error:{message:String((j.error&&j.error.message)||'Outlook did not save the draft')},provider:'outlook'}}];"
+      },
+      "id": "9d37e233-385c-4799-a1ca-32ea371df287"
+    }
+  ],
+  "connections": {
+    "WH engine/run": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · api": {
+      "main": [
+        [
+          {
+            "node": "Survey · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH signals/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH signals/get": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH cards/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH cards/act": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH delegations/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH engine/status": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH rules/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH rules/delete": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH rules/add": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH rules/reset": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH digests/list": {
+      "main": [
+        [
+          {
+            "node": "Settings · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Survey · api": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Op",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Op": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Exec Engine Run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Signals · api",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cards · api",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Card · act",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delegations · api",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "State · api",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Learned · api",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Rule",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reset Rules",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Digests · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exec Engine Run": {
+      "main": [
+        [
+          {
+            "node": "Run Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signals · api": {
+      "main": [
+        [
+          {
+            "node": "Signals Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signals Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cards Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Card · act": {
+      "main": [
+        [
+          {
+            "node": "Signal · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signal · act": {
+      "main": [
+        [
+          {
+            "node": "Team · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Team · act": {
+      "main": [
+        [
+          {
+            "node": "Plan Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Card": {
+      "main": [
+        [
+          {
+            "node": "Card OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Card OK?": {
+      "main": [
+        [
+          {
+            "node": "Recent Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty op?": {
+      "main": [
+        [
+          {
+            "node": "Twenty Op",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail op?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Op": {
+      "main": [
+        [
+          {
+            "node": "Gmail op?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail op?": {
+      "main": [
+        [
+          {
+            "node": "Notice Raw",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Persist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delegations · api": {
+      "main": [
+        [
+          {
+            "node": "Signals · deleg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signals · deleg": {
+      "main": [
+        [
+          {
+            "node": "Delegations Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delegations Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State · api": {
+      "main": [
+        [
+          {
+            "node": "Health · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health · api": {
+      "main": [
+        [
+          {
+            "node": "Signals · status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signals · status": {
+      "main": [
+        [
+          {
+            "node": "Delegations · status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delegations · status": {
+      "main": [
+        [
+          {
+            "node": "Cards · status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cards · status": {
+      "main": [
+        [
+          {
+            "node": "Status Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Learned · api": {
+      "main": [
+        [
+          {
+            "node": "EA Rules · api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EA Rules · api": {
+      "main": [
+        [
+          {
+            "node": "Rules Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Rule": {
+      "main": [
+        [
+          {
+            "node": "Toggle Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Toggle Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset Rules": {
+      "main": [
+        [
+          {
+            "node": "Bump Rules Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bump Rules Version": {
+      "main": [
+        [
+          {
+            "node": "Reset Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digests · api": {
+      "main": [
+        [
+          {
+            "node": "Digests Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digests Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Op": {
+      "main": [
+        [
+          {
+            "node": "Persist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist": {
+      "main": [
+        [
+          {
+            "node": "Persist OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist OK?": {
+      "main": [
+        [
+          {
+            "node": "Save Card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Release Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Card": {
+      "main": [
+        [
+          {
+            "node": "Save Signal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Signal": {
+      "main": [
+        [
+          {
+            "node": "Delegation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delegation?": {
+      "main": [
+        [
+          {
+            "node": "Insert Delegation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extra card?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Delegation": {
+      "main": [
+        [
+          {
+            "node": "Extra card?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extra card?": {
+      "main": [
+        [
+          {
+            "node": "Insert Extra Card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Extra Card": {
+      "main": [
+        [
+          {
+            "node": "Insert Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Feedback": {
+      "main": [
+        [
+          {
+            "node": "Decision Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision Row": {
+      "main": [
+        [
+          {
+            "node": "Insert Decision Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Decision Log": {
+      "main": [
+        [
+          {
+            "node": "Act Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Act Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recent Decisions": {
+      "main": [
+        [
+          {
+            "node": "Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate Limit": {
+      "main": [
+        [
+          {
+            "node": "Rate OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate OK?": {
+      "main": [
+        [
+          {
+            "node": "Claim Card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Card": {
+      "main": [
+        [
+          {
+            "node": "Claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claimed?": {
+      "main": [
+        [
+          {
+            "node": "Twenty op?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claim Lost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Lost": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Card": {
+      "main": [
+        [
+          {
+            "node": "Release Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notice Raw": {
+      "main": [
+        [
+          {
+            "node": "Outlook draft? · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cards · api": {
+      "main": [
+        [
+          {
+            "node": "Signals · cards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signals · cards": {
+      "main": [
+        [
+          {
+            "node": "Cards Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook draft? · act": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · act",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail Op",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · act": {
+      "main": [
+        [
+          {
+            "node": "Outlook · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook · act": {
+      "main": [
+        [
+          {
+            "node": "Outlook as Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook as Gmail": {
+      "main": [
+        [
+          {
+            "node": "Persist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

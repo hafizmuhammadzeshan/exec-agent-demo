@@ -1,0 +1,1772 @@
+{
+  "id": "7GA28XeGdBUiRc83",
+  "name": "DASH · Inbox",
+  "nodes": [
+    {
+      "id": "6f6feb6c-dc66-4bc4-bfd1-e1b1d5c65362",
+      "name": "WH inbox/digest",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/inbox/digest",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "20deb93c-4e50-4b1e-a76f-ddf2658e385f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "d66a0500-9589-4f56-976c-d8fcd9cb8648",
+      "name": "Settings · inbox",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 224],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "88135432-31d4-4238-bdd6-73f587318be8",
+      "name": "WH inbox/scan",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 192],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/inbox/scan",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "7feaafd7-cf85-4bc4-9584-81709469401c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "0f887add-8919-4a3a-80ba-577ddd442ef8",
+      "name": "WH inbox/act",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 384],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/inbox/act",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "ca8797da-4962-4604-bf07-22bbd4bf2b8b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "2d4f5c5d-99c3-4634-ae1c-3a2d77febb77",
+      "name": "Prep · inbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 224],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\ntry {\nconst EPS=[['WH inbox/digest','digest'],['WH inbox/scan','scan'],['WH inbox/act','act'],['WH inbox/reply/act','reply']];\nlet ep=null, body={};\nfor(const x of EPS){ if($(x[0]).isExecuted){ ep=x[1]; body=$(x[0]).first().json.body||{}; break; } }\nconst s=readSettings($input.all()); const g=gate(body,s); if(g) return stop(g);\nconst tz=body.tz||s.timezone; const focus=body.focus||'everything';\nconst c={go:true,ep,tz,focus};\nconst it=s.integrations||{}; const twentyUrl=it.twentyUrl?String(it.twentyUrl).replace(/[/]+$/,''):'';\nif(ep==='digest'){ const range=body.range===undefined||body.range===null?'today':body.range; if(['today','3days'].indexOf(range)===-1) return stop(fail('BAD_REQUEST','range must be today or 3days')); return [{json:Object.assign(c,{range})}]; }\nif(ep==='scan') return [{json:c}];\nif(ep==='act'){\n  if(body.id===undefined||body.id===null||String(body.id).trim()==='') return stop(fail('BAD_REQUEST','id is required'));\n  if(['approve','reject'].indexOf(body.decision)===-1) return stop(fail('BAD_REQUEST','decision must be approve or reject'));\n  return [{json:Object.assign(c,{id:String(body.id).trim(),decision:body.decision,twentyUrl})}];\n}\nif(ep==='reply'){\n  if(body.id===undefined||body.id===null||String(body.id).trim()==='') return stop(fail('BAD_REQUEST','id is required'));\n  if(['draft','log','reject'].indexOf(body.decision)===-1) return stop(fail('BAD_REQUEST','decision must be draft, log or reject'));\n  const txt=typeof body.body==='string'?body.body:'';\n  if(body.decision==='draft'&&!txt.trim()) return stop(fail('BAD_REQUEST','body is required to save a draft'));\n  if(txt.length>20000) return stop(fail('BAD_REQUEST','body is too long'));\n  return [{json:Object.assign(c,{id:String(body.id).trim(),decision:body.decision,body:txt,twentyUrl})}];\n}\nreturn stop(fail('BAD_REQUEST','Unknown endpoint'));\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "5225793d-1bb3-418a-b33f-d4352bb6023d",
+      "name": "Route · inbox",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [672, 192],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "operation": "false",
+                      "singleValue": true,
+                      "type": "boolean"
+                    }
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "error"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "digest"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "digest"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "scan"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "scan"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "act"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "act"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ep }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "reply"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "reply"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cabd7596-c8cf-404d-a350-24b2c775d2e9",
+      "name": "Respond · inbox",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [2912, 368],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "538fa33d-c432-4ae7-9a46-8b9b25870f8c",
+      "name": "Get Digest Rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2016, 96],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zB09mmofWiEV497S",
+          "cachedResultName": "dash_inbox_digest"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b4b1ec0c-8dcd-40a9-a76a-5f6e163c9e83",
+      "name": "Get Inbox Emails",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 96],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "iwOJWsVIklpLP3Y4",
+          "cachedResultName": "dash_inbox_emails"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "17b83f9c-e618-4e40-90d2-a8b3e6a6e45b",
+      "name": "Get Pending Suggestions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 96],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "e7eWERLULRPfqlrB",
+          "cachedResultName": "dash_inbox_suggestions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "268d5dce-02f1-499d-b00c-88307f02736c",
+      "name": "Final · digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 96],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');if(!d.isValid)return null;const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\ntry {\nconst p=$('Prep · inbox').first().json; const tz=p.tz;\nconst row=$('Get Digest Rows').all().map(i=>i.json).find(r=>r&&r.range===p.range)||null;\nconst now=DateTime.now().setZone(tz); const tStart=now.startOf('day');\nlet wS=p.range==='today'?tStart:tStart.minus({days:2}); let wE=now;\nif(row&&row.window_start){ const a=toDt(row.window_start); if(a&&a.isValid) wS=a.setZone(tz); const b=toDt(row.window_end); if(b&&b.isValid) wE=b.setZone(tz); }\nconst upper=DateTime.max(wE,now);\nconst inWin=rows($('Get Inbox Emails').all()).map(r=>({r,d:toDt(r.received_at)})).filter(x=>x.d&&x.d.isValid&&x.d>=wS&&x.d<=upper).filter(x=>keepFocus(x.r.focus||null,p.focus)).sort((a,b)=>b.d.toMillis()-a.d.toMillis());\nconst high=inWin.filter(x=>x.r.importance==='high');\nconst important=high.slice(0,10).map(x=>({id:x.r.message_id,threadId:x.r.thread_id,from:x.r.from_name||x.r.from_email,subject:x.r.subject,summary:x.r.summary||null,reason:x.r.reason||null,receivedAt:x.d.setZone(tz).toISO({suppressMilliseconds:true}),focus:x.r.focus||null,url:x.r.url}));\nconst today=now.toISODate();\nconst suggestions=rows($('Get Pending Suggestions').all()).filter(r=>r.status==='pending').filter(r=>keepFocus(r.focus||null,p.focus)).sort((a,b)=>{const x=toDt(a.email_received_at),y=toDt(b.email_received_at);return (y?y.toMillis():0)-(x?x.toMillis():0);}).map(r=>{const due=r.due||null; return {id:String(r.id),title:r.title,due:due,dueLabel:dueLabel(due,tz,!!due&&due<today),focus:r.focus||null,notes:r.notes||null,reason:r.reason||null,createdAt:iso(r.createdAt,tz),email:{id:r.message_id,threadId:r.thread_id,from:r.email_from,subject:r.email_subject,receivedAt:iso(r.email_received_at,tz),url:r.email_url}};});\nconst replies=rows($input.all()).filter(r=>r.status==='pending').filter(r=>keepFocus(r.focus||null,p.focus)).sort((a,b)=>{const x=toDt(a.received_at),y=toDt(b.received_at);return (y?y.toMillis():0)-(x?x.toMillis():0);}).map(r=>({id:String(r.id),threadId:r.thread_id,from:r.from_name||r.from_email,fromEmail:r.from_email,subject:r.subject,ask:r.ask||null,draft:r.draft||'',receivedAt:iso(r.received_at,tz),focus:r.focus||null,url:r.email_url}));\nlet highlights=[]; try{ highlights=JSON.parse((row&&row.highlights_json)||'[]'); }catch(e){}\nconst data={range:p.range,window:{start:wS.toISO({suppressMilliseconds:true}),end:wE.toISO({suppressMilliseconds:true})},scannedAt:row?iso(row.scanned_at,tz):null,summary:row&&row.summary?row.summary:null,highlights:Array.isArray(highlights)?highlights:[],counts:{total:inWin.length,important:high.length,suggested:suggestions.length,replies:replies.length},important:important,suggestions:suggestions,replies:replies};\nreturn [{json:ok(data,tz,'gmail',row&&row.last_error?{warning:'Last inbox scan failed: '+row.last_error}:undefined)}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "8443c680-5208-4e52-98bc-f948f502073c",
+      "name": "Run Inbox Scan",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [2464, 288],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UFmhtW7khLTWSzbZ"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8d68d4ef-f953-43e2-ab50-851c6fe36092",
+      "name": "Final · scan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 288],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\ntry {\nconst p=$('Prep · inbox').first().json; const r=$input.first().json||{};\nif(r.error&&typeof r.error==='object') return stop(fail('UPSTREAM_ERROR','Inbox scan failed: '+errMsg(r).slice(0,300),'gmail'));\nif(typeof r.error==='string'&&r.error){\n  if(/not connected/i.test(r.error)) return stop(fail('NOT_CONNECTED','Gmail is not connected','gmail'));\n  if(/locked/i.test(r.error)) return stop(fail('LOCKED','Dashboard is locked'));\n  return stop(fail('UPSTREAM_ERROR',r.error,/^(Classifier|Digest)/.test(r.error)?'llm':'gmail'));\n}\nreturn [{json:ok({scannedAt:r.scannedAt?iso(r.scannedAt,p.tz):null,newEmails:r.newEmails||0,newSuggestions:r.newSuggestions||0,newReplies:r.newReplies||0},p.tz,'gmail')}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "d2a46fb7-ff7c-49e1-a67d-80c2006d446d",
+      "name": "Get Suggestion",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [896, 576],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "e7eWERLULRPfqlrB",
+          "cachedResultName": "dash_inbox_suggestions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1499691d-1407-42b4-92ae-105417e4bd34",
+      "name": "Plan Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 576],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\ntry {\nconst p=$('Prep · inbox').first().json; const row=rows($input.all()).find(r=>String(r.id)===p.id);\nif(!row) return stop(fail('NOT_FOUND','Suggestion '+p.id+' not found'));\nif(row.status!=='pending') return stop(fail('BAD_REQUEST','This suggestion was already decided ('+row.status+')'));\nconst now=DateTime.now().toISO();\nif(p.decision==='reject') return [{json:{go:true,action:'reject',id:p.id,status:'rejected',twenty_task_id:'',twenty_task_url:'',decided_at:now,tz:p.tz}}];\nif(!p.twentyUrl) return stop(fail('NOT_CONNECTED','Twenty is not connected (set integrations.twentyUrl in settings)','twenty'));\nconst body={title:row.title,status:'TODO'};\nif(row.due){ const d=DateTime.fromISO(String(row.due),{zone:p.tz}); if(d.isValid) body.dueAt=d.set({hour:9,minute:0,second:0,millisecond:0}).toUTC().toISO(); }\n// Twenty has no custom \"focus\" field on Task yet, so focus is not sent (Twenty rejects unknown fields).\nbody.bodyV2={markdown:(row.notes?row.notes+'\\n\\n':'')+'From email: ['+(row.email_subject||'email')+']('+(row.email_url||'')+') from '+(row.email_from||'unknown')};\nreturn [{json:{go:true,action:'approve',id:p.id,tz:p.tz,twentyUrl:p.twentyUrl,url:p.twentyUrl+'/rest/tasks',payload:body}}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "dfdd1fd4-168f-430a-aca4-2056b427fee0",
+      "name": "Route · decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1344, 560],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "error",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "reject",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "reject"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "approve",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "approve"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e321da65-c088-4c49-9f8b-d44e95671c1a",
+      "name": "Save Decision",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 608],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "e7eWERLULRPfqlrB",
+          "cachedResultName": "dash_inbox_suggestions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.status }}",
+            "twenty_task_id": "={{ $json.twenty_task_id }}",
+            "twenty_task_url": "={{ $json.twenty_task_url }}",
+            "decided_at": "={{ $json.decided_at }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "twenty_task_id",
+              "displayName": "twenty_task_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "twenty_task_url",
+              "displayName": "twenty_task_url",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "55c6981f-5543-4787-82bb-8f5ff95642bf",
+      "name": "Create Twenty Task · inbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1568, 752],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "be128d35-8304-4f17-8c0e-127b6656b36c",
+      "name": "Check Twenty",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1792, 752],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');if(!d.isValid)return null;const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\ntry {\n\nconst pl=$('Plan Decision').first().json; const j=$input.first().json||{};\nif(j.error) return stop(connErr(errMsg(j),'Twenty','twenty'));\nconst d=j.data||{}; const t=d.createTask||d.task||d.Task||j;\nif(!t||!t.id) return stop(fail('UPSTREAM_ERROR','Twenty returned no task id','twenty'));\nreturn [{json:{go:true,action:'approve',id:pl.id,status:'approved',twenty_task_id:String(t.id),twenty_task_url:pl.twentyUrl+'/object/task/'+t.id,decided_at:DateTime.now().toISO(),tz:pl.tz}}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "28e5f517-ab24-42a9-a754-0f86ab63914c",
+      "name": "Task Created?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2016, 752],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "a1d3caa3-e6d8-48d7-9fc6-b1537d2ddbae",
+      "name": "Log Decision · inbox",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 608],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "oEIK1FHtPvF8DW9L",
+          "cachedResultName": "dash_decisions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "needs_you_id": "={{ \"inbox:\" + $json.id }}",
+            "title": "={{ \"Task from email: \" + $json.title }}",
+            "decision": "={{ $json.status === \"approved\" ? \"approve\" : \"reject\" }}",
+            "via": "app",
+            "decided_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "needs_you_id",
+              "displayName": "needs_you_id",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "via",
+              "displayName": "via",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "type": "dateTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "063d7aaf-9664-47bb-a78a-dcfcc7558496",
+      "name": "Final · act",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 608],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction gate(body,s){if(!s)return fail('INTERNAL','Settings row is missing');if(s.locked)return fail('LOCKED','Dashboard is locked');const tz=body.tz||s.timezone;if(!validTz(tz))return fail('BAD_REQUEST','tz must be a valid IANA timezone');const f=body.focus||'everything';if(['everything','personal','family','work'].indexOf(f)===-1)return fail('BAD_REQUEST','focus must be everything, personal, family or work');return null;}\nfunction keepFocus(f,focus){return focus==='everything'||f===focus;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\nfunction toDt(v){if(!v)return null;if(v instanceof Date)return DateTime.fromJSDate(v);return DateTime.fromISO(String(v));}\nfunction iso(v,tz){const d=toDt(v);return d&&d.isValid?d.setZone(tz).toISO({suppressMilliseconds:true}):null;}\nfunction dueLabel(due,tz,overdue){if(!due)return null;const today=DateTime.now().setZone(tz).startOf('day');const d=DateTime.fromISO(due,{zone:tz}).startOf('day');if(!d.isValid)return null;const diff=Math.round(d.diff(today,'days').days);let l;if(diff===0)l='Today';else if(diff===1)l='Tomorrow';else if(diff>1&&diff<=6)l=d.toFormat('ccc');else l=d.toFormat(d.year===today.year?'d LLL':'d LLL yyyy');return overdue?'Due '+l:l;}\ntry {\n\nconst src=$('Check Twenty').isExecuted?$('Check Twenty').first().json:$('Plan Decision').first().json;\nconst saved=($('Save Decision').first()||{}).json||{};\nif(saved.error) return stop(fail('INTERNAL','Could not save the decision: '+errMsg(saved)));\nreturn [{json:ok({id:src.id,status:src.status,taskId:src.twenty_task_id||null,taskUrl:src.twenty_task_url||null},src.tz,src.status==='approved'?'twenty':'app')}];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }"
+      }
+    },
+    {
+      "id": "249864aa-db20-4c7a-bb47-96cbdb858acd",
+      "name": "WH inbox/reply/act",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 900],
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "POST",
+        "options": {},
+        "path": "dash/inbox/reply/act",
+        "responseMode": "responseNode"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      },
+      "webhookId": "981da398-929b-4208-8137-34ed465b9f94"
+    },
+    {
+      "id": "33e3fe52-cb85-4548-8527-9ffc56509628",
+      "name": "Get Pending Replies",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [900, 200],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_replies",
+          "mode": "id",
+          "value": "zIcFqQXl5HgE2SSy"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "status",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "get",
+        "resource": "row",
+        "returnAll": true
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "9045289d-176c-42ef-a9cd-577089c32807",
+      "name": "Get Reply",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [700, 900],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_replies",
+          "mode": "id",
+          "value": "zIcFqQXl5HgE2SSy"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "limit": 1,
+        "matchType": "allConditions",
+        "operation": "get",
+        "resource": "row",
+        "returnAll": false
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "a1387275-d563-4583-9c3d-d2d5246d3daa",
+      "name": "Plan Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 900],
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction rows(items){return items.map(i=>i.json).filter(j=>j&&j.id!==undefined&&j.id!==null);}\ntry {\nconst p=$('Prep · inbox').first().json; const row=rows($input.all()).find(r=>String(r.id)===p.id);\nif(!row) return stop(fail('NOT_FOUND','Reply '+p.id+' not found'));\nif(row.status!=='pending') return stop(fail('BAD_REQUEST','This reply was already decided ('+row.status+')'));\nconst now=DateTime.now().toISO();\nconst base={go:true,id:p.id,tz:p.tz};\nif(p.decision==='reject') return [{json:Object.assign(base,{action:'reject',status:'rejected',draft_body:'',gmail_draft_id:'',twenty_task_id:'',twenty_task_url:'',decided_at:now})}];\nif(p.decision==='draft'){\n  const clean=s=>String(s||'').replace(/[\\r\\n]+/g,' ').trim();\n  const to=clean(row.reply_to||row.from_email);\n  if(!to) return stop(fail('BAD_REQUEST','This email has no address to reply to'));\n  let subj=clean(row.subject); if(!/^re:/i.test(subj)) subj='Re: '+subj;\n  const encSubj=/[^\\x00-\\x7F]/.test(subj)?'=?UTF-8?B?'+Buffer.from(subj,'utf8').toString('base64')+'?=':subj;\n  const mid=clean(row.rfc_message_id); const refs=(clean(row.rfc_references)+' '+mid).trim();\n  const lines=['To: '+to,'Subject: '+encSubj];\n  if(mid) lines.push('In-Reply-To: '+mid);\n  if(refs) lines.push('References: '+refs);\n  lines.push('MIME-Version: 1.0','Content-Type: text/plain; charset=\"UTF-8\"','Content-Transfer-Encoding: base64');\n  const bodyB64=(Buffer.from(p.body,'utf8').toString('base64').match(/.{1,76}/g)||['']).join('\\r\\n');\n  const msg=lines.join('\\r\\n')+'\\r\\n\\r\\n'+bodyB64;\n  const raw=Buffer.from(msg,'utf8').toString('base64').replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');\n  const outlook=/outlook[.](live|office)[.]com/.test(String(row.email_url||''))||String(row.message_id||'').length>40;\n  if(outlook) return [{json:Object.assign(base,{action:'draft',body:p.body,outlook:true,olReq:{op:'draft',replyToId:row.message_id,to:to,body:p.body}})}];\n  return [{json:Object.assign(base,{action:'draft',body:p.body,outlook:false,gmail:{message:{threadId:row.thread_id,raw:raw}}})}];\n}\nif(!p.twentyUrl) return stop(fail('NOT_CONNECTED','Twenty is not connected (set integrations.twentyUrl in settings)','twenty'));\nconst who=row.from_name||row.from_email;\nconst title=('Reply to '+who+': '+(row.subject||'')).slice(0,140);\nconst md=(row.ask?row.ask+'\\n\\n':'')+'Email: ['+(row.subject||'email')+']('+(row.email_url||'')+') from '+(row.from_name||'')+' '+(row.from_email||'')+'\\n\\nDraft reply:\\n\\n'+(p.body&&p.body.trim()?p.body:(row.draft||''));\nreturn [{json:Object.assign(base,{action:'log',twentyUrl:p.twentyUrl,url:p.twentyUrl+'/rest/tasks',payload:{title:title,status:'TODO',bodyV2:{markdown:md}}})}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "3ff5d0f6-81e5-447e-abd1-99a26a344922",
+      "name": "Route · reply",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1140, 900],
+      "parameters": {
+        "options": {},
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.go }}",
+                    "operator": {
+                      "operation": "false",
+                      "singleValue": true,
+                      "type": "boolean"
+                    }
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "error"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "reject"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "reject"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "draft"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "draft"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "log"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "log"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "109c6fd4-c479-4ccd-a5a1-ac82a766948d",
+      "name": "Save Gmail Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1360, 900],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json.gmail) }}",
+        "method": "POST",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts"
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0szcZaYWvTDsV7QB",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "82e9ca6c-ea5f-41ba-99e0-5c738bf43971",
+      "name": "Check Sent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1580, 900],
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\ntry {\nconst pl=$('Plan Reply').first().json; const j=$input.first().json||{};\nif(j.error){ const m=errMsg(j); if(/403|insufficient|scope|permission|forbidden/i.test(m)) return stop(fail('NOT_CONNECTED','Gmail is connected without permission to create drafts. Reconnect the Gmail credential with compose access.','gmail')); return stop(connErr(m,'Gmail','gmail')); }\nif(!j.id) return stop(fail('UPSTREAM_ERROR','Gmail returned no draft id, so no draft was saved','gmail'));\nreturn [{json:{go:true,id:pl.id,tz:pl.tz,status:'drafted',draft_body:pl.body,gmail_draft_id:String(j.id),twenty_task_id:'',twenty_task_url:'',decided_at:DateTime.now().toISO()}}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "8abdc97e-96dc-47ce-9531-f67e957c933f",
+      "name": "Create Reply Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1360, 1100],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpBearerAuth",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "={{ $json.url }}"
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "e2e68e20-af8e-4962-9896-5e50f8aa905c",
+      "name": "Check Reply Task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1580, 1100],
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction connErr(msg,label,source){if(/404|not found/i.test(msg))return fail('NOT_FOUND',label+': not found',source);return (/credential|401|403|invalid_grant|unauthor|token|no access|not connected|ENOTFOUND|ECONNREFUSED/i.test(msg)||!msg)?fail('NOT_CONNECTED',label+' is not connected',source):fail('UPSTREAM_ERROR',label+' request failed: '+msg.slice(0,300),source);}\ntry {\nconst pl=$('Plan Reply').first().json; const j=$input.first().json||{};\nif(j.error) return stop(connErr(errMsg(j),'Twenty','twenty'));\nconst d=j.data||{}; const t=d.createTask||d.task||d.Task||j;\nif(!t||!t.id) return stop(fail('UPSTREAM_ERROR','Twenty returned no task id','twenty'));\nreturn [{json:{go:true,id:pl.id,tz:pl.tz,status:'logged',draft_body:'',gmail_draft_id:'',twenty_task_id:String(t.id),twenty_task_url:pl.twentyUrl+'/object/task/'+t.id,decided_at:DateTime.now().toISO()}}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "bf315a23-95f5-4aff-a73c-98dd9f225e90",
+      "name": "Reply Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1800, 1000],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.go }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fe21fde7-93c2-4653-a5d8-9a6fad4d05bd",
+      "name": "Save Reply Decision",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2020, 900],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "draft_body",
+              "id": "draft_body",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "gmail_draft_id",
+              "id": "gmail_draft_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "twenty_task_id",
+              "id": "twenty_task_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "twenty_task_url",
+              "id": "twenty_task_url",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "decided_at",
+              "id": "decided_at",
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "decided_at": "={{ $json.decided_at }}",
+            "sent_body": "={{ $json.sent_body }}",
+            "sent_message_id": "={{ $json.sent_message_id }}",
+            "status": "={{ $json.status }}",
+            "twenty_task_id": "={{ $json.twenty_task_id }}",
+            "twenty_task_url": "={{ $json.twenty_task_url }}",
+            "draft_body": "={{ $json.draft_body }}",
+            "gmail_draft_id": "={{ $json.gmail_draft_id }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_inbox_replies",
+          "mode": "id",
+          "value": "zIcFqQXl5HgE2SSy"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "update",
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "395d1e13-e31c-40dc-be7f-33f15f151c8c",
+      "name": "Log Reply Decision",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 900],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "needs_you_id",
+              "id": "needs_you_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "title",
+              "id": "title",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "decision",
+              "id": "decision",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "via",
+              "id": "via",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "decided_at",
+              "id": "decided_at",
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "decided_at": "={{ $now.toISO() }}",
+            "decision": "={{ ({drafted:'draft',logged:'log',rejected:'reject'})[$json.status] || $json.status }}",
+            "needs_you_id": "={{ 'inbox-reply:' + $json.id }}",
+            "title": "={{ 'Reply to ' + ($json.from_name || $json.from_email) + ': ' + $json.subject }}",
+            "via": "app"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "dash_decisions",
+          "mode": "id",
+          "value": "oEIK1FHtPvF8DW9L"
+        },
+        "operation": "insert",
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "5c6d7cfe-a887-4a89-bc39-8e5f25bb0d68",
+      "name": "Final · reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2460, 900],
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction nowIso(tz){const d=DateTime.now().setZone(tz||'Asia/Karachi');return (d.isValid?d:DateTime.now()).toISO({suppressMilliseconds:true});}\nfunction ok(data,tz,source,extra){return {status:200,body:{ok:true,data:data,meta:Object.assign({fetchedAt:nowIso(tz),source:source||'app',nextCursor:null},extra||{})}};}\nfunction fail(code,message,source){const e={code:code,message:message};if(source)e.source=source;return {status:ERR[code]||500,body:{ok:false,error:e}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\ntry {\nconst src=$('Check Outlook Draft').isExecuted?$('Check Outlook Draft').first().json:$('Check Sent').isExecuted?$('Check Sent').first().json:($('Check Reply Task').isExecuted?$('Check Reply Task').first().json:$('Plan Reply').first().json);\nconst saved=($('Save Reply Decision').first()||{}).json||{};\nif(saved.error) return stop(fail('INTERNAL','Could not save the decision: '+errMsg(saved)));\nconst logged=src.status==='logged';\nreturn [{json:ok({id:src.id,status:src.status,taskId:logged?src.twenty_task_id:null,taskUrl:logged?src.twenty_task_url:null},src.tz,src.status==='drafted'?(src.provider==='outlook'?'outlook':'gmail'):(logged?'twenty':'app'),src.status==='drafted'?{note:src.provider==='outlook'?'Saved as an Outlook draft. It was not sent. Open Outlook to send it.':'Saved as a Gmail draft. It was not sent. Open Gmail to send it.'}:undefined)}];\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { go: false }) }]; }",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "name": "Outlook reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 1100],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.outlook }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "95d14c24-8d0b-4283-8e5a-c9a13d109df3"
+    },
+    {
+      "name": "Outlook req · reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1360, 1100],
+      "parameters": {
+        "jsCode": "return [{json:$json.olReq}];"
+      },
+      "id": "94f656a2-4dbd-4bd1-92f0-19cb2044aeb2"
+    },
+    {
+      "name": "Outlook · reply",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1560, 1100],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "b7b76d81-6294-42df-98ef-310efe1fba7a"
+    },
+    {
+      "name": "Check Outlook Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1760, 1100],
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction fail(code,message,source){return {status:ERR[code]||500,body:{ok:false,error:{code:code,message:message,source:source||'app'}}};}\nfunction stop(r){return [{json:Object.assign(r,{go:false})}];}\nconst pl=$('Plan Reply').first().json; const j=$input.first().json||{};\nif(!j.ok){ const m=String((j.error&&j.error.message)||'Outlook did not save the draft');\n  if(j.connected===false||/401|403|token|consent|permission|denied/i.test(m)) return stop(fail('NOT_CONNECTED','Outlook is not connected with permission to save drafts: '+m.slice(0,160),'outlook'));\n  return stop(fail('UPSTREAM_ERROR','Outlook: '+m.slice(0,200),'outlook')); }\nreturn [{json:{go:true,id:pl.id,tz:pl.tz,status:'drafted',provider:'outlook',draft_body:pl.body,gmail_draft_id:String(j.id),twenty_task_id:'',twenty_task_url:'',decided_at:DateTime.now().toISO()}}];"
+      },
+      "id": "0eea36f5-b1c6-4d45-aed4-73a73a54bda9"
+    }
+  ],
+  "connections": {
+    "WH inbox/digest": {
+      "main": [
+        [
+          {
+            "node": "Settings · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · inbox": {
+      "main": [
+        [
+          {
+            "node": "Prep · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH inbox/scan": {
+      "main": [
+        [
+          {
+            "node": "Settings · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH inbox/act": {
+      "main": [
+        [
+          {
+            "node": "Settings · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · inbox": {
+      "main": [
+        [
+          {
+            "node": "Route · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · inbox": {
+      "main": [
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Digest Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Inbox Scan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Suggestion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Digest Rows": {
+      "main": [
+        [
+          {
+            "node": "Get Inbox Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Inbox Emails": {
+      "main": [
+        [
+          {
+            "node": "Get Pending Suggestions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · digest": {
+      "main": [
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Inbox Scan": {
+      "main": [
+        [
+          {
+            "node": "Final · scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · scan": {
+      "main": [
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Suggestion": {
+      "main": [
+        [
+          {
+            "node": "Plan Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Decision": {
+      "main": [
+        [
+          {
+            "node": "Route · decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · decision": {
+      "main": [
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Decision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Twenty Task · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Decision": {
+      "main": [
+        [
+          {
+            "node": "Log Decision · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Twenty Task · inbox": {
+      "main": [
+        [
+          {
+            "node": "Check Twenty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Twenty": {
+      "main": [
+        [
+          {
+            "node": "Task Created?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Created?": {
+      "main": [
+        [
+          {
+            "node": "Save Decision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Decision · inbox": {
+      "main": [
+        [
+          {
+            "node": "Final · act",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · act": {
+      "main": [
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH inbox/reply/act": {
+      "main": [
+        [
+          {
+            "node": "Settings · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending Suggestions": {
+      "main": [
+        [
+          {
+            "node": "Get Pending Replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending Replies": {
+      "main": [
+        [
+          {
+            "node": "Final · digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Reply": {
+      "main": [
+        [
+          {
+            "node": "Plan Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Reply": {
+      "main": [
+        [
+          {
+            "node": "Route · reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route · reply": {
+      "main": [
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Reply Decision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Outlook reply?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Reply Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Sent": {
+      "main": [
+        [
+          {
+            "node": "Reply Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Reply Task": {
+      "main": [
+        [
+          {
+            "node": "Check Reply Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Reply Task": {
+      "main": [
+        [
+          {
+            "node": "Reply Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Done?": {
+      "main": [
+        [
+          {
+            "node": "Save Reply Decision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Reply Decision": {
+      "main": [
+        [
+          {
+            "node": "Log Reply Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Reply Decision": {
+      "main": [
+        [
+          {
+            "node": "Final · reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · reply": {
+      "main": [
+        [
+          {
+            "node": "Respond · inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Check Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook reply?": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · reply": {
+      "main": [
+        [
+          {
+            "node": "Outlook · reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook · reply": {
+      "main": [
+        [
+          {
+            "node": "Check Outlook Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Outlook Draft": {
+      "main": [
+        [
+          {
+            "node": "Reply Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

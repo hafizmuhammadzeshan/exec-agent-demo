@@ -1,0 +1,875 @@
+{
+  "id": "nnstYhSAaibuxRv7",
+  "name": "DASH · Security unlock",
+  "nodes": [
+    {
+      "id": "a4da6857-893b-4f44-ba79-5cd741309599",
+      "name": "WH security/status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/security/status",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "1331612a-7d35-426c-9e3d-5587b2e61de0",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "ffceec25-6577-4d99-9a37-84e9dd9c7735",
+      "name": "Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, 144],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// CONSTANTS. Change only for tests: the flag the dashboard reads, and the row that holds the paused list.\nconst FLAG={tableId:'qSG9X0Lanz9AlgWr',rowKey:'main'};\nconst STATE_KEY='current';\nreturn [{json:{flagTableId:FLAG.tableId,flagRowKey:FLAG.rowKey,stateKey:STATE_KEY}}];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "dfd78000-4f86-439b-bfec-a85af4a57651",
+      "name": "WH security/unlock",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 192],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/security/unlock",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "27dc6716-534c-407c-b9ce-6ca33dda7ab1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "ecaf638c-a99a-4193-8999-73662b18d757",
+      "name": "WH security/resume",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 384],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/security/resume",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "b0fbaacf-e60e-430d-97c5-bf303cc5ba8f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "800b404b-b840-40ae-a613-9d969b69ab33",
+      "name": "Settings · sec",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [448, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.flagTableId }}"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "81ba24c9-b7f9-4be1-acfc-1868f16df048",
+      "name": "State · sec",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [672, 144],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UoHBPWbcFVBvjczQ",
+          "cachedResultName": "dash_lock_state"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3e286f3f-5d3f-4b0f-ba28-7ecd6d1cfa3a",
+      "name": "Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [896, 144],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction ex(n){ try{ return $(n).isExecuted; }catch(e){ return false; } }\nfunction nowIso(){ return DateTime.now().toUTC().toISO({suppressMilliseconds:true}); }\nconst Q=String.fromCharCode(39);\nfunction fail(status,code,message){ return {op:'respond',status:status,body:{ok:false,error:{code:code,message:message,source:'app'}}}; }\nfunction ok(data){ return {ok:true,data:data,meta:{fetchedAt:nowIso(),source:'app',nextCursor:null}}; }\nconst cfg=$('Config').first().json;\nlet ep=null, body={};\n[['WH security/status','status'],['WH security/unlock','unlock'],['WH security/resume','resume']].forEach(function(x){ if(!ep&&ex(x[0])){ ep=x[1]; body=($(x[0]).first().json.body)||{}; } });\nconst sr=$('Settings · sec').all().map(function(i){return i.json;}).find(function(j){return j&&j.key===cfg.flagRowKey;});\nlet st={}; try{ st=sr?JSON.parse(sr.value_json):{}; }catch(e){ st={}; }\nconst locked=!!st.locked;\nconst row=$('State · sec').all().map(function(i){return i.json;}).find(function(j){return j&&j.key===cfg.stateKey;})||null;\nlet waiting=[]; try{ waiting=row&&row.workflows?JSON.parse(row.workflows):[]; }catch(e){ waiting=[]; }\nif(!Array.isArray(waiting)) waiting=[];\nconst paused=!!(row&&(row.agents_paused===true||row.agents_paused==='true'));\nconst names=waiting.map(function(w){return w.name;});\nconst view={locked:locked,agentsPaused:paused,lockedAt:row&&row.locked_at?row.locked_at:null,reason:row&&row.reason?row.reason:null,waiting:names};\nlet plan;\nif(ep==='status') plan={op:'respond',status:200,body:ok(view)};\nelse if(ep==='unlock'){\n  if(body.confirm!=='UNLOCK') plan=fail(400,'BAD_REQUEST','confirm must be UNLOCK');\n  else if(!locked) plan=fail(400,'BAD_REQUEST','The dashboard isn'+Q+'t locked');\n  else plan={op:'unlock',status:200,settingsJson:JSON.stringify(Object.assign({},st,{locked:false})),body:ok({locked:false,agentsPaused:paused,waiting:names})};\n}\nelse if(ep==='resume'){\n  if(body.confirm!=='RESUME') plan=fail(400,'BAD_REQUEST','confirm must be RESUME');\n  else if(locked) plan=fail(400,'BAD_REQUEST','Unlock the dashboard first');\n  else if(!paused) plan=fail(400,'BAD_REQUEST','Agents aren'+Q+'t paused');\n  else plan={op:'resume',list:waiting};\n} else plan=fail(400,'BAD_REQUEST','Unknown endpoint');\nreturn [{json:Object.assign({cfg:cfg,at:nowIso()},plan)}];\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "6a10292a-43e9-41a8-849a-b88328493a39",
+      "name": "Op",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1120, 128],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "respond",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "respond"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "unlock",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unlock"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "resume",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "resume"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "57ab7693-1dc7-49b8-921c-72d3aa335ce0",
+      "name": "Reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2912, 128],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status || 200 }}"
+        }
+      }
+    },
+    {
+      "id": "79ff3d79-2804-449f-a6bb-2deb7122dde0",
+      "name": "Save Flag",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2016, 128],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.flagTableId }}"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ $('Config').first().json.flagRowKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "value_json": "={{ $('Plan').first().json.settingsJson }}"
+          },
+          "schema": [
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "82d64d4c-eb9c-47b6-822a-dd111eb13ee6",
+      "name": "Save State · unlock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 128],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UoHBPWbcFVBvjczQ",
+          "cachedResultName": "dash_lock_state"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ $('Config').first().json.stateKey }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $('Config').first().json.stateKey }}",
+            "unlocked_at": "={{ $('Plan').first().json.at }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unlocked_at",
+              "displayName": "unlocked_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d6291e0e-ffbd-4296-8fc8-7e825b880992",
+      "name": "Log · unlock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 128],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "t57LLpA2FRShCWTE",
+          "cachedResultName": "dash_lock_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "at": "={{ $('Plan').first().json.at }}",
+            "event": "unlock",
+            "detail": "Dashboard unlocked. Agents are still paused."
+          },
+          "schema": [
+            {
+              "id": "at",
+              "displayName": "at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d40dfe21-a1a5-4487-9bb5-f051cd8c9945",
+      "name": "Final · unlock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 128],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const p=$('Plan').first().json; const f=$('Save Flag').first().json||{}; if(f.error) return [{json:{status:500,body:{ok:false,error:{code:'INTERNAL',message:'Could not clear the lock flag. Try again.',source:'app'}}}}]; return [{json:{status:p.status,body:p.body}}];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "5807b184-698d-4491-8799-c147ab95b6f4",
+      "name": "Resume Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1344, 368],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const p=$('Plan').first().json; const l=p.list||[]; return l.length?l.map(function(w){return {json:{skip:false,id:w.id,name:w.name}};}):[{json:{skip:true}}];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "de51ea7b-5c0a-443c-bb6d-43de7fe4476f",
+      "name": "Any to publish?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1568, 368],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "a4824363-c73a-48ca-98d9-31c3f691aba7",
+      "name": "Publish Workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1792, 288],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://n8n.{{DOMAIN}}/api/v1/workflows/{{ $json.id }}/activate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "jYfsBD5hfTmb0REQ",
+          "name": "Dashboard n8n API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f5b6171f-bd96-40de-9b1e-29e60d68d87e",
+      "name": "Resume Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, 368],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst p=$('Plan').first().json; const list=p.list||[];\nlet res=[]; try{ res=$('Publish Workflow').all().map(function(i){return i.json;}); }catch(e){ res=[]; }\nconst resumed=[], failed=[], remaining=[];\nlist.forEach(function(w,i){ const r=res[i]||{}; const sc=Number(r.statusCode||0); const msg=String((r.body&&r.body.message)||r.message||(r.error&&(r.error.message||r.error))||'').slice(0,200);\n  if((sc>=200&&sc<300)||/already/i.test(msg)) resumed.push(w.name);\n  else if(sc===404) failed.push({name:w.name,reason:'no longer exists'});\n  else { failed.push({name:w.name,reason:'Workflow could not be activated: '+(msg||('HTTP '+sc))}); remaining.push(w); }\n});\nconst paused=remaining.length>0; const at=p.at;\nconst body={ok:true,data:{agentsPaused:paused,resumed:resumed,failed:failed},meta:{fetchedAt:at,source:'app',nextCursor:null}};\nreturn [{json:{key:p.cfg.stateKey,agents_paused:paused,workflows:JSON.stringify(remaining),resumed_at:at,event:failed.length?'resume_partial':'resume',detail:'Resumed '+resumed.length+', failed '+failed.length,status:200,body:body}}];\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "a940108d-2106-4d44-9f29-b7b7f3ecf898",
+      "name": "Save State · resume",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 368],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UoHBPWbcFVBvjczQ",
+          "cachedResultName": "dash_lock_state"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ $json.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key }}",
+            "agents_paused": "={{ $json.agents_paused }}",
+            "workflows": "={{ $json.workflows }}",
+            "resumed_at": "={{ $json.resumed_at }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "agents_paused",
+              "displayName": "agents_paused",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflows",
+              "displayName": "workflows",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resumed_at",
+              "displayName": "resumed_at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "fa857591-2f19-4d23-a28c-c0ddd9071f8f",
+      "name": "Log · resume",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2464, 368],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "t57LLpA2FRShCWTE",
+          "cachedResultName": "dash_lock_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "at": "={{ $('Resume Result').first().json.resumed_at }}",
+            "event": "={{ $('Resume Result').first().json.event }}",
+            "detail": "={{ $('Resume Result').first().json.detail }}"
+          },
+          "schema": [
+            {
+              "id": "at",
+              "displayName": "at",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "df199546-a782-4f46-9614-f0b80f194ab8",
+      "name": "Final · resume",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2688, 368],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r=$('Resume Result').first().json; return [{json:{status:r.status,body:r.body}}];"
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "WH security/status": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Settings · sec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH security/unlock": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH security/resume": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · sec": {
+      "main": [
+        [
+          {
+            "node": "State · sec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State · sec": {
+      "main": [
+        [
+          {
+            "node": "Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "node": "Op",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Op": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Flag",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resume Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Flag": {
+      "main": [
+        [
+          {
+            "node": "Save State · unlock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save State · unlock": {
+      "main": [
+        [
+          {
+            "node": "Log · unlock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log · unlock": {
+      "main": [
+        [
+          {
+            "node": "Final · unlock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · unlock": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume Items": {
+      "main": [
+        [
+          {
+            "node": "Any to publish?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any to publish?": {
+      "main": [
+        [
+          {
+            "node": "Publish Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resume Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Workflow": {
+      "main": [
+        [
+          {
+            "node": "Resume Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume Result": {
+      "main": [
+        [
+          {
+            "node": "Save State · resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save State · resume": {
+      "main": [
+        [
+          {
+            "node": "Log · resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log · resume": {
+      "main": [
+        [
+          {
+            "node": "Final · resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final · resume": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

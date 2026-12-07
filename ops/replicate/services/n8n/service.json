@@ -1,0 +1,18 @@
+{
+  "name": "n8n",
+  "envNames": [
+    "N8N_HOST",
+    "N8N_PORT",
+    "N8N_PROTOCOL",
+    "N8N_SECURE_COOKIE",
+    "N8N_ENCRYPTION_KEY",
+    "N8N_DB_PASSWORD"
+  ],
+  "domains": [
+    {
+      "host": "n8n.{{DOMAIN}}",
+      "port": 5678,
+      "serviceName": "n8n"
+    }
+  ]
+}

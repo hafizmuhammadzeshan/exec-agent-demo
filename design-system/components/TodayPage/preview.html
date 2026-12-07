@@ -1,0 +1,58 @@
+<!-- @dsCard group="Pages" height=980 width=1440 page subtitle="Today — the reference composition" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{height:100%}#root{height:100%}</style></head>
+<body>
+<div id="root"></div>
+<script>
+var D = window.Dash, h = React.createElement;
+function link(t){ return h("button",{className:"pd-link",type:"button"},t); }
+function Today(){
+  return h("div",{className:"pd-app"},
+    h(D.Sidebar,{defaultActive:"today", items:[{id:"today",label:"Today",icon:"today",badge:2},{id:"tasks",label:"Tasks",icon:"tasks"},{id:"brain",label:"Brain",icon:"brain"},{id:"life",label:"Life",icon:"life"},{id:"agents",label:"Agents",icon:"agents"}]}),
+    h("main",{className:"pd-main"},
+      h("div",{className:"pd-stack",style:{gap:16}},
+        h(D.PageHeader,{hero:true, eyebrow:"Good morning, Alex", title:"Monday", meta:"5 October"}),
+        h("div",{className:"pd-row",style:{justifyContent:"space-between"}},
+          h(D.FocusFilter,{onSlicers:function(){}}),
+          h(D.Button,{variant:"ghost",size:"sm",iconRight:"arrow"},"Review the week"))),
+      h("div",{className:"pd-grid3"},
+        h("div",{className:"pd-col"},
+          h(D.Section,{title:"Needs you",count:2,actions:link("History")},
+            h(D.Card,{list:true},
+              h(D.TaskRow,{title:"Approve reply to Kev about Q4 budget",source:"Gmail draft",due:"Today",focus:"work"}),
+              h(D.TaskRow,{title:"Confirm dentist moved to Thursday",source:"Calendar proposal",focus:"family"}))),
+          h(D.Section,{title:"From your EA"},
+            h("div",{className:"pd-stack",style:{gap:8}},
+              h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}},
+                h(D.Button,{variant:"primary",icon:"talk",block:true},"Talk with EA"),
+                h(D.Button,{icon:"mic",block:true},"Dictate to EA")),
+              h("div",{style:{fontSize:12,color:"var(--ink-3)"}},"Two-way voice, or dictate and get a text reply."))),
+          h(D.Section,{title:"At a glance"},
+            h(D.Card,null,h(D.StatGrid,{items:[{label:"Habits",value:"4/6",note:"2 left today"},{label:"People",value:3,note:"to follow up"},{label:"Money",value:null},{label:"Goals",value:2,note:"on track"}]})))),
+        h("div",{className:"pd-col"},
+          h(D.Section,{title:"Calendar",hint:"All calendars",actions:link("Open Google")},
+            h(D.Card,{padded:true},
+              h("div",{className:"pd-stack",style:{gap:16}},
+                h(D.SegmentedControl,{block:true,label:"Range",options:["Today","3 days","Week","Month"]}),
+                h(D.CalendarDay,{startHour:7,endHour:19,now:"10:20",events:[{title:"Deep work",start:"08:00",end:"10:00",focus:"work",protected:true},{title:"Jo & Sam chat",start:"11:00",end:"11:30",focus:"work"},{title:"Gym",start:"12:30",end:"13:30",focus:"personal"},{title:"School pickup",start:"15:00",end:"15:45",focus:"family"},{title:"Kev & Jo deep dive",start:"16:30",end:"17:30",focus:"work"}]})))),
+          h(D.Section,{title:"Next up"},
+            h(D.Card,{list:true},
+              h(D.EventRow,{time:null,title:"Geoff Hughes birthday",focus:"family"}),
+              h(D.EventRow,{time:"11:00",title:"Jo & Sam chat",meta:["30 min","Google Meet"],focus:"work"})))),
+        h("div",{className:"pd-col"},
+          h(D.Section,{title:"Your tasks",count:3,hint:"from Twenty",actions:link("View all")},
+            h(D.Card,{list:true},
+              h(D.TaskRow,{title:"Set up Zapier integrations",source:"Twenty",due:"Due 6 May",overdue:true,focus:"work"}),
+              h(D.TaskRow,{title:"Order R1 indicators",source:"Twenty",due:"Fri",focus:"personal"}),
+              h(D.TaskRow,{title:"Sell stockpot, track return date",source:"Twenty",due:"13 Feb",focus:"personal"}))),
+          h(D.Section,{title:"Close the day"},
+            h(D.Card,{padded:true},
+              h("div",{className:"pd-stack"},
+                h("div",{style:{font:"500 20px/26px var(--font-display)",color:"var(--ink)"}},"How was today?"),
+                h(D.Composer,{placeholder:"A few lines is enough…",hint:"⌘ Enter to save"})))),
+          h(D.Section,{title:"Replies",count:0,actions:link("Configure")},
+            h(D.EmptyState,{dashed:true,icon:"talk",title:"Nothing waiting",description:"Replies from Gmail land here."}))))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(D.BrandProvider,{ownerName:"Alex Morgan"},h(Today)));
+</script>
+</body></html>

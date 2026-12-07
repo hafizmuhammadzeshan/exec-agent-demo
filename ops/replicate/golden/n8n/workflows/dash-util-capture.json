@@ -1,0 +1,1103 @@
+{
+  "id": "1Gan2eWBwBua9cTc",
+  "name": "DASH · util · capture",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c17d533f-3cb0-43de-87cb-6ff69a9559e2",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 480]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "1672b864-ae4f-4d55-980f-b69c957d9a60",
+      "name": "Settings · cap",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [224, 480],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\ntry {\n\nconst j=$('Start').first().json||{}; const s=readSettings($input.all())||{};\nconst tz=validTz(j.tz)?j.tz:(s.timezone||'Asia/Karachi');\nconst text=String(j.text||'').trim();\nconst via=['typed','voice','close_the_day'].indexOf(j.via)!==-1?j.via:'typed';\nconst att=(Array.isArray(j.attachments)?j.attachments:[]).map(a=>({name:(a&&a.name)||'file',mime:(a&&a.mime)||'application/octet-stream',size:a&&a.base64?Math.floor(String(a.base64).length*3/4):((a&&a.size)||null)}));\nconst now=DateTime.now().setZone(tz);\nconst sys='You file quick notes (\"captures\") for a personal dashboard. Now is '+now.toISO({suppressMilliseconds:true})+' ('+tz+'). '+\n 'Reply with JSON only: {\"destination\":\"tasks|calendar|memory|journal|files|librarian\",\"focus\":\"personal|family|work|null\",\"labels\":[\"1-3 short lowercase words\"],\"title\":\"short title\",\"due\":\"YYYY-MM-DD or null\",\"start\":\"ISO datetime with offset or null\",\"end\":\"ISO datetime with offset or null\"}. '+\n 'tasks = something to do (set due if a day is mentioned). calendar = an appointment at a specific time (set start/end). memory = a fact or preference to remember. journal = a reflection about the day. files = about a document or attachment. librarian = a link or something to read later. Use null focus when unsure.';\nconst llmBody={model:'gpt-4o-mini',temperature:0,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:text+(att.length?'\\n[attachments: '+att.map(a=>a.name).join(', ')+']':'')}]};\nreturn [{json:{isNew:!j.captureId,captureId:j.captureId?String(j.captureId):null,needLLM:!j.route,route:j.route||null,forceAuto:!!j.forceAuto,text,via,tz,attachments_json:JSON.stringify(att),autonomy:s.autonomy||{},integrations:s.integrations||{},llmBody}}];\n\n} catch (e) { return [{ json: { ok: false, error: { code: 'INTERNAL', message: String((e && e.message) || e), source: 'app' } } }]; }"
+      },
+      "id": "23a4ff21-147e-47d9-b3ff-cdae70f0e368",
+      "name": "Prep · cap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 480]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.isNew }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f3e09ee8-cb3b-4a2b-a581-ba96ec493d07",
+      "name": "New Capture?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [672, 480]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WbuQFzQeHLJSFVGq",
+          "cachedResultName": "dash_captures"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "={{ $json.text }}",
+            "via": "={{ $json.via }}",
+            "routed_to": "",
+            "tags_json": "[]",
+            "status": "pending",
+            "focus": "",
+            "attachments_json": "={{ $json.attachments_json }}"
+          },
+          "schema": [
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "via",
+              "displayName": "via",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "routed_to",
+              "displayName": "routed_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tags_json",
+              "displayName": "tags_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attachments_json",
+              "displayName": "attachments_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "686c1ad0-7d36-420d-b392-f0ca54622ced",
+      "name": "Insert Capture",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [896, 416]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Prep · cap').first().json.needLLM }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a92e5219-d325-4ef3-82b9-c5f4dabc76f5",
+      "name": "Needs Router?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1120, 480]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://litellm.{{DOMAIN}}/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Prep · cap').first().json.llmBody, { model: 'global.anthropic.claude-haiku-5-5', response_format: undefined, temperature: undefined, max_tokens: 400, metadata: { tags: ['agent:Capture router'] } })) }}",
+        "options": {
+          "timeout": 20000
+        },
+        "genericAuthType": "httpBearerAuth"
+      },
+      "id": "6387828f-fd59-42a5-93ca-954d1e3b4457",
+      "name": "Router LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1344, 416],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "icNYrtiFoe7jhiJl",
+          "name": "Dashboard LiteLLM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction parseJ(s){s=String(s||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s);}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a!==-1&&b>a)return JSON.parse(s.slice(a,b+1));throw e;}}\ntry {\nconst p=$('Prep · cap').first().json;\nconst capId=p.isNew?String((($('Insert Capture').first()||{}).json||{}).id||''):p.captureId;\nlet r=p.route, llmErr=null;\nif(p.needLLM){ const L=($('Router LLM').first()||{}).json||{}; if(L.error) llmErr=errMsg(L); else { try{ r=parseJ(L.choices[0].message.content); }catch(e){ llmErr='Router returned no JSON'; } } }\nconst dests=['tasks','calendar','memory','journal','files','librarian'];\nconst NAMES={tasks:'Tasks',calendar:'Calendar',memory:'Memory',journal:'Journal',files:'Files',librarian:'Librarian'};\nconst base={capId,text:p.text,tz:p.tz,llmErr};\nif(!r||dests.indexOf(r.destination)===-1) return [{json:Object.assign(base,{action:'none',status:'unlabelled',routedTo:'',tags:['unlabelled'],focus:null})}];\nconst focus=['personal','family','work'].indexOf(r.focus)!==-1?r.focus:null;\nconst labels=(Array.isArray(r.labels)?r.labels:[]).map(x=>String(x).toLowerCase().trim()).filter(Boolean).slice(0,3);\nconst tags=[focus].concat(labels).filter(Boolean);\nconst title=String(r.title||p.text).slice(0,140);\nconst keyMap={tasks:'taskChanges',calendar:'calendarProposals',memory:'memoryWrites',journal:'filingCaptures',files:'filingCaptures',librarian:'filingCaptures'};\nconst mode=p.forceAuto?'auto':((p.autonomy||{})[keyMap[r.destination]]||'ask');\nconst common=Object.assign(base,{routedTo:NAMES[r.destination],destination:r.destination,focus,tags,title,route:r});\nif(mode!=='auto'){\n  const kind={tasks:'task_change',calendar:'calendar_proposal',memory:'memory_write'}[r.destination]||'filing';\n  return [{json:Object.assign(common,{action:'needs_you',status:'needs_you',needs:{kind,title:'File to '+NAMES[r.destination]+': '+title,source:'app',source_label:'Mind dump',focus:focus||'',preview:p.text.slice(0,280),payload_json:JSON.stringify({captureId:capId,destination:r.destination,route:r,text:p.text}),status:'pending'}})}];\n}\nconst it=p.integrations||{};\nif(r.destination==='tasks'){\n  if(!it.twentyUrl) return [{json:Object.assign(common,{action:'none',status:'unlabelled',tags:tags.concat(['filing_failed'])})}];\n  const dd=r.due?DateTime.fromISO(String(r.due),{zone:p.tz}):null;\n  const body={title:title,status:'TODO',bodyV2:{markdown:p.text}}; if(dd&&dd.isValid) body.dueAt=dd.set({hour:9}).toUTC().toISO();\n  return [{json:Object.assign(common,{action:'twenty',status:'filed',url:String(it.twentyUrl).replace(/[/]+$/,'')+'/rest/tasks',payload:body})}];\n}\nif(r.destination==='calendar'){\n  const st=r.start?DateTime.fromISO(String(r.start)):null;\n  if(!st||!st.isValid) return [{json:Object.assign(common,{action:'none',status:'unlabelled',tags:tags.concat(['filing_failed'])})}];\n  const en0=r.end?DateTime.fromISO(String(r.end)):null; const en=en0&&en0.isValid?en0:st.plus({minutes:30});\n  return [{json:Object.assign(common,{action:'calendar',status:'filed',payload:{summary:title,description:p.text,start:{dateTime:st.toISO()},end:{dateTime:en.toISO()}}})}];\n}\nif(r.destination==='memory') return [{json:Object.assign(common,{action:'memory',status:'filed',memoryText:p.text})}];\nif(r.destination==='journal') return [{json:Object.assign(common,{action:'journal',status:'filed',entryDate:DateTime.now().setZone(p.tz).toISODate()})}];\nreturn [{json:Object.assign(common,{action:'none',status:'filed'})}];\n} catch (e) { return [{ json: { ok: false, error: { code: 'INTERNAL', message: String((e && e.message) || e), source: 'app' } } }]; }"
+      },
+      "id": "933ec7bf-5207-472d-ab78-d40677668f92",
+      "name": "Decide · cap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, 480]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "twenty"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "calendar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "memory"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "journal"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "needs_you"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "none"
+        }
+      },
+      "id": "284d857f-5673-44f2-b75b-af66bf3d8275",
+      "name": "Do Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1792, 416]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
+      },
+      "id": "e2806023-f305-44fc-8b28-d50b164a7102",
+      "name": "Create Twenty Task · cap",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2240, 0],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "69V7sSiMM5RyCGew",
+          "name": "Dashboard Twenty"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\ntry {\n\nconst d=$('Decide · cap').first().json; let status=d.status; let tags=d.tags.slice(); let err=null;\nfunction chk(name){ try{ const n=$(name); if(n.isExecuted){ const x=(n.first()||{}).json||{}; if(x.error) err=errMsg(x); } }catch(e){} }\nif(d.action==='twenty') chk('Create Twenty Task · cap');\nif(d.action==='calendar') chk('Event result · cap');\nif(d.action==='memory') chk('Insert Memory · cap');\nif(d.action==='journal') chk('Upsert Journal · cap');\nif(d.action==='needs_you') chk('Insert Needs You · cap');\nif(err){ status='unlabelled'; if(tags.indexOf('filing_failed')===-1) tags.push('filing_failed'); }\nreturn [{json:{capId:d.capId,status,routed_to:d.routedTo||'',tags_json:JSON.stringify(tags),tags,focus:d.focus||'',err,llmErr:d.llmErr}}];\n\n} catch (e) { return [{ json: { ok: false, error: { code: 'INTERNAL', message: String((e && e.message) || e), source: 'app' } } }]; }"
+      },
+      "id": "539c5c49-d938-41a5-b5b2-99faf5ad605e",
+      "name": "Finalize · cap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2464, 480],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/calendar/v3/calendars/primary/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
+      },
+      "id": "ce3cfd44-ba16-4bbd-ab56-7b1f6367f856",
+      "name": "Create Event · cap",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2016, 192],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "XA4OwvfqkrQ9jVuU",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JlHaTeVrEAL32OMV",
+          "cachedResultName": "dash_cache"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "condition": "like",
+              "keyValue": "calendar/events%"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2a519306-27c1-42f3-bc36-768963b0778a",
+      "name": "Clear Calendar Cache · cap",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 192],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZwkUQ0VhT59ssMTl",
+          "cachedResultName": "dash_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "={{ $json.memoryText }}",
+            "focus": "={{ $json.focus || \"\" }}",
+            "source_capture_id": "={{ $json.capId }}"
+          },
+          "schema": [
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_capture_id",
+              "displayName": "source_capture_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d3939115-eed5-46e8-9820-e97e034f2bf8",
+      "name": "Insert Memory · cap",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 384],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VhVV2m7poq2WNNUO",
+          "cachedResultName": "dash_journal"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "entry_date",
+              "keyValue": "={{ $json.entryDate }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "04c2f001-79b6-4927-a46b-2961286358fd",
+      "name": "Get Journal · cap",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2016, 576],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VhVV2m7poq2WNNUO",
+          "cachedResultName": "dash_journal"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "entry_date",
+              "keyValue": "={{ $('Decide · cap').first().json.entryDate }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "entry_date": "={{ $('Decide · cap').first().json.entryDate }}",
+            "text": "={{ ($json.text ? $json.text + '\\n\\n' : '') + $('Decide · cap').first().json.text }}"
+          },
+          "schema": [
+            {
+              "id": "entry_date",
+              "displayName": "entry_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a4a3809d-5ec5-4b76-8879-87c71f3c05f6",
+      "name": "Upsert Journal · cap",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 576],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WZhBVMIIk06cZpst",
+          "cachedResultName": "dash_needs_you"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "kind": "={{ $json.needs.kind }}",
+            "title": "={{ $json.needs.title }}",
+            "source": "={{ $json.needs.source }}",
+            "source_label": "={{ $json.needs.source_label }}",
+            "focus": "={{ $json.needs.focus }}",
+            "preview": "={{ $json.needs.preview }}",
+            "payload_json": "={{ $json.needs.payload_json }}",
+            "status": "pending"
+          },
+          "schema": [
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_label",
+              "displayName": "source_label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preview",
+              "displayName": "preview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload_json",
+              "displayName": "payload_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6e8fb38b-15f4-4bf7-be4a-4758fdad4d77",
+      "name": "Insert Needs You · cap",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2240, 768],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WbuQFzQeHLJSFVGq",
+          "cachedResultName": "dash_captures"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.capId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "routed_to": "={{ $json.routed_to }}",
+            "tags_json": "={{ $json.tags_json }}",
+            "status": "={{ $json.status }}",
+            "focus": "={{ $json.focus }}"
+          },
+          "schema": [
+            {
+              "id": "routed_to",
+              "displayName": "routed_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tags_json",
+              "displayName": "tags_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e8cd4022-4f56-4f94-935b-cb34f7d62df8",
+      "name": "Update Capture",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [2688, 480],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ERR={BAD_REQUEST:400,NOT_FOUND:404,NOT_CONNECTED:502,UPSTREAM_ERROR:502,INTERNAL:500,LOCKED:423};\nfunction readSettings(items){const r=items.map(i=>i.json).find(j=>j&&j.key==='main');if(!r)return null;try{return JSON.parse(r.value_json);}catch(e){return null;}}\nfunction validTz(tz){return typeof tz==='string'&&DateTime.now().setZone(tz).isValid;}\nfunction errMsg(j){return String((j.error&&(j.error.message||j.error.description))||j.error||j.message||'');}\nfunction whenLabel(iso,tz){const d=DateTime.fromISO(String(iso)).setZone(tz);if(!d.isValid)return null;const t=DateTime.now().setZone(tz).startOf('day');const diff=Math.round(d.startOf('day').diff(t,'days').days);const hm=d.toFormat('H:mm');if(diff===0)return 'Today '+hm;if(diff===-1)return 'Yesterday '+hm;if(diff>-7&&diff<0)return d.toFormat('ccc')+' '+hm;return d.toFormat(d.year===t.year?'d LLL':'d LLL yyyy');}\ntry {\n\nconst f=$('Finalize · cap').first().json; const p=$('Prep · cap').first().json; const row=$input.first().json||{};\nconst created=row.createdAt?DateTime.fromISO(String(row.createdAt)):DateTime.now();\nconst createdIso=created.setZone(p.tz).toISO({suppressMilliseconds:true});\nconst VIA={typed:'Typed',voice:'Voice',close_the_day:'Close the day'};\nreturn [{json:{ok:true,capture:{id:String(f.capId),text:p.text,routedTo:f.routed_to||null,via:VIA[p.via]||'Typed',when:whenLabel(createdIso,p.tz),createdAt:createdIso,tags:f.tags,status:f.status,focus:f.focus||null},warning:f.err||f.llmErr||null}}];\n\n} catch (e) { return [{ json: { ok: false, error: { code: 'INTERNAL', message: String((e && e.message) || e), source: 'app' } } }]; }"
+      },
+      "id": "e6177ac7-c854-4f4b-b591-63537ac290be",
+      "name": "Capture Item",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2912, 480]
+    },
+    {
+      "name": "Outlook req · cap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2076, 412],
+      "parameters": {
+        "jsCode": "// a Google Calendar event body → a Microsoft Graph event\nfunction toGraph(g,tz){ g=g||{}; const s=g.start||{}, e=g.end||{};\n  const allDay=!!s.date;\n  const t=(x,date)=>date?{dateTime:date+'T00:00:00',timeZone:tz||'UTC'}:{dateTime:DateTime.fromISO(String(x.dateTime),{zone:x.timeZone||tz||'UTC'}).toUTC().toISO({suppressMilliseconds:true}).replace('Z',''),timeZone:'UTC'};\n  const out={subject:g.summary||'(No title)',body:{contentType:'Text',content:String(g.description||'')},start:t(s,s.date),end:t(e,e.date||s.date),isAllDay:allDay,showAs:g.transparency==='transparent'?'free':'busy'};\n  if(g.location) out.location={displayName:String(g.location)};\n  if(Array.isArray(g.attendees)&&g.attendees.length) out.attendees=g.attendees.filter(a=>a&&a.email).map(a=>({emailAddress:{address:a.email},type:'required'}));\n  return out; }\nconst g=$input.first().json||{};\nif(!g.error) return [{json:{op:'skip'}}];\nconst src=$('Decide · cap').first().json||{};\nreturn [{json:{op:'createEvent',tz:src.tz,event:toGraph(src.payload,src.tz)}}];"
+      },
+      "id": "0b717847-16c9-4ae2-b947-1b706a0356b7"
+    },
+    {
+      "name": "Outlook event · cap",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [2276, 412],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BZ6F26m8AGZ6iaKz"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "e9cc6968-4ab4-4e6c-967b-a2b4744fa888"
+    },
+    {
+      "name": "Event result · cap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2476, 412],
+      "parameters": {
+        "jsCode": "const g=$('Create Event · cap').first().json||{}; const o=$input.first().json||{};\nif(!g.error) return [{json:g}];\nif(o.ok) return [{json:{id:o.id,htmlLink:o.htmlLink||null,provider:'outlook'}}];\nreturn [{json:g}]; // Google's error stands: Outlook is off or failed as well"
+      },
+      "id": "57ac1501-8816-4e3f-9f56-653110286fa0"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Settings · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · cap": {
+      "main": [
+        [
+          {
+            "node": "Prep · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep · cap": {
+      "main": [
+        [
+          {
+            "node": "New Capture?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Capture?": {
+      "main": [
+        [
+          {
+            "node": "Insert Capture",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs Router?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Capture": {
+      "main": [
+        [
+          {
+            "node": "Needs Router?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Router?": {
+      "main": [
+        [
+          {
+            "node": "Router LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decide · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router LLM": {
+      "main": [
+        [
+          {
+            "node": "Decide · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide · cap": {
+      "main": [
+        [
+          {
+            "node": "Do Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Do Action": {
+      "main": [
+        [
+          {
+            "node": "Create Twenty Task · cap",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Event · cap",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Memory · cap",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Journal · cap",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Needs You · cap",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finalize · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Twenty Task · cap": {
+      "main": [
+        [
+          {
+            "node": "Finalize · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize · cap": {
+      "main": [
+        [
+          {
+            "node": "Update Capture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Event · cap": {
+      "main": [
+        [
+          {
+            "node": "Outlook req · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Calendar Cache · cap": {
+      "main": [
+        [
+          {
+            "node": "Finalize · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Memory · cap": {
+      "main": [
+        [
+          {
+            "node": "Finalize · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Journal · cap": {
+      "main": [
+        [
+          {
+            "node": "Upsert Journal · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Journal · cap": {
+      "main": [
+        [
+          {
+            "node": "Finalize · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Needs You · cap": {
+      "main": [
+        [
+          {
+            "node": "Finalize · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Capture": {
+      "main": [
+        [
+          {
+            "node": "Capture Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook req · cap": {
+      "main": [
+        [
+          {
+            "node": "Outlook event · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook event · cap": {
+      "main": [
+        [
+          {
+            "node": "Event result · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event result · cap": {
+      "main": [
+        [
+          {
+            "node": "Clear Calendar Cache · cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

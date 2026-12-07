@@ -1,0 +1,19 @@
+{
+  "dash_settings": [
+    {
+      "key": "main",
+      "value_json": "{\"integrations\": {\"twentyUrl\": \"https://twenty.{{DOMAIN}}\", \"notifyEmail\": \"\"}, \"theme\": \"auto\", \"timezone\": \"{{TIMEZONE}}\", \"hideSensitive\": false, \"locked\": false, \"quietHours\": {\"start\": \"18:30\", \"end\": \"09:00\"}, \"notifications\": {\"devices\": [], \"telegram\": false}, \"autonomy\": {\"emailDrafts\": \"propose\", \"calendarProposals\": \"ask\", \"filingCaptures\": \"ask\", \"taskChanges\": \"ask\", \"bills\": \"ask\", \"memoryWrites\": \"ask\"}, \"schedules\": {\"needsYou\": {\"windows\": [\"09:00-09:30\", \"13:00-13:30\", \"18:00-18:30\"], \"respectQuietHours\": true}}, \"security\": {\"lockAfterMin\": 15, \"lockOnPutDown\": true}, \"taskWindowDays\": 90, \"keepRecentFilesDays\": 14, \"stopListeningAfterSec\": 60, \"searchResults\": 50, \"eaCalendarId\": null, \"assistant\": {\"canAct\": false}}"
+    }
+  ],
+  "dash_lock_state": [
+    {
+      "key": "current",
+      "agents_paused": false,
+      "locked_at": "",
+      "reason": "",
+      "workflows": "[]",
+      "unlocked_at": "",
+      "resumed_at": ""
+    }
+  ]
+}

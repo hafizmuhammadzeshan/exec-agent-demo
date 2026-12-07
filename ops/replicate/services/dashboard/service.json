@@ -1,0 +1,28 @@
+{
+  "name": "Dashboard",
+  "source": "github",
+  "repo": "your-github-user/exec-agent-demo",
+  "branch": "{{BASE_BRANCH}}",
+  "buildType": "dockerfile",
+  "dockerfile": "Dockerfile",
+  "envNames": [
+    "N8N_BASE_URL",
+    "DASHBOARD_API_KEY",
+    "WAHA_BASE_URL",
+    "WAHA_API_KEY",
+    "WAHA_SESSION",
+    "WAHA_WEBHOOK_URL",
+    "WAHA_WEBHOOK_SECRET",
+    "NEXT_PUBLIC_TWENTY_URL",
+    "MCP_API_KEY",
+    "DASHBOARD_UNLOCK_PASSWORD"
+  ],
+  "buildArgNames": ["OWNER_NAME"],
+  "domains": [
+    {
+      "host": "dashboard.{{DOMAIN}}",
+      "port": 3000
+    }
+  ],
+  "autoDeploy": true
+}

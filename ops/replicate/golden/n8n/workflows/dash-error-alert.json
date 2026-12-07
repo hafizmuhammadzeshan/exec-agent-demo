@@ -1,0 +1,116 @@
+{
+  "name": "DASH · Error alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e1a0c0de-0001-4000-8000-000000000001",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "returnAll": false,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "e1a0c0de-0002-4000-8000-000000000002",
+      "name": "Settings · errors",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 0],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs when any workflow that names this one as its Error workflow fails.\nconst e = $('On workflow error').first().json;\nconst row = $('Settings · errors').all().map(i => i.json).find(j => j && j.key === 'main');\nlet s = {};\ntry { s = JSON.parse((row && row.value_json) || '{}') || {}; } catch (err) { s = {}; }\nconst chatId = String(((s.integrations || {}).telegramChatId) || '').trim();\nif (!chatId) return []; // Telegram not linked yet: nothing to send to\n\nconst wf = (e.workflow && e.workflow.name) || 'Unknown workflow';\nconst ex = e.execution || {};\nconst node = ex.lastNodeExecuted || (e.trigger && 'trigger') || 'unknown node';\nconst msg = String((ex.error && (ex.error.message || ex.error.description)) || (e.trigger && e.trigger.error && e.trigger.error.message) || 'No error message');\nconst mode = ex.mode || 'unknown';\n\n// Dedupe: the same workflow + node + message alerts once per 15 minutes, so a retry\n// storm or a cron that fails every minute does not flood the chat.\nconst st = $getWorkflowStaticData('global');\nconst key = (wf + '|' + node + '|' + msg).slice(0, 300);\nconst now = Date.now();\nst.seen = (st.seen || []).filter(x => now - x.t < 15 * 60 * 1000);\nconst prev = st.seen.find(x => x.k === key);\nif (prev) { prev.n = (prev.n || 1) + 1; return []; }\nst.seen.push({ k: key, t: now, n: 1 });\n\nconst esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst tz = (s.timezone && DateTime.now().setZone(s.timezone).isValid) ? s.timezone : 'UTC';\nconst when = DateTime.now().setZone(tz).toFormat('d LLL HH:mm');\nconst lines = [\n  '⚠️ <b>Workflow failed</b>',\n  '<b>' + esc(wf) + '</b> · node <code>' + esc(node) + '</code>',\n  esc(msg.slice(0, 600)),\n  'Mode: ' + esc(mode) + ' · ' + esc(when) + ' (' + esc(tz) + ')',\n];\nif (ex.url) lines.push('<a href=\"' + esc(ex.url) + '\">Open the execution</a>');\nreturn [{ json: { chatId, text: lines.join('\\n') } }];"
+      },
+      "id": "e1a0c0de-0003-4000-8000-000000000003",
+      "name": "Format alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "e1a0c0de-0004-4000-8000-000000000004",
+      "name": "Send error alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [660, 0],
+      "credentials": {
+        "telegramApi": {
+          "id": "ojR01YzYMDI1jujp",
+          "name": "Telegram bot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Settings · errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings · errors": {
+      "main": [
+        [
+          {
+            "node": "Format alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert": {
+      "main": [
+        [
+          {
+            "node": "Send error alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,1572 @@
+{
+  "id": "I3EToG6caVYE7qf6",
+  "name": "DASH · Settings",
+  "nodes": [
+    {
+      "id": "e2bfe2ba-4f7a-4f81-a019-43edc8f7fbf3",
+      "name": "WH settings/get",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/settings/get",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "f56511cd-9621-4563-a1d7-9cf398ad2cea",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "e0898e67-6a79-43cc-b4e6-0116160a900f",
+      "name": "Load Settings (get)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 0],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "047f54bf-dd3e-4f68-ae65-751ffa34fd59",
+      "name": "Build Settings Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst body = $('WH settings/get').first().json.body || {};\nconst s = readSettings($input.all());\nif (!s) return [{ json: fail('INTERNAL', 'Settings row is missing') }];\ns.assistant = Object.assign({}, s.assistant, { canAct: !!(s.assistant && s.assistant.canAct === true) });\nreturn [{ json: ok(s, body.tz || s.timezone) }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "9b1bcb80-c8af-4797-94e4-cd9a041f0eb0",
+      "name": "Respond settings/get",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [660, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "84d0bcd4-8e8a-49c7-8405-e40ce1050845",
+      "name": "WH settings/update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 250],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/settings/update",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "2894324e-363d-4974-ad12-75f18ddc5f5a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "4e5724a5-2648-4969-87c2-89a7d68d1cd3",
+      "name": "Load Settings (update)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 250],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "050353df-4482-4557-b92c-6b0a924cae63",
+      "name": "Apply Settings Patch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 250],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\n\ntry {\n\nconst body = $('WH settings/update').first().json.body || {};\nconst s = readSettings($input.all());\nif (!s) return [{ json: Object.assign(fail('INTERNAL', 'Settings row is missing'), { write: false }) }];\nif (s.locked) return [{ json: Object.assign(fail('LOCKED', 'Dashboard is locked'), { write: false }) }];\nconst patch = body.patch;\nif (!patch || typeof patch !== 'object' || Array.isArray(patch)) return [{ json: Object.assign(fail('BAD_REQUEST', 'patch is required and must be an object'), { write: false }) }];\nconst allowed = ['theme','timezone','hideSensitive','quietHours','notifications','autonomy','schedules','security','taskWindowDays','keepRecentFilesDays','stopListeningAfterSec','searchResults','eaCalendarId','integrations','assistant'];\nconst bad = Object.keys(patch).filter(function (k) { return allowed.indexOf(k) === -1; });\nif (bad.length) return [{ json: Object.assign(fail('BAD_REQUEST', 'Unknown or read-only field(s): ' + bad.join(', ')), { write: false }) }];\nfunction merge(a, b) {\n  if (b === null || typeof b !== 'object' || Array.isArray(b)) return b;\n  const out = (a && typeof a === 'object' && !Array.isArray(a)) ? Object.assign({}, a) : {};\n  Object.keys(b).forEach(function (k) { out[k] = merge(out[k], b[k]); });\n  return out;\n}\nconst n = merge(s, patch);\nconst errs = [];\nconst isInt = function (v, lo, hi) { return Number.isInteger(v) && v >= lo && v <= hi; };\nconst hhmm = /^([01]\\d|2[0-3]):[0-5]\\d$/;\nif (['auto','light','dark'].indexOf(n.theme) === -1) errs.push('theme must be auto, light or dark');\nif (typeof n.timezone !== 'string' || !DateTime.now().setZone(n.timezone).isValid) errs.push('timezone must be a valid IANA timezone');\nif (typeof n.hideSensitive !== 'boolean') errs.push('hideSensitive must be true or false');\nif (!n.quietHours || !hhmm.test(n.quietHours.start || '') || !hhmm.test(n.quietHours.end || '')) errs.push('quietHours.start and quietHours.end must be HH:MM');\nconst autoKeys = ['emailDrafts','calendarProposals','filingCaptures','taskChanges','bills','memoryWrites'];\nObject.keys(n.autonomy || {}).forEach(function (k) {\n  if (autoKeys.indexOf(k) === -1) errs.push('autonomy.' + k + ' is not a known setting');\n  else if (['ask','propose','auto'].indexOf(n.autonomy[k]) === -1) errs.push('autonomy.' + k + ' must be ask, propose or auto');\n});\nif (!n.security || [5,10,15,30,60].indexOf(n.security.lockAfterMin) === -1) errs.push('security.lockAfterMin must be one of 5, 10, 15, 30, 60');\nif (n.security && typeof n.security.lockOnPutDown !== 'boolean') errs.push('security.lockOnPutDown must be true or false');\nif (n.security && n.security.collapsed !== undefined) { const c = n.security.collapsed; if (!c || typeof c !== 'object' || Array.isArray(c) || Object.keys(c).some(function (k) { return typeof c[k] !== 'boolean'; })) errs.push('security.collapsed must map dashboard sections to true or false'); }\nif (!isInt(n.taskWindowDays, 1, 365)) errs.push('taskWindowDays must be a whole number 1-365');\nif (!isInt(n.searchResults, 10, 200)) errs.push('searchResults must be a whole number 10-200');\nif (!isInt(n.keepRecentFilesDays, 1, 365)) errs.push('keepRecentFilesDays must be a whole number 1-365');\nif (!isInt(n.stopListeningAfterSec, 5, 600)) errs.push('stopListeningAfterSec must be a whole number 5-600');\nconst win = ((n.schedules || {}).needsYou || {}).windows;\nif (!Array.isArray(win) || win.some(function (x) { const p = String(x).split('-'); return p.length !== 2 || !hhmm.test(p[0]) || !hhmm.test(p[1]); })) errs.push('schedules.needsYou.windows must be a list of HH:MM-HH:MM');\nif (n.eaCalendarId !== null && n.eaCalendarId !== undefined && typeof n.eaCalendarId !== 'string') errs.push('eaCalendarId must be a string or null');\nif (n.notifications && n.notifications.devices && !Array.isArray(n.notifications.devices)) errs.push('notifications.devices must be a list');\nif (n.integrations !== undefined) {\n  if (!n.integrations || typeof n.integrations !== 'object' || Array.isArray(n.integrations)) errs.push('integrations must be an object');\n  else {\n    const ik = ['twentyUrl','twentyOwnerMemberId','telegramChatId','notifyEmail','dropboxRoot'];\n    Object.keys(n.integrations).forEach(function (k) { if (ik.indexOf(k) === -1) errs.push('integrations.' + k + ' is not a known setting'); else if (n.integrations[k] !== null && typeof n.integrations[k] !== 'string') errs.push('integrations.' + k + ' must be a string or null'); });\n    if (n.integrations.twentyUrl && !/^https?:\\/\\//.test(n.integrations.twentyUrl)) errs.push('integrations.twentyUrl must start with http:// or https://');\n  }\n}\nif (n.assistant !== undefined) {\n  if (!n.assistant || typeof n.assistant !== 'object' || Array.isArray(n.assistant)) errs.push('assistant must be an object');\n  else {\n    Object.keys(n.assistant).forEach(function (k) { if (k !== 'canAct') errs.push('assistant.' + k + ' is not a known setting'); });\n    if (n.assistant.canAct !== undefined && typeof n.assistant.canAct !== 'boolean') errs.push('assistant.canAct must be true or false');\n  }\n}\nif (errs.length) return [{ json: Object.assign(fail('BAD_REQUEST', errs.join('; ')), { write: false }) }];\nn.assistant = Object.assign({}, n.assistant, { canAct: !!(n.assistant && n.assistant.canAct === true) });\nreturn [{ json: Object.assign(ok(n, body.tz || n.timezone), { write: true, value_json: JSON.stringify(n) }) }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "2c9d7602-fd79-42b9-bb03-314366d1ca53",
+      "name": "Patch Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, 250],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.write }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "f7fc27d0-ab64-4d72-a933-0a86c0f6de03",
+      "name": "Save Settings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [880, 200],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "main",
+            "value_json": "={{ $json.value_json }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8c85c839-8c99-4fb8-b152-0adfc1b4e111",
+      "name": "Respond settings/update",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1100, 200],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Apply Settings Patch').first().json.body) }}",
+        "options": {
+          "responseCode": "={{ $('Apply Settings Patch').first().json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "b68f4eeb-810f-4b16-b143-24e6bc866a38",
+      "name": "Respond settings/update error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [880, 350],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "4cb9d07f-9b4e-4e78-bc38-d71eae896262",
+      "name": "WH focus/map/get",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 500],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/focus/map/get",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "013c2b96-ebbc-4529-a38a-e374ed3e732f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "2ee73f29-a79b-4025-8b0e-1c383fee3219",
+      "name": "Load Settings (focus get)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 500],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a9315427-ea3e-4028-8685-748510da67c3",
+      "name": "Load Focus Map",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [440, 500],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OGDggXXfcYQxelqR",
+          "cachedResultName": "dash_focus_map"
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "ASC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "67e6516d-eb05-4a33-9105-cb2118d6f398",
+      "name": "Build Focus Map Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 500],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst body = $('WH focus/map/get').first().json.body || {};\nconst s = readSettings($('Load Settings (focus get)').all());\nif (!s) return [{ json: fail('INTERNAL', 'Settings row is missing') }];\nif (s.locked) return [{ json: fail('LOCKED', 'Dashboard is locked') }];\nconst rules = tableRows($input.all()).map(function (r) { return { id: String(r.id), source: r.source, matchType: r.match_type, matchValue: r.match_value, focus: r.focus }; });\nreturn [{ json: ok({ rules: rules }, body.tz || s.timezone) }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "6fc94a50-efe2-4c7c-93cf-3340c9d90849",
+      "name": "Respond focus/map/get",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [880, 500],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "213ad44a-a3ac-453e-b98d-c44a23670f16",
+      "name": "WH focus/map/set",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 750],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/focus/map/set",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "cf09256f-0fe7-427a-9159-136849776954",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "46fc9375-9449-4b82-9694-4b4b821fa8f0",
+      "name": "Load Settings (focus set)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 750],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9887c4dc-d14a-4d32-8b5f-0ca9fb1f7aa7",
+      "name": "Validate Focus Rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 750],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst body = $('WH focus/map/set').first().json.body || {};\nconst s = readSettings($input.all());\nif (!s) return [{ json: Object.assign(fail('INTERNAL', 'Settings row is missing'), { write: false }) }];\nif (s.locked) return [{ json: Object.assign(fail('LOCKED', 'Dashboard is locked'), { write: false }) }];\nif (!Array.isArray(body.rules)) return [{ json: Object.assign(fail('BAD_REQUEST', 'rules is required and must be a list'), { write: false }) }];\nconst types = ['calendar_id','label','email_domain','list_id'];\nconst foci = ['personal','family','work'];\nconst errs = [];\nconst rows = body.rules.map(function (r, i) {\n  r = r || {};\n  const matchType = r.matchType || r.match_type;\n  const matchValue = r.matchValue || r.match_value;\n  if (!r.source || typeof r.source !== 'string') errs.push('rules[' + i + '].source is required');\n  if (types.indexOf(matchType) === -1) errs.push('rules[' + i + '].matchType must be one of ' + types.join(', '));\n  if (!matchValue || typeof matchValue !== 'string') errs.push('rules[' + i + '].matchValue is required');\n  if (foci.indexOf(r.focus) === -1) errs.push('rules[' + i + '].focus must be personal, family or work');\n  return { source: String(r.source || '').trim(), match_type: matchType, match_value: String(matchValue || '').trim().toLowerCase(), focus: r.focus };\n});\nif (errs.length) return [{ json: Object.assign(fail('BAD_REQUEST', errs.join('; ')), { write: false }) }];\nreturn [{ json: { status: 200, body: {}, write: true, rows: rows, tz: body.tz || s.timezone } }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "ce001f43-7187-479f-989d-accfefa3b521",
+      "name": "Focus Rules Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, 750],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.write }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "166c9988-5d4c-4aeb-b707-8fc250159a95",
+      "name": "Clear Focus Map",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [880, 700],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OGDggXXfcYQxelqR",
+          "cachedResultName": "dash_focus_map"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "d9c85e0b-d486-422a-8ff8-bd2599409476",
+      "name": "Respond focus/map/set error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [880, 900],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "267d5063-163b-48c2-affb-ee68124e743a",
+      "name": "Focus Rules To Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 650],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return ($('Validate Focus Rules').first().json.rows || []).map(function (r) { return { json: r }; });"
+      }
+    },
+    {
+      "id": "006bdf48-47a8-4060-b113-8ae3738ebb6e",
+      "name": "Insert Focus Rules",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1320, 650],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OGDggXXfcYQxelqR",
+          "cachedResultName": "dash_focus_map"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source": "={{ $json.source }}",
+            "match_type": "={{ $json.match_type }}",
+            "match_value": "={{ $json.match_value }}",
+            "focus": "={{ $json.focus }}"
+          },
+          "schema": [
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "match_type",
+              "displayName": "match_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "match_value",
+              "displayName": "match_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "72feb420-ab51-4846-8ae8-323ff0cbbdea",
+      "name": "Reload Focus Map",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1100, 820],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OGDggXXfcYQxelqR",
+          "cachedResultName": "dash_focus_map"
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "ASC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8018b709-2b83-4207-ae46-ad988caeef6c",
+      "name": "Build Saved Focus Map",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 820],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst v = $('Validate Focus Rules').first().json;\nconst rules = tableRows($input.all()).map(function (r) { return { id: String(r.id), source: r.source, matchType: r.match_type, matchValue: r.match_value, focus: r.focus }; });\nreturn [{ json: ok({ rules: rules }, v.tz) }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "21500422-10c3-4e8c-b024-7706123e3588",
+      "name": "Respond focus/map/set",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1540, 820],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "fa918e6c-9332-400e-a8d4-4f54ff862b92",
+      "name": "WH ea/rules/list",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1050],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/ea/rules/list",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "f86f5960-03bb-4b1c-8d95-18deb09d15ce",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "772fcb2e-20d6-4fb7-b7e2-5d66251ccba5",
+      "name": "Load Settings (rules list)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 1050],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "04b8fba0-16e7-4d18-a41d-8da9d284705b",
+      "name": "Load EA Rules",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [440, 1050],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "M9sdYcGSuUbRFSik",
+          "cachedResultName": "dash_ea_rules"
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "ASC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8e43be7c-c541-4eea-92c7-74ec5d52c4b4",
+      "name": "Build EA Rules Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 1050],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst body = $('WH ea/rules/list').first().json.body || {};\nconst s = readSettings($('Load Settings (rules list)').all());\nif (!s) return [{ json: fail('INTERNAL', 'Settings row is missing') }];\nif (s.locked) return [{ json: fail('LOCKED', 'Dashboard is locked') }];\nconst items = tableRows($input.all()).map(function (r) { return { id: String(r.id), text: r.text, createdAt: r.createdAt, fromCard: r.from_card || null }; });\nreturn [{ json: ok({ count: items.length, items: items }, body.tz || s.timezone) }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "19cf1e8d-6093-491c-a218-52ea5c0449b8",
+      "name": "Respond ea/rules/list",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [880, 1050],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "489254f4-7929-4e08-9650-fb273292f41c",
+      "name": "WH ea/rules/set",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/ea/rules/set",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "0ec11a47-bcd4-4c85-8478-b2a0673dc1e6",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "86fb22df-0e25-4cba-9736-d115938f5091",
+      "name": "Load Settings (rules set)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 1300],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b58d0f02-e247-40a1-aee8-541af36b1caf",
+      "name": "Validate EA Rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 1300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst body = $('WH ea/rules/set').first().json.body || {};\nconst s = readSettings($input.all());\nif (!s) return [{ json: Object.assign(fail('INTERNAL', 'Settings row is missing'), { write: false }) }];\nif (s.locked) return [{ json: Object.assign(fail('LOCKED', 'Dashboard is locked'), { write: false }) }];\nif (!Array.isArray(body.items)) return [{ json: Object.assign(fail('BAD_REQUEST', 'items is required and must be a list'), { write: false }) }];\nconst errs = [];\nconst rows = body.items.map(function (r, i) {\n  r = r || {};\n  if (!r.text || typeof r.text !== 'string' || !r.text.trim()) errs.push('items[' + i + '].text is required');\n  return { text: String(r.text || '').trim(), from_card: r.fromCard ? String(r.fromCard) : '' };\n});\nif (errs.length) return [{ json: Object.assign(fail('BAD_REQUEST', errs.join('; ')), { write: false }) }];\nreturn [{ json: { status: 200, body: {}, write: true, rows: rows, tz: body.tz || s.timezone } }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "f1a930f2-1571-4512-b1b7-9d092f118a6f",
+      "name": "EA Rules Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, 1300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.write }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "d05ea934-5910-41d4-b0fe-68bf4b33bf5c",
+      "name": "Clear EA Rules",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [880, 1250],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "M9sdYcGSuUbRFSik",
+          "cachedResultName": "dash_ea_rules"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "eee5a803-6975-486e-94b4-2278803b4aa5",
+      "name": "Respond ea/rules/set error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [880, 1450],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "e32c0779-8af8-4608-bef0-3328e8c8ffdc",
+      "name": "EA Rules To Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 1200],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return ($('Validate EA Rules').first().json.rows || []).map(function (r) { return { json: r }; });"
+      }
+    },
+    {
+      "id": "0554adfd-d5bf-44bd-9188-8cf1739a1534",
+      "name": "Insert EA Rules",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1320, 1200],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "M9sdYcGSuUbRFSik",
+          "cachedResultName": "dash_ea_rules"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "={{ $json.text }}",
+            "from_card": "={{ $json.from_card }}"
+          },
+          "schema": [
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "from_card",
+              "displayName": "from_card",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "bceae39d-4653-4758-b275-1a97daf63041",
+      "name": "Reload EA Rules",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1100, 1370],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "M9sdYcGSuUbRFSik",
+          "cachedResultName": "dash_ea_rules"
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "ASC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "4c26cc62-b8f1-44eb-80f4-7389f59928d6",
+      "name": "Build Saved EA Rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 1370],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst v = $('Validate EA Rules').first().json;\nconst items = tableRows($input.all()).map(function (r) { return { id: String(r.id), text: r.text, createdAt: r.createdAt, fromCard: r.from_card || null }; });\nreturn [{ json: ok({ count: items.length, items: items }, v.tz) }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "8449527f-6b11-49c1-9593-642f7f26fd47",
+      "name": "Respond ea/rules/set",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1540, 1370],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "cd693746-516c-4722-85b1-4f3e6613d0be",
+      "name": "WH notifications/devices",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 1600],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dash/notifications/devices",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "75f4be6d-7c91-4750-9a39-548188bb4b48",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JMCBPJpLivG469E8",
+          "name": "Dashboard API Key"
+        }
+      }
+    },
+    {
+      "id": "dcada5c1-2828-4ec2-ad1b-5101f007b5dc",
+      "name": "Load Settings (devices)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [220, 1600],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6dde067c-f76c-4468-9fa5-2d6dc9728869",
+      "name": "Handle Device Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 1600],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction nowIso(tz){ try { const d = DateTime.now().setZone(tz || 'Asia/Karachi'); return d.isValid ? d.toISO({ suppressMilliseconds: true }) : new Date().toISOString(); } catch (e) { return new Date().toISOString(); } }\nfunction ok(data, tz, source, extraMeta){ const meta = Object.assign({ fetchedAt: nowIso(tz), source: source || 'app', nextCursor: null }, extraMeta || {}); return { status: 200, body: { ok: true, data: data, meta: meta } }; }\nfunction fail(code, message, source){ const map = { BAD_REQUEST: 400, NOT_FOUND: 404, NOT_CONNECTED: 502, UPSTREAM_ERROR: 502, INTERNAL: 500, LOCKED: 423 }; return { status: map[code] || 500, body: { ok: false, error: { code: code, message: message, source: source || 'app' } } }; }\nfunction readSettings(items){ const row = items.map(function(i){ return i.json; }).find(function(j){ return j && j.key === 'main'; }); if (!row) return null; try { return JSON.parse(row.value_json); } catch (e) { return null; } }\nfunction tableRows(items){ return items.map(function(i){ return i.json; }).filter(function(j){ return j && j.id !== undefined && j.id !== null; }); }\n\ntry {\n\nconst body = $('WH notifications/devices').first().json.body || {};\nconst s = readSettings($input.all());\nif (!s) return [{ json: Object.assign(fail('INTERNAL', 'Settings row is missing'), { write: false }) }];\nif (s.locked) return [{ json: Object.assign(fail('LOCKED', 'Dashboard is locked'), { write: false }) }];\nconst action = body.action || 'list';\nif (['list','remove','rename'].indexOf(action) === -1) return [{ json: Object.assign(fail('BAD_REQUEST', 'action must be list, remove or rename'), { write: false }) }];\ns.notifications = s.notifications || {};\nconst devices = Array.isArray(s.notifications.devices) ? s.notifications.devices : [];\nconst tz = body.tz || s.timezone;\nif (action === 'list') return [{ json: Object.assign(ok({ devices: devices }, tz), { write: false }) }];\nif (!body.id) return [{ json: Object.assign(fail('BAD_REQUEST', 'id is required for ' + action), { write: false }) }];\nconst idx = devices.findIndex(function (d) { return String(d.id) === String(body.id); });\nif (idx === -1) return [{ json: Object.assign(fail('NOT_FOUND', 'Device ' + body.id + ' not found'), { write: false }) }];\nif (action === 'remove') devices.splice(idx, 1);\nif (action === 'rename') {\n  if (!body.name || typeof body.name !== 'string' || !body.name.trim()) return [{ json: Object.assign(fail('BAD_REQUEST', 'name is required for rename'), { write: false }) }];\n  devices[idx].name = body.name.trim();\n}\ns.notifications.devices = devices;\nreturn [{ json: Object.assign(ok({ devices: devices }, tz), { write: true, value_json: JSON.stringify(s) }) }];\n\n} catch (e) { return [{ json: Object.assign(fail('INTERNAL', String((e && e.message) || e)), { write: false }) }]; }"
+      }
+    },
+    {
+      "id": "674c86b7-c634-48b6-ba08-0de31f51351c",
+      "name": "Device Change?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, 1600],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.write }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "9b316ad0-e697-4a80-a104-6e4d1e25c3e5",
+      "name": "Save Device Change",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [880, 1550],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qSG9X0Lanz9AlgWr",
+          "cachedResultName": "dash_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "main"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "main",
+            "value_json": "={{ $json.value_json }}"
+          },
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_json",
+              "displayName": "value_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "14db80db-5c1d-404f-a71d-ec2cd4876f17",
+      "name": "Respond notifications/devices",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1100, 1550],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Handle Device Action').first().json.body) }}",
+        "options": {
+          "responseCode": "={{ $('Handle Device Action').first().json.status }}"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "376f72c5-2a88-4807-99e7-74a3f2549162",
+      "name": "Respond notifications/devices read",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [880, 1700],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "WH settings/get": {
+      "main": [
+        [
+          {
+            "node": "Load Settings (get)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Settings (get)": {
+      "main": [
+        [
+          {
+            "node": "Build Settings Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Settings Response": {
+      "main": [
+        [
+          {
+            "node": "Respond settings/get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH settings/update": {
+      "main": [
+        [
+          {
+            "node": "Load Settings (update)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Settings (update)": {
+      "main": [
+        [
+          {
+            "node": "Apply Settings Patch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Settings Patch": {
+      "main": [
+        [
+          {
+            "node": "Patch Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Patch Valid?": {
+      "main": [
+        [
+          {
+            "node": "Save Settings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond settings/update error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Settings": {
+      "main": [
+        [
+          {
+            "node": "Respond settings/update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH focus/map/get": {
+      "main": [
+        [
+          {
+            "node": "Load Settings (focus get)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Settings (focus get)": {
+      "main": [
+        [
+          {
+            "node": "Load Focus Map",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Focus Map": {
+      "main": [
+        [
+          {
+            "node": "Build Focus Map Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Focus Map Response": {
+      "main": [
+        [
+          {
+            "node": "Respond focus/map/get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH focus/map/set": {
+      "main": [
+        [
+          {
+            "node": "Load Settings (focus set)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Settings (focus set)": {
+      "main": [
+        [
+          {
+            "node": "Validate Focus Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Focus Rules": {
+      "main": [
+        [
+          {
+            "node": "Focus Rules Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Focus Rules Valid?": {
+      "main": [
+        [
+          {
+            "node": "Clear Focus Map",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond focus/map/set error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Focus Map": {
+      "main": [
+        [
+          {
+            "node": "Focus Rules To Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reload Focus Map",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Focus Rules To Rows": {
+      "main": [
+        [
+          {
+            "node": "Insert Focus Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reload Focus Map": {
+      "main": [
+        [
+          {
+            "node": "Build Saved Focus Map",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Saved Focus Map": {
+      "main": [
+        [
+          {
+            "node": "Respond focus/map/set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH ea/rules/list": {
+      "main": [
+        [
+          {
+            "node": "Load Settings (rules list)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Settings (rules list)": {
+      "main": [
+        [
+          {
+            "node": "Load EA Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load EA Rules": {
+      "main": [
+        [
+          {
+            "node": "Build EA Rules Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build EA Rules Response": {
+      "main": [
+        [
+          {
+            "node": "Respond ea/rules/list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH ea/rules/set": {
+      "main": [
+        [
+          {
+            "node": "Load Settings (rules set)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Settings (rules set)": {
+      "main": [
+        [
+          {
+            "node": "Validate EA Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate EA Rules": {
+      "main": [
+        [
+          {
+            "node": "EA Rules Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EA Rules Valid?": {
+      "main": [
+        [
+          {
+            "node": "Clear EA Rules",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond ea/rules/set error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear EA Rules": {
+      "main": [
+        [
+          {
+            "node": "EA Rules To Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reload EA Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EA Rules To Rows": {
+      "main": [
+        [
+          {
+            "node": "Insert EA Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reload EA Rules": {
+      "main": [
+        [
+          {
+            "node": "Build Saved EA Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Saved EA Rules": {
+      "main": [
+        [
+          {
+            "node": "Respond ea/rules/set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WH notifications/devices": {
+      "main": [
+        [
+          {
+            "node": "Load Settings (devices)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Settings (devices)": {
+      "main": [
+        [
+          {
+            "node": "Handle Device Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Device Action": {
+      "main": [
+        [
+          {
+            "node": "Device Change?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Device Change?": {
+      "main": [
+        [
+          {
+            "node": "Save Device Change",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond notifications/devices read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Device Change": {
+      "main": [
+        [
+          {
+            "node": "Respond notifications/devices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

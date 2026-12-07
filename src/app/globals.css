@@ -1,0 +1,1368 @@
+/*
+ * App-level layer on top of design-system/tokens.css and design-system/components/bundle.css
+ * (both imported before this file in layout.tsx). Everything uses tokens; no hard-coded colours.
+ */
+
+/* ---- Fonts: next/font injects --font-newsreader / --font-geist / --font-geist-mono ---- */
+:root {
+  --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---- Base ---- */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+/*
+ * No global `box-sizing: border-box` reset, on purpose. The design system's rows
+ * (.pd-taskrow, .pd-eventrow…) set `min-height` + padding on the default content-box, which is what
+ * produces the 76px task rows and 72px event rows in reference/today-*.png. A reset would shrink
+ * them to 52px/48px and Today would no longer match the reference.
+ */
+:where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.pd-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.pd-skip {
+  position: absolute;
+  left: var(--space-4);
+  top: -48px;
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+.pd-skip:focus {
+  top: var(--space-4);
+}
+
+/* ---- Shell ---- */
+.pd-app {
+  /* --sidebar-expanded is the user's dragged width, set on <html> by lib/sidebar.ts */
+  --sidebar-width: var(--sidebar-expanded, 232px);
+  --sidebar-ms: 220ms;
+  /* Opening eases out (fast start, soft landing); closing eases in (soft start, quick finish). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100dvh;
+  transition: grid-template-columns var(--sidebar-ms) var(--ease-in);
+}
+.pd-app > .pd-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition:
+    width var(--sidebar-ms) var(--ease-in),
+    box-shadow var(--sidebar-ms) var(--ease-in);
+}
+/* Going to expanded (or peeking open) uses the ease-out curve. */
+html[data-sidebar="expanded"] .pd-app,
+html[data-sidebar="expanded"] .pd-app > .pd-sidebar,
+.pd-app > .pd-sidebar[data-peek="true"] {
+  transition-timing-function: var(--ease-out);
+}
+/* No animation while dragging the edge (it must track the pointer), or if the user prefers none. */
+html.pd-resizing .pd-app,
+html.pd-resizing .pd-app *,
+html.pd-resizing .pd-app > .pd-sidebar {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-app,
+  .pd-app *,
+  .pd-app > .pd-sidebar {
+    transition: none !important;
+  }
+}
+/* Nav items are links, and unlike buttons links default to content-box: keep them 100% wide. */
+a.pd-nav-item {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.pd-number {
+  box-sizing: border-box;
+}
+/* An event's height is its duration: padding must sit inside it, not add 12px (a quarter hour). */
+.pd-cal-event {
+  box-sizing: border-box;
+}
+.pd-cal-event.compact {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.pd-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/*
+ * Brand + collapse toggle. The toggle is absolutely positioned so it can glide from beside the name
+ * (expanded) to under the monogram (rail) instead of jumping. The name truncates with an ellipsis;
+ * drag the edge wider to see more.
+ */
+.pd-sidebar-head {
+  position: relative;
+  min-width: 0;
+  transition: margin-bottom var(--sidebar-ms) var(--ease-in);
+}
+.pd-sidebar-head .pd-brand {
+  /* room for the 28px toggle: its icon is centred, so the name may run under its empty edge (Linux
+     renders "Alex Morgan" ~6px wider than macOS/Windows and clipped it at 30px) */
+  padding-right: 26px;
+  transition: padding var(--sidebar-ms) var(--ease-in);
+}
+.pd-sidebar-toggle {
+  position: absolute;
+  top: 2px;
+  left: calc(100% - 28px);
+  transition:
+    left var(--sidebar-ms) var(--ease-in),
+    top var(--sidebar-ms) var(--ease-in),
+    background 0.15s,
+    color 0.15s;
+}
+.pd-nav-item {
+  position: relative;
+}
+/* Labels fade rather than pop. */
+.pd-brand-text,
+.pd-nav-label {
+  transition: opacity var(--sidebar-ms) var(--ease-in);
+}
+html[data-sidebar="expanded"] .pd-sidebar-head,
+html[data-sidebar="expanded"] .pd-sidebar-head .pd-brand,
+html[data-sidebar="expanded"] .pd-sidebar-toggle,
+html[data-sidebar="expanded"] .pd-brand-text,
+html[data-sidebar="expanded"] .pd-nav-label,
+.pd-sidebar[data-peek="true"] .pd-sidebar-head,
+.pd-sidebar[data-peek="true"] .pd-sidebar-head .pd-brand,
+.pd-sidebar[data-peek="true"] .pd-sidebar-toggle,
+.pd-sidebar[data-peek="true"] .pd-brand-text,
+.pd-sidebar[data-peek="true"] .pd-nav-label {
+  transition-timing-function: var(--ease-out);
+}
+
+/* Drag handle on the sidebar's right edge */
+.pd-sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.pd-sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.pd-sidebar-resizer:hover::after,
+.pd-sidebar-resizer:focus-visible::after {
+  background: var(--accent);
+}
+.pd-sidebar-resizer:focus-visible {
+  outline: none;
+}
+html.pd-resizing,
+html.pd-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+html.pd-resizing .pd-sidebar-resizer::after {
+  background: var(--accent);
+}
+
+/*
+ * ≥768px: the sidebar is expanded (232px by default, drag 200–400px) or collapsed to a 64px rail.
+ * <html data-sidebar> is set before first paint (lib/sidebar.ts) from the saved choice, else the
+ * window width (rail below 1024px). A collapsed rail "peeks" open over the page on hover
+ * (.pd-sidebar[data-peek]) without moving the content. Icons never move horizontally: only the
+ * width changes and the labels fade, so opening and closing stay smooth.
+ */
+@media (min-width: 768px) {
+  html[data-sidebar="collapsed"] {
+    & .pd-app {
+      --sidebar-width: 64px;
+    }
+    & .pd-app > .pd-sidebar[data-peek="true"] {
+      width: var(--sidebar-expanded, 232px);
+      box-shadow: var(--shadow-pop);
+      z-index: 30;
+    }
+    & .pd-sidebar:not([data-peek="true"]) {
+      cursor: e-resize;
+
+      & .pd-sidebar-head {
+        margin-bottom: 28px;
+      }
+      & .pd-brand {
+        padding-left: 4px;
+        padding-right: 0;
+      }
+      & .pd-sidebar-toggle {
+        left: calc(50% - 14px);
+        top: 44px;
+      }
+      & .pd-brand-text,
+      & .pd-nav-label {
+        opacity: 0;
+      }
+      & .pd-nav-item {
+        cursor: pointer;
+      }
+      & .pd-nav-item .pd-badge {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        margin: 0;
+        min-width: 14px;
+        height: 14px;
+        padding: 0 3px;
+        font-size: 9px;
+      }
+    }
+  }
+}
+
+/* Main column: fluid. It fills the window instead of stopping at a fixed max width. */
+.pd-main {
+  max-width: none;
+  container: main / inline-size;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pd-main {
+    padding: var(--space-6);
+  }
+}
+@media (min-width: 1800px) {
+  .pd-main {
+    padding: var(--space-12);
+  }
+}
+
+/* <768px: bottom tab bar, single column */
+@media (max-width: 767px) {
+  .pd-app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pd-app > .pd-sidebar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    width: 100%;
+    height: auto;
+    gap: 0;
+    padding: 6px var(--space-2) calc(6px + env(safe-area-inset-bottom));
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    z-index: 20;
+    overflow: visible;
+  }
+  .pd-sidebar-head,
+  .pd-sidebar-resizer {
+    display: none;
+  }
+  .pd-app,
+  .pd-app > .pd-sidebar {
+    transition: none;
+  }
+  .pd-sidebar .pd-nav {
+    flex-direction: row;
+    gap: 0;
+  }
+  .pd-sidebar .pd-nav:first-of-type {
+    flex: 6;
+  }
+  .pd-sidebar .pd-sidebar-foot {
+    flex: 2;
+    margin-top: 0;
+  }
+  .pd-nav-item {
+    position: relative;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 48px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+  .pd-nav-item .pd-badge {
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    margin: 0;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    font-size: 9px;
+  }
+  .pd-main {
+    padding: var(--space-4) var(--space-4) calc(88px + env(safe-area-inset-bottom));
+  }
+  .pd-pagehead-title.hero {
+    font-size: 36px;
+    line-height: 40px;
+  }
+}
+
+/* ---- Layout helpers (Page recipes) ---- */
+.pd-grid21 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.pd-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+/*
+ * Columns follow the width the content actually has (the main column), not the window, so they
+ * respond to the sidebar being collapsed or expanded too. The .pd-main prefix outranks the
+ * viewport-based .pd-grid3 media queries in bundle.css.
+ */
+.pd-main .pd-grid3 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+}
+@container main (max-width: 959px) {
+  .pd-main .pd-grid3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pd-grid21 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container main (max-width: 599px) {
+  .pd-main .pd-grid3,
+  .pd-grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container main (max-width: 799px) {
+  .pd-grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pd-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.pd-hint {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.pd-footnote {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-3);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* `display-card`: a question heading inside a card ("How was today?") */
+.pd-display-card {
+  margin: 0;
+  font: 500 20px/26px var(--font-display);
+  color: var(--ink);
+}
+.pd-danger-text {
+  margin: 0 0 var(--space-4);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+.pd-link-a {
+  text-decoration: none;
+}
+
+/* ---- Tasks: board and gantt ---- */
+.pd-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.pd-gantt-row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) 2fr;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  min-height: 44px;
+}
+.pd-gantt-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-gantt-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--panel-2);
+}
+.pd-gantt-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 8px;
+  border-radius: var(--radius-full);
+  background: var(--ink-3);
+}
+.pd-gantt-bar.pd-overdue-bar {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+/* ---- Feedback ---- */
+.pd-toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--space-6);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 50;
+}
+@media (max-width: 767px) {
+  .pd-toast-region {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+.pd-toast {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-3);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-pop);
+}
+
+/* Loading: skeleton rows in panel-2 at the row's real height, never spinners in cards */
+.pd-skel {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.pd-skel-row {
+  height: var(--row-height);
+  margin: var(--space-3) var(--space-4);
+}
+.pd-skel-label {
+  width: 96px;
+  height: 12px;
+}
+.pd-skel-title {
+  width: 220px;
+  max-width: 60%;
+  height: 40px;
+}
+.pd-skel-chip {
+  width: 92px;
+  height: 32px;
+  border-radius: var(--radius-full);
+}
+/* A skeleton that carries the loading word: same outer size as the bare one */
+.pd-skel-word {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+}
+.pd-qr-skel.pd-skel-word {
+  justify-content: center;
+}
+.pd-loading-word {
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-3);
+  animation: pd-loading-word-in 240ms ease-out;
+}
+/* The word centred over a card's skeleton rows, which it blurs into a soft backdrop */
+.pd-loading {
+  position: relative;
+  overflow: hidden;
+}
+.pd-list > .pd-loading-veil {
+  border: 0;
+}
+.pd-loading-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--panel) 45%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.pd-loading-veil .pd-loading-word {
+  padding: var(--space-1) 0;
+  font: 500 15px/20px var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  background: linear-gradient(100deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%) 0 0 / 250%
+    100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    pd-loading-word-in 320ms ease-out,
+    pd-loading-sheen 1.8s linear infinite;
+}
+/* Loaded content: the wrapper has no box of its own, so its children stay the parent's own
+   flex or list items; each one eases in where the skeleton was. */
+.pd-reveal {
+  display: contents;
+}
+.pd-list > .pd-reveal > * + *,
+.pd-list > * + .pd-reveal > :first-child {
+  border-top: 1px solid var(--line);
+}
+.pd-reveal-in > * {
+  animation: pd-reveal-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pd-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pd-loading-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes pd-loading-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -25% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-loading-word,
+  .pd-loading-veil .pd-loading-word {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .pd-reveal-in > * {
+    animation: none;
+  }
+}
+
+/* ---- Live data: forms, states and small list pieces ---- */
+.pd-text,
+.pd-select {
+  box-sizing: border-box;
+  height: var(--control-height);
+  min-width: 0;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  color: var(--ink);
+  font: 400 14px/20px var(--font-sans);
+}
+.pd-text {
+  flex: 1;
+}
+.pd-text::placeholder {
+  color: var(--ink-3);
+}
+.pd-text:focus,
+.pd-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.pd-time {
+  flex: none;
+  width: 104px;
+}
+.pd-field-error {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--danger);
+}
+.pd-addtask {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.pd-capture-edit .pd-row {
+  flex-wrap: nowrap;
+}
+.pd-focusrule {
+  flex-wrap: wrap;
+}
+.pd-figure {
+  font: 500 14px/1 var(--font-mono);
+  color: var(--ink);
+}
+a.pd-rowlink {
+  color: inherit;
+  text-decoration: none;
+}
+a.pd-rowlink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pd-answer {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+}
+.pd-result[data-answer="true"] {
+  background: var(--accent-soft);
+}
+.pd-snippet {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+.pd-gantt-bar.pd-gantt-done {
+  opacity: 0.45;
+}
+
+/* Calendar agenda (3 days / week / month) */
+.pd-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.pd-agenda-day {
+  padding: 0 var(--space-1) var(--space-1);
+  font: 600 11px/16px var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* Board: drop targets */
+.pd-board-col {
+  min-width: 0;
+  border-radius: var(--radius-lg);
+}
+.pd-board-col[data-over="true"] {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+}
+.pd-draggable {
+  cursor: grab;
+}
+
+/* Locked screen */
+.pd-locked {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-6);
+  background: var(--bg);
+}
+.pd-locked-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 420px;
+  padding: var(--space-6);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-lg);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.pd-locked-card .pd-danger-text {
+  margin: 0;
+}
+/* Signed in again, agents still off: the same card, in the neutral colours. */
+.pd-locked-card-paused {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+.pd-locked-card-paused p {
+  margin: 0;
+}
+.pd-unlock-form {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  align-self: stretch;
+}
+.pd-unlock-form .pd-text {
+  flex: 1;
+}
+.pd-unlock-failed {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}
+
+/* ---- Chat: the assistant, and linking WhatsApp ---- */
+.pd-connect {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+.pd-connect > .pd-stack {
+  flex: 1;
+  min-width: 220px;
+}
+.pd-qr {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 264px;
+  height: 264px;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.pd-qr img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.pd-qr-skel {
+  width: 100%;
+  height: 100%;
+}
+.pd-steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* The chat card has a fixed height: messages scroll, the composer stays at the bottom. */
+.pd-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: min(72vh, 820px);
+  min-height: 420px;
+}
+.pd-chat-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pd-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.pd-msg-group {
+  gap: var(--space-3);
+}
+.pd-chat-day {
+  align-self: center;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--panel-2);
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.pd-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.pd-msg-mine {
+  align-items: flex-end;
+}
+.pd-bubble {
+  max-width: min(85%, 640px);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 21px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pd-msg-mine .pd-bubble {
+  background: var(--accent-soft);
+}
+.pd-bubble .pd-loading-word {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+/* WhatsApp, read-only: the chat list and one conversation. No composer, by design. */
+.pd-wa-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.pd-wa-head .pd-display-card {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.pd-wa-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pd-wa-chat:hover,
+.pd-wa-chat[aria-current="true"] {
+  background: var(--panel-2);
+}
+.pd-wa-chat-top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pd-wa-chat-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.pd-wa-chat-last {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.pd-wa-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pd-bubble-error {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.pd-msg-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-1);
+}
+/* Saved conversations */
+.pd-convo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pd-convo .pd-rowtitle {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-convo:hover {
+  background: var(--panel-2);
+}
+.pd-convo[aria-current="true"] {
+  background: var(--accent-soft);
+}
+
+/* Today: inbox digest and tasks suggested from email */
+.pd-inbox-highlights {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+.pd-suggestion-actions {
+  flex: none;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.pd-suggestion-notes {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-3);
+}
+
+/* A drafted reply: the email, then the editable draft in a composer */
+.pd-reply {
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pd-reply .pd-composer {
+  margin-top: var(--space-1);
+}
+.pd-reply .pd-composer textarea {
+  font-size: 14px;
+  line-height: 20px;
+  resize: vertical;
+}
+/* A proposed action in the chat: exactly what will run, and Confirm / Cancel */
+.pd-action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: min(85%, 640px);
+  padding: var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.pd-action-summary {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 21px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pd-action .pd-hint {
+  margin: 0;
+}
+
+/* ---- Brand light: a blue glow behind the navy, a trace of the accent in the opposite corner ---- */
+.pd-app,
+.pd-locked {
+  background-image:
+    radial-gradient(ellipse 60% 55% at 12% -5%, var(--glow), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 100% 105%, var(--glow-accent), transparent 70%);
+  background-attachment: fixed;
+}
+.pd-card,
+.pd-app > .pd-sidebar {
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--glow) 40%, transparent),
+    transparent 60%
+  );
+}
+/* Coloured tags get a hairline of their own colour, so the tint reads as a shade and not a block. */
+.pd-tag-personal,
+.pd-tag-family,
+.pd-tag-work,
+.pd-tag-accent,
+.pd-tag-success,
+.pd-tag-danger {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
+}
+
+/*
+ * Long lists scroll inside their card instead of stretching the page. Opt in with <Card scroll>.
+ * Scroll chaining stays on, so the page takes over once the list reaches either end.
+ */
+.pd-scroll {
+  max-height: min(60dvh, 560px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Back to top: bottom-right on every page, shown once you have scrolled down. */
+.pd-totop {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 40;
+  box-shadow: var(--shadow-pop);
+}
+@media (max-width: 767px) {
+  .pd-totop {
+    right: var(--space-4);
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * Hold to confirm: bundle.css gives every direct <span> `position: relative` (for the label), which
+ * also hit the fill and collapsed it to nothing, so the bar never showed. Keep the fill absolute and
+ * the icon above it.
+ */
+.pd-hold > .pd-hold-fill {
+  position: absolute;
+  pointer-events: none;
+}
+.pd-hold > .pd-icon {
+  position: relative;
+}
+/*
+ * The bar is progress feedback, not decoration, so it keeps filling under reduced motion. The app
+ * shell switches every transition off for that setting, which made the bar jump to full at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .pd-app .pd-hold[data-holding="true"] .pd-hold-fill {
+    transition: transform var(--hold-ms, 1200ms) linear !important;
+  }
+}
+
+/* A feature that is built but not switched on yet: dimmed and not interactive. */
+.pd-coming-soon {
+  opacity: 0.5;
+  user-select: none;
+}
+
+/* ── Routing engine: decisions on Today, the Signals page ─────────────── */
+.pd-decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+.pd-decision + .pd-decision {
+  border-top: 1px solid var(--line);
+}
+.pd-decision-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pd-decision-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+.pd-decision-preview {
+  color: var(--ink-2);
+}
+.pd-decision-reasons {
+  align-items: center;
+}
+.pd-decision-path {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.pd-decision-plan {
+  margin: 0;
+  padding-left: var(--space-5, 20px);
+  color: var(--ink-2);
+}
+.pd-decision-quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}
+.pd-decision-draft {
+  width: 100%;
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2, 8px);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  resize: vertical;
+}
+.pd-decision-cleared {
+  margin: 0;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.pd-signals {
+  max-width: 880px;
+}
+.pd-signal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+.pd-signal + .pd-signal {
+  border-top: 1px solid var(--line);
+}
+.pd-signal-main {
+  all: unset;
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.pd-signal-main:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.pd-signal-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pd-signal-subject {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pd-signal-reason {
+  color: var(--ink-2);
+}
+.pd-signal-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.pd-signal-detail {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--line);
+}
+.pd-signal-factors,
+.pd-signal-log {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--ink-2);
+}
+
+/* EA chat: a button above Back to top on every page, and a small panel (AssistantPanel). */
+.pd-ea-chat-fab {
+  position: fixed;
+  right: var(--space-6);
+  bottom: calc(var(--space-6) + 52px);
+  z-index: 41;
+  box-shadow: var(--shadow-pop);
+}
+.pd-ea-chat {
+  position: fixed;
+  right: var(--space-6);
+  bottom: calc(var(--space-6) + 100px);
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(400px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(560px, calc(100vh - 180px));
+  padding: var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+}
+.pd-ea-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pd-ea-chat-title {
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+.pd-ea-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-y: auto;
+  min-height: 120px;
+}
+.pd-ea-chat-hint {
+  margin: 0;
+  color: var(--ink-3);
+}
+.pd-ea-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.pd-ea-turn[data-from="you"] {
+  align-items: flex-end;
+}
+.pd-ea-bubble {
+  max-width: 90%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.pd-ea-turn[data-from="you"] .pd-ea-bubble {
+  background: var(--accent-soft);
+}
+.pd-ea-turn[data-error] .pd-ea-bubble {
+  color: var(--danger);
+}
+.pd-ea-action {
+  max-width: 90%;
+  color: var(--ink-2);
+}
+.pd-ea-chat-gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--ink-2);
+}
+.pd-ea-chat-error {
+  margin: 0;
+  color: var(--danger);
+}
+@media (max-width: 767px) {
+  .pd-ea-chat-fab {
+    right: var(--space-4);
+    bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+  .pd-ea-chat {
+    right: var(--space-2);
+    bottom: calc(180px + env(safe-area-inset-bottom));
+    max-height: calc(100vh - 240px);
+  }
+}
+.pd-ea-requests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+.pd-ea-request {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+}
+.pd-ea-request-text {
+  color: var(--ink);
+}
+.pd-ea-request-status {
+  color: var(--ink-2);
+}
+.pd-ea-request[data-status="needs_info"] .pd-ea-request-status,
+.pd-ea-request[data-status="failed"] .pd-ea-request-status {
+  color: var(--accent);
+}
+.pd-ea-request-now {
+  color: var(--ink);
+}
+.pd-ea-request[data-status="working"] .pd-ea-request-now::before {
+  content: "● ";
+  color: var(--accent);
+}
+.pd-ea-request-steps {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  color: var(--ink-3);
+}
+
+/* Settings → Telegram: the numbered "how to set it up" steps */
+.pd-setting.pd-steps {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.pd-steps ol {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pd-steps code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
