@@ -885,30 +885,22 @@
       }
     },
     {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dashTaskStore001"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
       "id": "90dcce1d-4dee-4eff-ad1f-7a09e9150f92",
       "name": "Twenty Op",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "position": [2464, 560],
-      "parameters": {
-        "method": "={{ $('Plan Card').first().json.twenty.method }}",
-        "url": "={{ $('Plan Card').first().json.twenty.url }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
-        "sendBody": true,
-        "contentType": "json",
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Plan Card').first().json.twenty.payload.bodyV2 ? Object.assign({}, $('Plan Card').first().json.twenty.payload, { bodyV2: { markdown: String($('Plan Card').first().json.twenty.payload.bodyV2.markdown || '').replace(/\\(https?:\\/\\/mail\\.google[^)]*\\)/g, '') } }) : $('Plan Card').first().json.twenty.payload) }}",
-        "options": {
-          "timeout": 20000
-        }
-      },
-      "credentials": {
-        "httpBearerAuth": {
-          "id": "69V7sSiMM5RyCGew",
-          "name": "Dashboard Twenty"
-        }
-      },
       "onError": "continueRegularOutput"
     },
     {
@@ -3369,6 +3361,7 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "errorWorkflow": "dashErrorAlert01"
   }
 }

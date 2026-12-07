@@ -1138,6 +1138,20 @@
     ]
   },
   {
+    "name": "dash_tasks",
+    "sourceId": "SRC_dash_tasks",
+    "columns": [
+      {
+        "name": "task_id",
+        "type": "string"
+      },
+      {
+        "name": "data_json",
+        "type": "string"
+      }
+    ]
+  },
+  {
     "name": "dash_team",
     "sourceId": "9jPQiqvGpy0kFA9E",
     "columns": [

@@ -176,34 +176,21 @@
     },
     {
       "parameters": {
-        "url": "={{ ($json.twentyUrl || 'https://twenty.invalid') + '/rest/tasks' }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "limit",
-              "value": "1"
-            }
-          ]
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dashTaskStore001"
         },
+        "mode": "each",
         "options": {
-          "timeout": 5000
+          "waitForSubWorkflow": true
         }
       },
       "id": "9795a88e-92c2-4a3b-af99-2a9357a75ae2",
       "name": "Test Twenty",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "position": [1568, 0],
-      "alwaysOutputData": true,
-      "credentials": {
-        "httpBearerAuth": {
-          "id": "69V7sSiMM5RyCGew",
-          "name": "Dashboard Twenty"
-        }
-      },
       "onError": "continueRegularOutput"
     },
     {
@@ -648,6 +635,7 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "errorWorkflow": "dashErrorAlert01"
   }
 }

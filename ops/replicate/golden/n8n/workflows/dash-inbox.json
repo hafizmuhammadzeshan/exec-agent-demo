@@ -554,30 +554,22 @@
       "onError": "continueRegularOutput"
     },
     {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dashTaskStore001"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
       "id": "55c6981f-5543-4787-82bb-8f5ff95642bf",
       "name": "Create Twenty Task · inbox",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "position": [1568, 752],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $json.url }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
-        "sendBody": true,
-        "contentType": "json",
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.payload) }}",
-        "options": {
-          "timeout": 20000
-        }
-      },
-      "credentials": {
-        "httpBearerAuth": {
-          "id": "69V7sSiMM5RyCGew",
-          "name": "Dashboard Twenty"
-        }
-      },
       "onError": "continueRegularOutput"
     },
     {
@@ -940,30 +932,22 @@
       }
     },
     {
-      "id": "8abdc97e-96dc-47ce-9531-f67e957c933f",
-      "name": "Create Reply Task",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1360, 1100],
       "parameters": {
-        "authentication": "genericCredentialType",
-        "contentType": "json",
-        "genericAuthType": "httpBearerAuth",
-        "jsonBody": "={{ JSON.stringify($json.payload) }}",
-        "method": "POST",
-        "options": {
-          "timeout": 20000
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dashTaskStore001"
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "url": "={{ $json.url }}"
-      },
-      "credentials": {
-        "httpBearerAuth": {
-          "id": "69V7sSiMM5RyCGew",
-          "name": "Dashboard Twenty"
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
         }
       },
+      "id": "8abdc97e-96dc-47ce-9531-f67e957c933f",
+      "name": "Create Reply Task",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [1360, 1100],
       "onError": "continueRegularOutput"
     },
     {
@@ -1767,6 +1751,7 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "errorWorkflow": "dashErrorAlert01"
   }
 }

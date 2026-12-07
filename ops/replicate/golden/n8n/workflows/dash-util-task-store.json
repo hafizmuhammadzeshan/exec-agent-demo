@@ -1,0 +1,323 @@
+{
+  "id": "dashTaskStore001",
+  "name": "DASH · util · task store",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "75a50000-0000-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Accepts the same request the Twenty HTTP nodes used to send:\n// { method?, url? | twentyUrl?, payload? | body? } and turns it into an operation.\nconst j = $input.first().json || {};\nconst body = j.payload || j.body || null;\nconst hasBody = !!(body && typeof body === 'object' && Object.keys(body).length);\nconst method = String(j.method || (hasBody ? 'POST' : 'GET')).toUpperCase();\nconst url = String(j.url || ((j.twentyUrl || '') + '/rest/tasks'));\nconst m = url.match(/\\/rest\\/tasks(?:\\/([^/?#]+))?/);\n// Only tasks live here. Anything else Twenty used to hold (people, notes) reports \"not connected\".\nif (!m) return [{ json: { method: 'UNSUPPORTED', id: null, body: {}, source: 'WORKFLOW', url } }];\nconst id = m && m[1] ? decodeURIComponent(m[1]) : null;\nconst source = j.ep === 'create' ? 'MANUAL' : 'WORKFLOW';\nreturn [{ json: { method, id, body: body || {}, source } }];"
+      },
+      "id": "75a50000-0000-4000-8000-000000000002",
+      "name": "Parse request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SRC_dash_tasks",
+          "cachedResultName": "dash_tasks"
+        },
+        "returnAll": true
+      },
+      "id": "75a50000-0000-4000-8000-000000000003",
+      "name": "Load tasks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [440, 0],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Applies the operation to dash_tasks and builds a Twenty-shaped response, so the\n// mapping code downstream (written for Twenty's REST API) works unchanged.\nconst r = $('Parse request').first().json;\nconst rows = $('Load tasks').all().map(i => i.json).filter(x => x && x.task_id);\nconst tasks = rows.map(x => { try { return JSON.parse(x.data_json); } catch (e) { return null; } }).filter(Boolean);\nconst now = new Date().toISOString();\nconst uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const v = Math.random() * 16 | 0; return (c === 'x' ? v : (v & 0x3 | 0x8)).toString(16); });\nconst notFound = { op: 'none', response: { error: { message: '404 task not found' } } };\nconst live = tasks.filter(t => !t.deletedAt);\n\nif (r.method === 'GET' && !r.id) {\n  const sorted = live.slice().sort((a, b) => {\n    if (!a.dueAt && !b.dueAt) return String(a.createdAt).localeCompare(String(b.createdAt));\n    if (!a.dueAt) return 1; if (!b.dueAt) return -1;\n    return String(a.dueAt).localeCompare(String(b.dueAt));\n  });\n  return [{ json: { op: 'none', response: { data: { tasks: sorted }, pageInfo: { hasNextPage: false, endCursor: null }, totalCount: sorted.length } } }];\n}\nif (r.method === 'GET') {\n  const t = live.find(t => t.id === r.id);\n  return [{ json: t ? { op: 'none', response: { data: { task: t } } } : notFound }];\n}\nif (r.method === 'POST') {\n  const b = r.body || {};\n  if (!b.title || !String(b.title).trim()) return [{ json: { op: 'none', response: { error: { message: '400 title is required' } } } }];\n  const t = Object.assign({}, b, {\n    id: uuid(),\n    title: String(b.title).trim(),\n    status: b.status || 'TODO',\n    dueAt: b.dueAt || null,\n    focus: b.focus || null,\n    assigneeId: b.assigneeId || null,\n    assignee: null,\n    createdBy: { source: r.source, name: r.source === 'MANUAL' ? 'Owner' : 'EA' },\n    createdAt: now, updatedAt: now, deletedAt: null,\n  });\n  return [{ json: { op: 'insert', task_id: t.id, data_json: JSON.stringify(t), response: { data: { createTask: t } } } }];\n}\nif (r.method === 'PATCH' || r.method === 'PUT') {\n  const t = live.find(t => t.id === r.id);\n  if (!t) return [{ json: notFound }];\n  const u = Object.assign({}, t, r.body || {}, { id: t.id, updatedAt: now });\n  return [{ json: { op: 'update', task_id: t.id, data_json: JSON.stringify(u), response: { data: { updateTask: u } } } }];\n}\nif (r.method === 'DELETE') {\n  const t = live.find(t => t.id === r.id);\n  if (!t) return [{ json: notFound }];\n  const u = Object.assign({}, t, { deletedAt: now, updatedAt: now });\n  return [{ json: { op: 'update', task_id: t.id, data_json: JSON.stringify(u), response: { data: { deleteTask: { id: t.id } } } } }];\n}\nif (r.method === 'UNSUPPORTED') return [{ json: { op: 'none', response: { error: { message: 'Twenty is not connected (only tasks are stored in n8n)' } } } }];\nreturn [{ json: { op: 'none', response: { error: { message: '400 unsupported method ' + r.method } } } }];"
+      },
+      "id": "75a50000-0000-4000-8000-000000000004",
+      "name": "Apply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.op }}",
+              "rightValue": "insert",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "75a50000-0000-4000-8000-000000000005",
+      "name": "Insert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.op }}",
+              "rightValue": "update",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "75a50000-0000-4000-8000-000000000006",
+      "name": "Update?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1100, 120]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SRC_dash_tasks",
+          "cachedResultName": "dash_tasks"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "task_id",
+              "id": "task_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "data_json",
+              "id": "data_json",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "task_id": "={{ $json.task_id }}",
+            "data_json": "={{ $json.data_json }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "75a50000-0000-4000-8000-000000000007",
+      "name": "Insert task",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1100, -120]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SRC_dash_tasks",
+          "cachedResultName": "dash_tasks"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "task_id",
+              "keyValue": "={{ $json.task_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "data_json",
+              "id": "data_json",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "data_json": "={{ $json.data_json }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "75a50000-0000-4000-8000-000000000008",
+      "name": "Update task",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1320, 60]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Apply').first().json.response }];"
+      },
+      "id": "75a50000-0000-4000-8000-000000000009",
+      "name": "Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, 0],
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Parse request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse request": {
+      "main": [
+        [
+          {
+            "node": "Load tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load tasks": {
+      "main": [
+        [
+          {
+            "node": "Apply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply": {
+      "main": [
+        [
+          {
+            "node": "Insert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert?": {
+      "main": [
+        [
+          {
+            "node": "Insert task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update?": {
+      "main": [
+        [
+          {
+            "node": "Update task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert task": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update task": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "dashErrorAlert01"
+  }
+}
